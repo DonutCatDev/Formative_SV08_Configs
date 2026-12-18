@@ -5,7 +5,7 @@ Active in a configured printer entry-point include tree.
 
 [Source file](../../config/macros/cleaning.cfg) · [All files](../README.md) · [Reading guide](../READING_GUIDE.md)
 
-Source text SHA256 (LF-normalized): `f278edd9f1b296916e07fc9a7b4662c3fcbc17b813da54db9648657b36425970`.
+Source text SHA256 (LF-normalized): `bae5d8ef8ea799ec3c263a6bcf23ccdc4ea2c9d8f491557abd51821eb9a22952`.
 
 ## Macro and action index
 
@@ -19,67 +19,70 @@ None.
 
 ## gcode_macro CLEAN_NOZZLE
 
-Requires homing, heats for cleaning and follows the stored brush coordinates. It has no filament extrusion or unretraction, no homing, no QGL and no mesh/tap operation. Restores fan speed and G-code modes; leaves the nozzle raised. Coordinates require physical clearance checks.
+Check the thermal latch before moving and on both sides of the nozzle heating wait. Requires homing, heats for cleaning and follows the stored brush coordinates. It has no filament extrusion or unretraction, no homing, no QGL and no mesh/tap operation. Restores fan speed and G-code modes; leaves the nozzle raised. Coordinates require physical clearance checks.
 
-**Calls and state references:** [M106](sovol-macros.cfg.md#gcode_macro-m106), [M107](sovol-macros.cfg.md#gcode_macro-m107), [_REQUIRE_HOMED](homing.cfg.md#gcode_macro-_require_homed). Conditional references are not necessarily executed.
+**Calls and state references:** [M106](sovol-macros.cfg.md#gcode_macro-m106), [M107](sovol-macros.cfg.md#gcode_macro-m107), [_REQUIRE_HOMED](homing.cfg.md#gcode_macro-_require_homed), [_THERMAL_GUARD_CHECK](client.cfg.md#gcode_macro-_thermal_guard_check). Conditional references are not necessarily executed.
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
 | [2](../../config/macros/cleaning.cfg#L2) | <code>[gcode_macro CLEAN_NOZZLE]</code> | Declare this callable macro. |
 | [3](../../config/macros/cleaning.cfg#L3) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [4](../../config/macros/cleaning.cfg#L4) | <code>_REQUIRE_HOMED</code> | Run [_REQUIRE_HOMED](homing.cfg.md#gcode_macro-_require_homed), which is evaluated separately when reached. Use its default arguments. |
-| [5](../../config/macros/cleaning.cfg#L5) | <code>SAVE_GCODE_STATE NAME=clean_nozzle_state</code> | Save the current coordinate modes, offsets, E accounting, feed rate and multipliers under NAME. Does not save a printer calibration or move anything. |
-| [6](../../config/macros/cleaning.cfg#L6) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
-| [7](../../config/macros/cleaning.cfg#L7) | <code>G1 Z{[printer.gcode_move.gcode_position.z, 10]&#124;max} F300</code> | command Z=<code>{[printer.gcode_move.gcode_position.z, 10]&#124;max}</code> mm; use feed rate 5 mm/s (300 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [8](../../config/macros/cleaning.cfg#L8) | <code>G1 X348 Y0 F9000</code> | command X=<code>348</code> mm; command Y=<code>0</code> mm; use feed rate 150 mm/s (9000 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [9](../../config/macros/cleaning.cfg#L9) | <code>G1 Z0.5 F300</code> | command Z=<code>0.5</code> mm; use feed rate 5 mm/s (300 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [10](../../config/macros/cleaning.cfg#L10) | <code>M117 Nozzle heating...</code> | Set the printer/LCD status message to the following text; an empty message clears it. |
-| [11](../../config/macros/cleaning.cfg#L11) | <code>M109 S220</code> | Set the nozzle target using <code>220</code> °C; zero turns its heater off. Wait for the requested temperature. |
-| [12](../../config/macros/cleaning.cfg#L12) | <code>G91</code> | Use relative coordinates for following moves; in Klipper this also makes E moves relative while G91 remains active. |
-| [13](../../config/macros/cleaning.cfg#L13) | <code>G1 Z10 F300</code> | command Z=<code>10</code> mm; use feed rate 5 mm/s (300 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [14](../../config/macros/cleaning.cfg#L14) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
-| [15](../../config/macros/cleaning.cfg#L15) | <code>M106 S255</code> | Run [M106](sovol-macros.cfg.md#gcode_macro-m106), which is evaluated separately when reached. Forward <code>S255</code>. |
-| [16](../../config/macros/cleaning.cfg#L16) | <code>M117 Clean nozzle</code> | Set the printer/LCD status message to the following text; an empty message clears it. |
-| [17](../../config/macros/cleaning.cfg#L17) | <code>G1 X240 Y360 F9000</code> | command X=<code>240</code> mm; command Y=<code>360</code> mm; use feed rate 150 mm/s (9000 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [18](../../config/macros/cleaning.cfg#L18) | <code>G1 Z0.5 F300 # was G1 Z-1.5 F300, added 2mm</code> | command Z=<code>0.5</code> mm; use feed rate 5 mm/s (300 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [19](../../config/macros/cleaning.cfg#L19) | <code>G1 X245 F4800</code> | command X=<code>245</code> mm; use feed rate 80 mm/s (4800 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [20](../../config/macros/cleaning.cfg#L20) | <code>G1 Y358 X271</code> | command Y=<code>358</code> mm; command X=<code>271</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [21](../../config/macros/cleaning.cfg#L21) | <code>G1 X245</code> | command X=<code>245</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [22](../../config/macros/cleaning.cfg#L22) | <code>G1 Y358 X271</code> | command Y=<code>358</code> mm; command X=<code>271</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [23](../../config/macros/cleaning.cfg#L23) | <code>G1 X255</code> | command X=<code>255</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [24](../../config/macros/cleaning.cfg#L24) | <code>G1 Y360 X271</code> | command Y=<code>360</code> mm; command X=<code>271</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [25](../../config/macros/cleaning.cfg#L25) | <code>G1 X255</code> | command X=<code>255</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [26](../../config/macros/cleaning.cfg#L26) | <code>G1 Y360 X271</code> | command Y=<code>360</code> mm; command X=<code>271</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [27](../../config/macros/cleaning.cfg#L27) | <code>G1 X245</code> | command X=<code>245</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [28](../../config/macros/cleaning.cfg#L28) | <code>G1 Y362 X271</code> | command Y=<code>362</code> mm; command X=<code>271</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [29](../../config/macros/cleaning.cfg#L29) | <code>G1 X245</code> | command X=<code>245</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [30](../../config/macros/cleaning.cfg#L30) | <code>G1 Y362 X271</code> | command Y=<code>362</code> mm; command X=<code>271</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [31](../../config/macros/cleaning.cfg#L31) | <code>G1 X255</code> | command X=<code>255</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [32](../../config/macros/cleaning.cfg#L32) | <code>G1 Y363 X271</code> | command Y=<code>363</code> mm; command X=<code>271</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [33](../../config/macros/cleaning.cfg#L33) | <code>G1 X255</code> | command X=<code>255</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [34](../../config/macros/cleaning.cfg#L34) | <code>G1 Y362 X271</code> | command Y=<code>362</code> mm; command X=<code>271</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [35](../../config/macros/cleaning.cfg#L35) | <code>G1 X245 F9000</code> | command X=<code>245</code> mm; use feed rate 150 mm/s (9000 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [36](../../config/macros/cleaning.cfg#L36) | <code>G1 Y358 X271</code> | command Y=<code>358</code> mm; command X=<code>271</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [37](../../config/macros/cleaning.cfg#L37) | <code>G1 X245</code> | command X=<code>245</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [38](../../config/macros/cleaning.cfg#L38) | <code>G1 Y358 X271</code> | command Y=<code>358</code> mm; command X=<code>271</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [39](../../config/macros/cleaning.cfg#L39) | <code>G1 X255</code> | command X=<code>255</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [40](../../config/macros/cleaning.cfg#L40) | <code>G1 Y360 X271</code> | command Y=<code>360</code> mm; command X=<code>271</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [41](../../config/macros/cleaning.cfg#L41) | <code>G1 X255</code> | command X=<code>255</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [42](../../config/macros/cleaning.cfg#L42) | <code>G1 Y360 X271</code> | command Y=<code>360</code> mm; command X=<code>271</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [43](../../config/macros/cleaning.cfg#L43) | <code>G1 X245</code> | command X=<code>245</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [44](../../config/macros/cleaning.cfg#L44) | <code>G1 Y362 X271</code> | command Y=<code>362</code> mm; command X=<code>271</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [45](../../config/macros/cleaning.cfg#L45) | <code>G1 X245</code> | command X=<code>245</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [46](../../config/macros/cleaning.cfg#L46) | <code>G1 Y362 X271</code> | command Y=<code>362</code> mm; command X=<code>271</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [47](../../config/macros/cleaning.cfg#L47) | <code>G1 X255</code> | command X=<code>255</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [48](../../config/macros/cleaning.cfg#L48) | <code>G1 Y363 X271</code> | command Y=<code>363</code> mm; command X=<code>271</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [49](../../config/macros/cleaning.cfg#L49) | <code>G1 X255</code> | command X=<code>255</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [50](../../config/macros/cleaning.cfg#L50) | <code>G1 Y362 X271</code> | command Y=<code>362</code> mm; command X=<code>271</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [51](../../config/macros/cleaning.cfg#L51) | <code>G1 X245</code> | command X=<code>245</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [52](../../config/macros/cleaning.cfg#L52) | <code>M400</code> | Wait until queued movement has completed before continuing. |
-| [53](../../config/macros/cleaning.cfg#L53) | <code>M117 Finished cleaning</code> | Set the printer/LCD status message to the following text; an empty message clears it. |
-| [54](../../config/macros/cleaning.cfg#L54) | <code>M107</code> | Run [M107](sovol-macros.cfg.md#gcode_macro-m107), which is evaluated separately when reached. Use its default arguments. |
-| [55](../../config/macros/cleaning.cfg#L55) | <code>G91</code> | Use relative coordinates for following moves; in Klipper this also makes E moves relative while G91 remains active. |
-| [56](../../config/macros/cleaning.cfg#L56) | <code>G1 Z10 F300</code> | command Z=<code>10</code> mm; use feed rate 5 mm/s (300 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [57](../../config/macros/cleaning.cfg#L57) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
-| [58](../../config/macros/cleaning.cfg#L58) | <code>M106 S{printer.fan.speed * 255}</code> | Run [M106](sovol-macros.cfg.md#gcode_macro-m106), which is evaluated separately when reached. Forward <code>S{printer.fan.speed * 255}</code>. |
-| [59](../../config/macros/cleaning.cfg#L59) | <code>RESTORE_GCODE_STATE NAME=clean_nozzle_state</code> | Restore the saved coordinate modes, E accounting, offsets and feed settings. Do not move back to the saved XYZ position (MOVE defaults to 0). |
+| [4](../../config/macros/cleaning.cfg#L4) | <code>_THERMAL_GUARD_CHECK</code> | Run [_THERMAL_GUARD_CHECK](client.cfg.md#gcode_macro-_thermal_guard_check), which is evaluated separately when reached. Use its default arguments. |
+| [5](../../config/macros/cleaning.cfg#L5) | <code>_REQUIRE_HOMED</code> | Run [_REQUIRE_HOMED](homing.cfg.md#gcode_macro-_require_homed), which is evaluated separately when reached. Use its default arguments. |
+| [6](../../config/macros/cleaning.cfg#L6) | <code>SAVE_GCODE_STATE NAME=clean_nozzle_state</code> | Save the current coordinate modes, offsets, E accounting, feed rate and multipliers under NAME. Does not save a printer calibration or move anything. |
+| [7](../../config/macros/cleaning.cfg#L7) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
+| [8](../../config/macros/cleaning.cfg#L8) | <code>G1 Z{[printer.gcode_move.gcode_position.z, 10]&#124;max} F300</code> | command Z=<code>{[printer.gcode_move.gcode_position.z, 10]&#124;max}</code> mm; use feed rate 5 mm/s (300 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [9](../../config/macros/cleaning.cfg#L9) | <code>G1 X348 Y0 F9000</code> | command X=<code>348</code> mm; command Y=<code>0</code> mm; use feed rate 150 mm/s (9000 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [10](../../config/macros/cleaning.cfg#L10) | <code>G1 Z0.5 F300</code> | command Z=<code>0.5</code> mm; use feed rate 5 mm/s (300 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [11](../../config/macros/cleaning.cfg#L11) | <code>M117 Nozzle heating...</code> | Set the printer/LCD status message to the following text; an empty message clears it. |
+| [12](../../config/macros/cleaning.cfg#L12) | <code>_THERMAL_GUARD_CHECK</code> | Run [_THERMAL_GUARD_CHECK](client.cfg.md#gcode_macro-_thermal_guard_check), which is evaluated separately when reached. Use its default arguments. |
+| [13](../../config/macros/cleaning.cfg#L13) | <code>M109 S220</code> | Set the nozzle target using <code>220</code> °C; zero turns its heater off. Wait for the requested temperature. |
+| [14](../../config/macros/cleaning.cfg#L14) | <code>_THERMAL_GUARD_CHECK</code> | Run [_THERMAL_GUARD_CHECK](client.cfg.md#gcode_macro-_thermal_guard_check), which is evaluated separately when reached. Use its default arguments. |
+| [15](../../config/macros/cleaning.cfg#L15) | <code>G91</code> | Use relative coordinates for following moves; in Klipper this also makes E moves relative while G91 remains active. |
+| [16](../../config/macros/cleaning.cfg#L16) | <code>G1 Z10 F300</code> | command Z=<code>10</code> mm; use feed rate 5 mm/s (300 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [17](../../config/macros/cleaning.cfg#L17) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
+| [18](../../config/macros/cleaning.cfg#L18) | <code>M106 S255</code> | Run [M106](sovol-macros.cfg.md#gcode_macro-m106), which is evaluated separately when reached. Forward <code>S255</code>. |
+| [19](../../config/macros/cleaning.cfg#L19) | <code>M117 Clean nozzle</code> | Set the printer/LCD status message to the following text; an empty message clears it. |
+| [20](../../config/macros/cleaning.cfg#L20) | <code>G1 X240 Y360 F9000</code> | command X=<code>240</code> mm; command Y=<code>360</code> mm; use feed rate 150 mm/s (9000 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [21](../../config/macros/cleaning.cfg#L21) | <code>G1 Z0.5 F300 # was G1 Z-1.5 F300, added 2mm</code> | command Z=<code>0.5</code> mm; use feed rate 5 mm/s (300 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [22](../../config/macros/cleaning.cfg#L22) | <code>G1 X245 F4800</code> | command X=<code>245</code> mm; use feed rate 80 mm/s (4800 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [23](../../config/macros/cleaning.cfg#L23) | <code>G1 Y358 X271</code> | command Y=<code>358</code> mm; command X=<code>271</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [24](../../config/macros/cleaning.cfg#L24) | <code>G1 X245</code> | command X=<code>245</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [25](../../config/macros/cleaning.cfg#L25) | <code>G1 Y358 X271</code> | command Y=<code>358</code> mm; command X=<code>271</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [26](../../config/macros/cleaning.cfg#L26) | <code>G1 X255</code> | command X=<code>255</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [27](../../config/macros/cleaning.cfg#L27) | <code>G1 Y360 X271</code> | command Y=<code>360</code> mm; command X=<code>271</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [28](../../config/macros/cleaning.cfg#L28) | <code>G1 X255</code> | command X=<code>255</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [29](../../config/macros/cleaning.cfg#L29) | <code>G1 Y360 X271</code> | command Y=<code>360</code> mm; command X=<code>271</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [30](../../config/macros/cleaning.cfg#L30) | <code>G1 X245</code> | command X=<code>245</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [31](../../config/macros/cleaning.cfg#L31) | <code>G1 Y362 X271</code> | command Y=<code>362</code> mm; command X=<code>271</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [32](../../config/macros/cleaning.cfg#L32) | <code>G1 X245</code> | command X=<code>245</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [33](../../config/macros/cleaning.cfg#L33) | <code>G1 Y362 X271</code> | command Y=<code>362</code> mm; command X=<code>271</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [34](../../config/macros/cleaning.cfg#L34) | <code>G1 X255</code> | command X=<code>255</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [35](../../config/macros/cleaning.cfg#L35) | <code>G1 Y363 X271</code> | command Y=<code>363</code> mm; command X=<code>271</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [36](../../config/macros/cleaning.cfg#L36) | <code>G1 X255</code> | command X=<code>255</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [37](../../config/macros/cleaning.cfg#L37) | <code>G1 Y362 X271</code> | command Y=<code>362</code> mm; command X=<code>271</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [38](../../config/macros/cleaning.cfg#L38) | <code>G1 X245 F9000</code> | command X=<code>245</code> mm; use feed rate 150 mm/s (9000 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [39](../../config/macros/cleaning.cfg#L39) | <code>G1 Y358 X271</code> | command Y=<code>358</code> mm; command X=<code>271</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [40](../../config/macros/cleaning.cfg#L40) | <code>G1 X245</code> | command X=<code>245</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [41](../../config/macros/cleaning.cfg#L41) | <code>G1 Y358 X271</code> | command Y=<code>358</code> mm; command X=<code>271</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [42](../../config/macros/cleaning.cfg#L42) | <code>G1 X255</code> | command X=<code>255</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [43](../../config/macros/cleaning.cfg#L43) | <code>G1 Y360 X271</code> | command Y=<code>360</code> mm; command X=<code>271</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [44](../../config/macros/cleaning.cfg#L44) | <code>G1 X255</code> | command X=<code>255</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [45](../../config/macros/cleaning.cfg#L45) | <code>G1 Y360 X271</code> | command Y=<code>360</code> mm; command X=<code>271</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [46](../../config/macros/cleaning.cfg#L46) | <code>G1 X245</code> | command X=<code>245</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [47](../../config/macros/cleaning.cfg#L47) | <code>G1 Y362 X271</code> | command Y=<code>362</code> mm; command X=<code>271</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [48](../../config/macros/cleaning.cfg#L48) | <code>G1 X245</code> | command X=<code>245</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [49](../../config/macros/cleaning.cfg#L49) | <code>G1 Y362 X271</code> | command Y=<code>362</code> mm; command X=<code>271</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [50](../../config/macros/cleaning.cfg#L50) | <code>G1 X255</code> | command X=<code>255</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [51](../../config/macros/cleaning.cfg#L51) | <code>G1 Y363 X271</code> | command Y=<code>363</code> mm; command X=<code>271</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [52](../../config/macros/cleaning.cfg#L52) | <code>G1 X255</code> | command X=<code>255</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [53](../../config/macros/cleaning.cfg#L53) | <code>G1 Y362 X271</code> | command Y=<code>362</code> mm; command X=<code>271</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [54](../../config/macros/cleaning.cfg#L54) | <code>G1 X245</code> | command X=<code>245</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [55](../../config/macros/cleaning.cfg#L55) | <code>M400</code> | Wait until queued movement has completed before continuing. |
+| [56](../../config/macros/cleaning.cfg#L56) | <code>M117 Finished cleaning</code> | Set the printer/LCD status message to the following text; an empty message clears it. |
+| [57](../../config/macros/cleaning.cfg#L57) | <code>M107</code> | Run [M107](sovol-macros.cfg.md#gcode_macro-m107), which is evaluated separately when reached. Use its default arguments. |
+| [58](../../config/macros/cleaning.cfg#L58) | <code>G91</code> | Use relative coordinates for following moves; in Klipper this also makes E moves relative while G91 remains active. |
+| [59](../../config/macros/cleaning.cfg#L59) | <code>G1 Z10 F300</code> | command Z=<code>10</code> mm; use feed rate 5 mm/s (300 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [60](../../config/macros/cleaning.cfg#L60) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
+| [61](../../config/macros/cleaning.cfg#L61) | <code>M106 S{printer.fan.speed * 255}</code> | Run [M106](sovol-macros.cfg.md#gcode_macro-m106), which is evaluated separately when reached. Forward <code>S{printer.fan.speed * 255}</code>. |
+| [62](../../config/macros/cleaning.cfg#L62) | <code>RESTORE_GCODE_STATE NAME=clean_nozzle_state</code> | Restore the saved coordinate modes, E accounting, offsets and feed settings. Do not move back to the saved XYZ position (MOVE defaults to 0). |

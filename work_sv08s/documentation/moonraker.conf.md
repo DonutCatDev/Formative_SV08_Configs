@@ -5,7 +5,7 @@ Service configuration, loaded separately from Klipper.
 
 [Source file](../config/moonraker.conf) · [All files](README.md) · [Reading guide](READING_GUIDE.md)
 
-Source text SHA256 (LF-normalized): `6c9e0fa8e3ed8b1575f654f200706b47dd5b96943bf5cb6b0ba66bbfaacc59d3`.
+Source text SHA256 (LF-normalized): `635013185f334013bacbe67bbc66f37b7495f6f14767abff547bc824f8d6a2cd`.
 
 ## Macro and action index
 
@@ -15,11 +15,11 @@ No macros or command templates are defined in this file.
 
 - <code>server</code> — [source line 1](../config/moonraker.conf#L1).
 - <code>authorization</code> — [source line 6](../config/moonraker.conf#L6).
-- <code>octoprint_compat</code> — [source line 25](../config/moonraker.conf#L25).
-- <code>history</code> — [source line 27](../config/moonraker.conf#L27).
-- <code>update_manager</code> — [source line 29](../config/moonraker.conf#L29).
-- <code>update_manager mainsail</code> — [source line 33](../config/moonraker.conf#L33).
-- <code>update_manager mainsail-config</code> — [source line 41](../config/moonraker.conf#L41).
-- <code>update_manager crowsnest</code> — [source line 47](../config/moonraker.conf#L47).
-- <code>update_manager timelapse</code> — [source line 57](../config/moonraker.conf#L57).
-- <code>timelapse</code> — [source line 64](../config/moonraker.conf#L64).
+- <code>octoprint_compat</code> — [source line 26](../config/moonraker.conf#L26).
+- <code>history</code> — [source line 28](../config/moonraker.conf#L28).
+- <code>update_manager</code> — [source line 30](../config/moonraker.conf#L30).
+- <code>update_manager mainsail</code> — [source line 34](../config/moonraker.conf#L34).
+- <code>update_manager mainsail-config</code> — [source line 42](../config/moonraker.conf#L42).
+- <code>update_manager crowsnest</code> — [source line 48](../config/moonraker.conf#L48).
+- <code>update_manager timelapse</code> — [source line 58](../config/moonraker.conf#L58).
+- <code>timelapse</code> — [source line 65](../config/moonraker.conf#L65).

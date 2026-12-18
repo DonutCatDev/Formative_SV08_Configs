@@ -90,7 +90,7 @@ Set all three LCD NeoPixels to green immediately without synchronizing to queued
 
 ## gcode_macro _LCD_STATUS_ERROR
 
-Set all three LCD NeoPixels to red immediately without synchronizing to queued toolhead motion when cancel cleanup begins.
+Set the LCD red immediately during cancellation or a Thermal Guard hold.
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |

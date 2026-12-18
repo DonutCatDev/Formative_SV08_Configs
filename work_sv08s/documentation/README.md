@@ -110,6 +110,8 @@ These pages explain the saved candidate, including inactive files. They do not c
 - [_SV_CANCEL_CLEANUP](macros/client.cfg.md#gcode_macro-_sv_cancel_cleanup)
 - [_SV_PAUSE_SETUP](macros/client.cfg.md#gcode_macro-_sv_pause_setup)
 - [_SV_RESUME_CHECK](macros/client.cfg.md#gcode_macro-_sv_resume_check)
+- [_SV_THERMAL_PAUSE](macros/client.cfg.md#gcode_macro-_sv_thermal_pause)
+- [_THERMAL_GUARD_CHECK](macros/client.cfg.md#gcode_macro-_thermal_guard_check)
 - [_TIMELAPSE_NEW_FRAME](timelapse.cfg.md#gcode_macro-_timelapse_new_frame)
 - [_TOOLHEAD_PARK_PAUSE_CANCEL](mainsail.cfg.md#gcode_macro-_toolhead_park_pause_cancel)
 - [_UNLOAD_FILAMENT_MOVES](macros/filament.cfg.md#gcode_macro-_unload_filament_moves)

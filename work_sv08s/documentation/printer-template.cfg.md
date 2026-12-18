@@ -16,7 +16,7 @@ The active section layout is checked across all numbered entry points whenever t
 ## Covered source files
 
 - [printer-01.cfg](../config/printer-01.cfg) — LF-normalized SHA256 `86f50e2488fad94c56cdcf56a8ea85fec46f16f67c51699adeecc16ece098348`
-- [printer-02.cfg](../config/printer-02.cfg) — LF-normalized SHA256 `736da53462e25cd29b2ac9de553afa9a9cb526b8a57c00feb26c15c3beaafd31`
+- [printer-02.cfg](../config/printer-02.cfg) — LF-normalized SHA256 `67bc3cb5127f5b153fb4ae5f9676beecbaf70b479d3dacfd569792896af90d11`
 - [printer-03.cfg](../config/printer-03.cfg) — LF-normalized SHA256 `16eb706f972f48149ae82662dc6555f5da38fdaac337e3e5fcaf2047f791ea41`
 - [printer-04.cfg](../config/printer-04.cfg) — LF-normalized SHA256 `ea687f19d78cc39565a76de3e9b47326176f48620538576ae9d4b08312eab35c`
 - [printer-05.cfg](../config/printer-05.cfg) — LF-normalized SHA256 `a362bcc2a68379848256b00dfe466e560463c025b6ffb784639e5e74fa15cd0c`

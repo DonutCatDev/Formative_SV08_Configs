@@ -5,7 +5,7 @@ Active in a configured printer entry-point include tree.
 
 [Source file](../../../config/options/lcd/sovol-menu-moonraker.cfg) · [All files](../../README.md) · [Reading guide](../../READING_GUIDE.md)
 
-Source text SHA256 (LF-normalized): `efdfa82147b9a25404d47d362f43b3ffba832bd53bebc5664741ec46219df352`.
+Source text SHA256 (LF-normalized): `8478bbea9b75f38d6e83b089a954ce18d448f919d510d65deee50ae263438592`.
 
 ## Macro and action index
 
@@ -255,6 +255,8 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 LCD item: its type and enable expression below determine whether it is visible and what selecting/editing it does.
 
+**Calls and state references:** [_THERMAL_GUARD_CHECK](../../macros/client.cfg.md#gcode_macro-_thermal_guard_check). Conditional references are not necessarily executed.
+
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
 | [67](../../../config/options/lcd/sovol-menu-moonraker.cfg#L67) | <code>[menu __main __tune __hotend0_target]</code> | Declare this configuration section. |
@@ -266,7 +268,8 @@ LCD item: its type and enable expression below determine whether it is visible a
 | [73](../../../config/options/lcd/sovol-menu-moonraker.cfg#L73) | <code>input_max: {printer.configfile.config.extruder.max_temp}</code> | Set the maximum editable value: <code>{the raw loaded settings.extruder.max_temp}</code>. |
 | [74](../../../config/options/lcd/sovol-menu-moonraker.cfg#L74) | <code>input_step: 1</code> | Set the amount changed per encoder step: <code>1</code>. |
 | [75](../../../config/options/lcd/sovol-menu-moonraker.cfg#L75) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [76](../../../config/options/lcd/sovol-menu-moonraker.cfg#L76) | <code>M104 T0 S{&#x27;%.0f&#x27; % menu.input}</code> | Set the nozzle target using <code>{&#x27;%.0f&#x27; % menu.input}</code> °C; zero turns its heater off. Continue without waiting for temperature. |
+| [76](../../../config/options/lcd/sovol-menu-moonraker.cfg#L76) | <code>_THERMAL_GUARD_CHECK</code> | Run [_THERMAL_GUARD_CHECK](../../macros/client.cfg.md#gcode_macro-_thermal_guard_check), which is evaluated separately when reached. Use its default arguments. |
+| [77](../../../config/options/lcd/sovol-menu-moonraker.cfg#L77) | <code>M104 T0 S{&#x27;%.0f&#x27; % menu.input}</code> | Set the nozzle target using <code>{&#x27;%.0f&#x27; % menu.input}</code> °C; zero turns its heater off. Continue without waiting for temperature. |
 
 <a id="menu-__main-__tune-__hotend1_target"></a>
 
@@ -276,16 +279,16 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [78](../../../config/options/lcd/sovol-menu-moonraker.cfg#L78) | <code>[menu __main __tune __hotend1_target]</code> | Declare this configuration section. |
-| [79](../../../config/options/lcd/sovol-menu-moonraker.cfg#L79) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
-| [80](../../../config/options/lcd/sovol-menu-moonraker.cfg#L80) | <code>enable: {(&#x27;extruder1&#x27; in printer) and (&#x27;extruder1&#x27; in printer.heaters.available_heaters)}</code> | Show/enable this LCD item only when this expression is true: <code>{(&#x27;extruder1&#x27; in printer) and (&#x27;extruder1&#x27; in printer.heaters.available_heaters)}</code>. |
-| [81](../../../config/options/lcd/sovol-menu-moonraker.cfg#L81) | <code>name: {&quot;Ex1:%3.0f (%4.0f)&quot; % (menu.input, printer.extruder1.temperature)}</code> | Set the LCD label: <code>{&quot;Ex1:%3.0f (%4.0f)&quot; % (the value selected on the LCD, printer.extruder1.temperature)}</code>. |
-| [82](../../../config/options/lcd/sovol-menu-moonraker.cfg#L82) | <code>input: {printer.extruder1.target}</code> | Read the current editable LCD value: <code>{printer.extruder1.target}</code>. |
-| [83](../../../config/options/lcd/sovol-menu-moonraker.cfg#L83) | <code>input_min: 0</code> | Set the minimum editable value: <code>0</code>. |
-| [84](../../../config/options/lcd/sovol-menu-moonraker.cfg#L84) | <code>input_max: {printer.configfile.config.extruder1.max_temp}</code> | Set the maximum editable value: <code>{the raw loaded settings.extruder1.max_temp}</code>. |
-| [85](../../../config/options/lcd/sovol-menu-moonraker.cfg#L85) | <code>input_step: 1</code> | Set the amount changed per encoder step: <code>1</code>. |
-| [86](../../../config/options/lcd/sovol-menu-moonraker.cfg#L86) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [87](../../../config/options/lcd/sovol-menu-moonraker.cfg#L87) | <code>M104 T1 S{&#x27;%.0f&#x27; % menu.input}</code> | Set the nozzle target using <code>{&#x27;%.0f&#x27; % menu.input}</code> °C; zero turns its heater off. Continue without waiting for temperature. |
+| [79](../../../config/options/lcd/sovol-menu-moonraker.cfg#L79) | <code>[menu __main __tune __hotend1_target]</code> | Declare this configuration section. |
+| [80](../../../config/options/lcd/sovol-menu-moonraker.cfg#L80) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
+| [81](../../../config/options/lcd/sovol-menu-moonraker.cfg#L81) | <code>enable: {(&#x27;extruder1&#x27; in printer) and (&#x27;extruder1&#x27; in printer.heaters.available_heaters)}</code> | Show/enable this LCD item only when this expression is true: <code>{(&#x27;extruder1&#x27; in printer) and (&#x27;extruder1&#x27; in printer.heaters.available_heaters)}</code>. |
+| [82](../../../config/options/lcd/sovol-menu-moonraker.cfg#L82) | <code>name: {&quot;Ex1:%3.0f (%4.0f)&quot; % (menu.input, printer.extruder1.temperature)}</code> | Set the LCD label: <code>{&quot;Ex1:%3.0f (%4.0f)&quot; % (the value selected on the LCD, printer.extruder1.temperature)}</code>. |
+| [83](../../../config/options/lcd/sovol-menu-moonraker.cfg#L83) | <code>input: {printer.extruder1.target}</code> | Read the current editable LCD value: <code>{printer.extruder1.target}</code>. |
+| [84](../../../config/options/lcd/sovol-menu-moonraker.cfg#L84) | <code>input_min: 0</code> | Set the minimum editable value: <code>0</code>. |
+| [85](../../../config/options/lcd/sovol-menu-moonraker.cfg#L85) | <code>input_max: {printer.configfile.config.extruder1.max_temp}</code> | Set the maximum editable value: <code>{the raw loaded settings.extruder1.max_temp}</code>. |
+| [86](../../../config/options/lcd/sovol-menu-moonraker.cfg#L86) | <code>input_step: 1</code> | Set the amount changed per encoder step: <code>1</code>. |
+| [87](../../../config/options/lcd/sovol-menu-moonraker.cfg#L87) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [88](../../../config/options/lcd/sovol-menu-moonraker.cfg#L88) | <code>M104 T1 S{&#x27;%.0f&#x27; % menu.input}</code> | Set the nozzle target using <code>{&#x27;%.0f&#x27; % menu.input}</code> °C; zero turns its heater off. Continue without waiting for temperature. |
 
 <a id="menu-__main-__tune-__hotbed_target"></a>
 
@@ -293,18 +296,21 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 LCD item: its type and enable expression below determine whether it is visible and what selecting/editing it does.
 
+**Calls and state references:** [_THERMAL_GUARD_CHECK](../../macros/client.cfg.md#gcode_macro-_thermal_guard_check). Conditional references are not necessarily executed.
+
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [89](../../../config/options/lcd/sovol-menu-moonraker.cfg#L89) | <code>[menu __main __tune __hotbed_target]</code> | Declare this configuration section. |
-| [90](../../../config/options/lcd/sovol-menu-moonraker.cfg#L90) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
-| [91](../../../config/options/lcd/sovol-menu-moonraker.cfg#L91) | <code>enable: {&#x27;heater_bed&#x27; in printer}</code> | Show/enable this LCD item only when this expression is true: <code>{&#x27;heater_bed&#x27; in printer}</code>. |
-| [92](../../../config/options/lcd/sovol-menu-moonraker.cfg#L92) | <code>name: {&quot;Bed:%3.0f (%4.0f)&quot; % (menu.input, printer.heater_bed.temperature)}</code> | Set the LCD label: <code>{&quot;Bed:%3.0f (%4.0f)&quot; % (the value selected on the LCD, printer.heater_bed.temperature)}</code>. |
-| [93](../../../config/options/lcd/sovol-menu-moonraker.cfg#L93) | <code>input: {printer.heater_bed.target}</code> | Read the current editable LCD value: <code>{printer.heater_bed.target}</code>. |
-| [94](../../../config/options/lcd/sovol-menu-moonraker.cfg#L94) | <code>input_min: 0</code> | Set the minimum editable value: <code>0</code>. |
-| [95](../../../config/options/lcd/sovol-menu-moonraker.cfg#L95) | <code>input_max: {printer.configfile.config.heater_bed.max_temp}</code> | Set the maximum editable value: <code>{the raw loaded settings.heater_bed.max_temp}</code>. |
-| [96](../../../config/options/lcd/sovol-menu-moonraker.cfg#L96) | <code>input_step: 1</code> | Set the amount changed per encoder step: <code>1</code>. |
-| [97](../../../config/options/lcd/sovol-menu-moonraker.cfg#L97) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [98](../../../config/options/lcd/sovol-menu-moonraker.cfg#L98) | <code>M140 S{&#x27;%.0f&#x27; % menu.input}</code> | Set the bed target using <code>{&#x27;%.0f&#x27; % menu.input}</code> °C; zero turns its heater off. Continue without waiting for temperature. |
+| [90](../../../config/options/lcd/sovol-menu-moonraker.cfg#L90) | <code>[menu __main __tune __hotbed_target]</code> | Declare this configuration section. |
+| [91](../../../config/options/lcd/sovol-menu-moonraker.cfg#L91) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
+| [92](../../../config/options/lcd/sovol-menu-moonraker.cfg#L92) | <code>enable: {&#x27;heater_bed&#x27; in printer}</code> | Show/enable this LCD item only when this expression is true: <code>{&#x27;heater_bed&#x27; in printer}</code>. |
+| [93](../../../config/options/lcd/sovol-menu-moonraker.cfg#L93) | <code>name: {&quot;Bed:%3.0f (%4.0f)&quot; % (menu.input, printer.heater_bed.temperature)}</code> | Set the LCD label: <code>{&quot;Bed:%3.0f (%4.0f)&quot; % (the value selected on the LCD, printer.heater_bed.temperature)}</code>. |
+| [94](../../../config/options/lcd/sovol-menu-moonraker.cfg#L94) | <code>input: {printer.heater_bed.target}</code> | Read the current editable LCD value: <code>{printer.heater_bed.target}</code>. |
+| [95](../../../config/options/lcd/sovol-menu-moonraker.cfg#L95) | <code>input_min: 0</code> | Set the minimum editable value: <code>0</code>. |
+| [96](../../../config/options/lcd/sovol-menu-moonraker.cfg#L96) | <code>input_max: {printer.configfile.config.heater_bed.max_temp}</code> | Set the maximum editable value: <code>{the raw loaded settings.heater_bed.max_temp}</code>. |
+| [97](../../../config/options/lcd/sovol-menu-moonraker.cfg#L97) | <code>input_step: 1</code> | Set the amount changed per encoder step: <code>1</code>. |
+| [98](../../../config/options/lcd/sovol-menu-moonraker.cfg#L98) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [99](../../../config/options/lcd/sovol-menu-moonraker.cfg#L99) | <code>_THERMAL_GUARD_CHECK</code> | Run [_THERMAL_GUARD_CHECK](../../macros/client.cfg.md#gcode_macro-_thermal_guard_check), which is evaluated separately when reached. Use its default arguments. |
+| [100](../../../config/options/lcd/sovol-menu-moonraker.cfg#L100) | <code>M140 S{&#x27;%.0f&#x27; % menu.input}</code> | Set the bed target using <code>{&#x27;%.0f&#x27; % menu.input}</code> °C; zero turns its heater off. Continue without waiting for temperature. |
 
 <a id="menu-__main-__tune-__exhaustfanonoff"></a>
 
@@ -314,16 +320,16 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [100](../../../config/options/lcd/sovol-menu-moonraker.cfg#L100) | <code>[menu __main __tune __exhaustfanonoff]</code> | Declare this configuration section. |
-| [101](../../../config/options/lcd/sovol-menu-moonraker.cfg#L101) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [102](../../../config/options/lcd/sovol-menu-moonraker.cfg#L102) | <code>name: Exhaust Fan {&#x27;ON&#x27; if printer[&#x27;fan_generic exhaust_fan&#x27;].speed &gt; 0 else &#x27;OFF&#x27;}</code> | Set the LCD label: <code>Exhaust Fan {&#x27;ON&#x27; if printer[&#x27;fan_generic exhaust_fan&#x27;].speed &gt; 0 else &#x27;OFF&#x27;}</code>. |
-| [103](../../../config/options/lcd/sovol-menu-moonraker.cfg#L103) | <code>enable: {&#x27;fan_generic exhaust_fan&#x27; in printer}</code> | Show/enable this LCD item only when this expression is true: <code>{&#x27;fan_generic exhaust_fan&#x27; in printer}</code>. |
-| [104](../../../config/options/lcd/sovol-menu-moonraker.cfg#L104) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [105](../../../config/options/lcd/sovol-menu-moonraker.cfg#L105) | <code>{% if printer[&#x27;fan_generic exhaust_fan&#x27;].speed &gt; 0 %}</code> | Start a conditional branch: <code>printer[&#x27;fan_generic exhaust_fan&#x27;].speed &gt; 0</code>. Only a true branch emits its commands. |
-| [106](../../../config/options/lcd/sovol-menu-moonraker.cfg#L106) | <code>SET_FAN_SPEED FAN=exhaust_fan SPEED=0</code> | Set the named generic fan to SPEED on a 0..1 scale; zero is off and one is full duty. |
-| [107](../../../config/options/lcd/sovol-menu-moonraker.cfg#L107) | <code>{% else %}</code> | Otherwise use this branch. |
-| [108](../../../config/options/lcd/sovol-menu-moonraker.cfg#L108) | <code>SET_FAN_SPEED FAN=exhaust_fan SPEED=1</code> | Set the named generic fan to SPEED on a 0..1 scale; zero is off and one is full duty. |
-| [109](../../../config/options/lcd/sovol-menu-moonraker.cfg#L109) | <code>{% endif %}</code> | End this conditional block. |
+| [102](../../../config/options/lcd/sovol-menu-moonraker.cfg#L102) | <code>[menu __main __tune __exhaustfanonoff]</code> | Declare this configuration section. |
+| [103](../../../config/options/lcd/sovol-menu-moonraker.cfg#L103) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [104](../../../config/options/lcd/sovol-menu-moonraker.cfg#L104) | <code>name: Exhaust Fan {&#x27;ON&#x27; if printer[&#x27;fan_generic exhaust_fan&#x27;].speed &gt; 0 else &#x27;OFF&#x27;}</code> | Set the LCD label: <code>Exhaust Fan {&#x27;ON&#x27; if printer[&#x27;fan_generic exhaust_fan&#x27;].speed &gt; 0 else &#x27;OFF&#x27;}</code>. |
+| [105](../../../config/options/lcd/sovol-menu-moonraker.cfg#L105) | <code>enable: {&#x27;fan_generic exhaust_fan&#x27; in printer}</code> | Show/enable this LCD item only when this expression is true: <code>{&#x27;fan_generic exhaust_fan&#x27; in printer}</code>. |
+| [106](../../../config/options/lcd/sovol-menu-moonraker.cfg#L106) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [107](../../../config/options/lcd/sovol-menu-moonraker.cfg#L107) | <code>{% if printer[&#x27;fan_generic exhaust_fan&#x27;].speed &gt; 0 %}</code> | Start a conditional branch: <code>printer[&#x27;fan_generic exhaust_fan&#x27;].speed &gt; 0</code>. Only a true branch emits its commands. |
+| [108](../../../config/options/lcd/sovol-menu-moonraker.cfg#L108) | <code>SET_FAN_SPEED FAN=exhaust_fan SPEED=0</code> | Set the named generic fan to SPEED on a 0..1 scale; zero is off and one is full duty. |
+| [109](../../../config/options/lcd/sovol-menu-moonraker.cfg#L109) | <code>{% else %}</code> | Otherwise use this branch. |
+| [110](../../../config/options/lcd/sovol-menu-moonraker.cfg#L110) | <code>SET_FAN_SPEED FAN=exhaust_fan SPEED=1</code> | Set the named generic fan to SPEED on a 0..1 scale; zero is off and one is full duty. |
+| [111](../../../config/options/lcd/sovol-menu-moonraker.cfg#L111) | <code>{% endif %}</code> | End this conditional block. |
 
 <a id="menu-__main-__tune-__exhaustfanspeed"></a>
 
@@ -333,15 +339,15 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [111](../../../config/options/lcd/sovol-menu-moonraker.cfg#L111) | <code>[menu __main __tune __exhaustfanspeed]</code> | Declare this configuration section. |
-| [112](../../../config/options/lcd/sovol-menu-moonraker.cfg#L112) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
-| [113](../../../config/options/lcd/sovol-menu-moonraker.cfg#L113) | <code>name: Exhaust Fan:{&#x27;%3d&#x27; % (menu.input*100)}%</code> | Set the LCD label: <code>Exhaust Fan:{&#x27;%3d&#x27; % (the value selected on the LCD*100)}%</code>. |
-| [114](../../../config/options/lcd/sovol-menu-moonraker.cfg#L114) | <code>input: {printer[&quot;fan_generic exhaust_fan&quot;].speed}</code> | Read the current editable LCD value: <code>{printer[&quot;fan_generic exhaust_fan&quot;].speed}</code>. |
-| [115](../../../config/options/lcd/sovol-menu-moonraker.cfg#L115) | <code>input_min: 0</code> | Set the minimum editable value: <code>0</code>. |
-| [116](../../../config/options/lcd/sovol-menu-moonraker.cfg#L116) | <code>input_max: 1</code> | Set the maximum editable value: <code>1</code>. |
-| [117](../../../config/options/lcd/sovol-menu-moonraker.cfg#L117) | <code>input_step: 0.01</code> | Set the amount changed per encoder step: <code>0.01</code>. |
-| [118](../../../config/options/lcd/sovol-menu-moonraker.cfg#L118) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [119](../../../config/options/lcd/sovol-menu-moonraker.cfg#L119) | <code>SET_FAN_SPEED FAN=exhaust_fan SPEED={menu.input}</code> | Set the named generic fan to SPEED on a 0..1 scale; zero is off and one is full duty. |
+| [113](../../../config/options/lcd/sovol-menu-moonraker.cfg#L113) | <code>[menu __main __tune __exhaustfanspeed]</code> | Declare this configuration section. |
+| [114](../../../config/options/lcd/sovol-menu-moonraker.cfg#L114) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
+| [115](../../../config/options/lcd/sovol-menu-moonraker.cfg#L115) | <code>name: Exhaust Fan:{&#x27;%3d&#x27; % (menu.input*100)}%</code> | Set the LCD label: <code>Exhaust Fan:{&#x27;%3d&#x27; % (the value selected on the LCD*100)}%</code>. |
+| [116](../../../config/options/lcd/sovol-menu-moonraker.cfg#L116) | <code>input: {printer[&quot;fan_generic exhaust_fan&quot;].speed}</code> | Read the current editable LCD value: <code>{printer[&quot;fan_generic exhaust_fan&quot;].speed}</code>. |
+| [117](../../../config/options/lcd/sovol-menu-moonraker.cfg#L117) | <code>input_min: 0</code> | Set the minimum editable value: <code>0</code>. |
+| [118](../../../config/options/lcd/sovol-menu-moonraker.cfg#L118) | <code>input_max: 1</code> | Set the maximum editable value: <code>1</code>. |
+| [119](../../../config/options/lcd/sovol-menu-moonraker.cfg#L119) | <code>input_step: 0.01</code> | Set the amount changed per encoder step: <code>0.01</code>. |
+| [120](../../../config/options/lcd/sovol-menu-moonraker.cfg#L120) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [121](../../../config/options/lcd/sovol-menu-moonraker.cfg#L121) | <code>SET_FAN_SPEED FAN=exhaust_fan SPEED={menu.input}</code> | Set the named generic fan to SPEED on a 0..1 scale; zero is off and one is full duty. |
 
 <a id="menu-__main-__tune-__ledonoff"></a>
 
@@ -351,15 +357,15 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [122](../../../config/options/lcd/sovol-menu-moonraker.cfg#L122) | <code>[menu __main __tune __ledonoff]</code> | Declare this configuration section. |
-| [123](../../../config/options/lcd/sovol-menu-moonraker.cfg#L123) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
-| [124](../../../config/options/lcd/sovol-menu-moonraker.cfg#L124) | <code>enable: {&#x27;led main_led&#x27; in printer}</code> | Show/enable this LCD item only when this expression is true: <code>{&#x27;led main_led&#x27; in printer}</code>. |
-| [125](../../../config/options/lcd/sovol-menu-moonraker.cfg#L125) | <code>name: Dim LED:    {&#x27;%3d%s&#x27; % (menu.input*100,&#x27;%&#x27;) if menu.input else &#x27;OFF&#x27;}</code> | Set the LCD label: <code>Dim LED: {&#x27;%3d%s&#x27; % (the value selected on the LCD*100,&#x27;%&#x27;) if the value selected on the LCD else &#x27;OFF&#x27;}</code>. |
-| [126](../../../config/options/lcd/sovol-menu-moonraker.cfg#L126) | <code>input: {printer[&#x27;led main_led&#x27;].color_data[0][3]}</code> | Read the current editable LCD value: <code>{printer[&#x27;led main_led&#x27;].color_data[0][3]}</code>. |
-| [127](../../../config/options/lcd/sovol-menu-moonraker.cfg#L127) | <code>input_min: 0.0</code> | Set the minimum editable value: <code>0.0</code>. |
-| [128](../../../config/options/lcd/sovol-menu-moonraker.cfg#L128) | <code>input_max: 1.0</code> | Set the maximum editable value: <code>1.0</code>. |
-| [129](../../../config/options/lcd/sovol-menu-moonraker.cfg#L129) | <code>input_step: 0.01</code> | Set the amount changed per encoder step: <code>0.01</code>. |
-| [130](../../../config/options/lcd/sovol-menu-moonraker.cfg#L130) | <code>gcode: SET_LED LED=main_led WHITE={menu.input}</code> | Begin the command template. Set the named LED channel brightness on a 0..1 scale. WHITE selects the white channel. SYNC=0 applies without synchronizing to queued motion; otherwise synchronization is enabled by default. |
+| [124](../../../config/options/lcd/sovol-menu-moonraker.cfg#L124) | <code>[menu __main __tune __ledonoff]</code> | Declare this configuration section. |
+| [125](../../../config/options/lcd/sovol-menu-moonraker.cfg#L125) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
+| [126](../../../config/options/lcd/sovol-menu-moonraker.cfg#L126) | <code>enable: {&#x27;led main_led&#x27; in printer}</code> | Show/enable this LCD item only when this expression is true: <code>{&#x27;led main_led&#x27; in printer}</code>. |
+| [127](../../../config/options/lcd/sovol-menu-moonraker.cfg#L127) | <code>name: Dim LED:    {&#x27;%3d%s&#x27; % (menu.input*100,&#x27;%&#x27;) if menu.input else &#x27;OFF&#x27;}</code> | Set the LCD label: <code>Dim LED: {&#x27;%3d%s&#x27; % (the value selected on the LCD*100,&#x27;%&#x27;) if the value selected on the LCD else &#x27;OFF&#x27;}</code>. |
+| [128](../../../config/options/lcd/sovol-menu-moonraker.cfg#L128) | <code>input: {printer[&#x27;led main_led&#x27;].color_data[0][3]}</code> | Read the current editable LCD value: <code>{printer[&#x27;led main_led&#x27;].color_data[0][3]}</code>. |
+| [129](../../../config/options/lcd/sovol-menu-moonraker.cfg#L129) | <code>input_min: 0.0</code> | Set the minimum editable value: <code>0.0</code>. |
+| [130](../../../config/options/lcd/sovol-menu-moonraker.cfg#L130) | <code>input_max: 1.0</code> | Set the maximum editable value: <code>1.0</code>. |
+| [131](../../../config/options/lcd/sovol-menu-moonraker.cfg#L131) | <code>input_step: 0.01</code> | Set the amount changed per encoder step: <code>0.01</code>. |
+| [132](../../../config/options/lcd/sovol-menu-moonraker.cfg#L132) | <code>gcode: SET_LED LED=main_led WHITE={menu.input}</code> | Begin the command template. Set the named LED channel brightness on a 0..1 scale. WHITE selects the white channel. SYNC=0 applies without synchronizing to queued motion; otherwise synchronization is enabled by default. |
 
 <a id="menu-__main-__tune-__save"></a>
 
@@ -369,8 +375,8 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [132](../../../config/options/lcd/sovol-menu-moonraker.cfg#L132) | <code>[menu __main __tune __save]</code> | Declare this configuration section. |
-| [133](../../../config/options/lcd/sovol-menu-moonraker.cfg#L133) | <code>type: disabled</code> | Select the LCD item type (disabled hides the item): <code>disabled</code>. |
+| [134](../../../config/options/lcd/sovol-menu-moonraker.cfg#L134) | <code>[menu __main __tune __save]</code> | Declare this configuration section. |
+| [135](../../../config/options/lcd/sovol-menu-moonraker.cfg#L135) | <code>type: disabled</code> | Select the LCD item type (disabled hides the item): <code>disabled</code>. |
 
 <a id="menu-__main-__tune-__save-__save_config"></a>
 
@@ -380,8 +386,8 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [135](../../../config/options/lcd/sovol-menu-moonraker.cfg#L135) | <code>[menu __main __tune __save __save_config]</code> | Declare this configuration section. |
-| [136](../../../config/options/lcd/sovol-menu-moonraker.cfg#L136) | <code>type: disabled</code> | Select the LCD item type (disabled hides the item): <code>disabled</code>. |
+| [137](../../../config/options/lcd/sovol-menu-moonraker.cfg#L137) | <code>[menu __main __tune __save __save_config]</code> | Declare this configuration section. |
+| [138](../../../config/options/lcd/sovol-menu-moonraker.cfg#L138) | <code>type: disabled</code> | Select the LCD item type (disabled hides the item): <code>disabled</code>. |
 
 <a id="menu-__main-__filament1"></a>
 
@@ -391,11 +397,11 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [138](../../../config/options/lcd/sovol-menu-moonraker.cfg#L138) | <code>[menu __main __filament1]</code> | Declare this configuration section. |
-| [139](../../../config/options/lcd/sovol-menu-moonraker.cfg#L139) | <code>type: list</code> | Select the LCD item type (disabled hides the item): <code>list</code>. |
-| [140](../../../config/options/lcd/sovol-menu-moonraker.cfg#L140) | <code>enable: {(&#x27;virtual_sdcard&#x27; in printer) and (printer.print_stats.state == &quot;printing&quot; or printer.print_stats.state == &quot;paused&quot;)}</code> | Show/enable this LCD item only when this expression is true: <code>{(&#x27;virtual_sdcard&#x27; in printer) and (the print state  equals  &quot;printing&quot; or the print state  equals  &quot;paused&quot;)}</code>. |
-| [141](../../../config/options/lcd/sovol-menu-moonraker.cfg#L141) | <code>name: {&#x27;Runout recovery&#x27; if printer.print_stats.state == &quot;paused&quot; else &#x27;Change filament&#x27;}</code> | Set the LCD label: <code>{&#x27;Runout recovery&#x27; if the print state  equals  &quot;paused&quot; else &#x27;Change filament&#x27;}</code>. |
-| [142](../../../config/options/lcd/sovol-menu-moonraker.cfg#L142) | <code>index: 2</code> | Set the item ordering: <code>2</code>. |
+| [140](../../../config/options/lcd/sovol-menu-moonraker.cfg#L140) | <code>[menu __main __filament1]</code> | Declare this configuration section. |
+| [141](../../../config/options/lcd/sovol-menu-moonraker.cfg#L141) | <code>type: list</code> | Select the LCD item type (disabled hides the item): <code>list</code>. |
+| [142](../../../config/options/lcd/sovol-menu-moonraker.cfg#L142) | <code>enable: {(&#x27;virtual_sdcard&#x27; in printer) and (printer.print_stats.state == &quot;printing&quot; or printer.print_stats.state == &quot;paused&quot;)}</code> | Show/enable this LCD item only when this expression is true: <code>{(&#x27;virtual_sdcard&#x27; in printer) and (the print state  equals  &quot;printing&quot; or the print state  equals  &quot;paused&quot;)}</code>. |
+| [143](../../../config/options/lcd/sovol-menu-moonraker.cfg#L143) | <code>name: {&#x27;Runout recovery&#x27; if printer.print_stats.state == &quot;paused&quot; else &#x27;Change filament&#x27;}</code> | Set the LCD label: <code>{&#x27;Runout recovery&#x27; if the print state  equals  &quot;paused&quot; else &#x27;Change filament&#x27;}</code>. |
+| [144](../../../config/options/lcd/sovol-menu-moonraker.cfg#L144) | <code>index: 2</code> | Set the item ordering: <code>2</code>. |
 
 <a id="menu-__main-__filament1-__load"></a>
 
@@ -407,13 +413,13 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [144](../../../config/options/lcd/sovol-menu-moonraker.cfg#L144) | <code>[menu __main __filament1 __load]</code> | Declare this configuration section. |
-| [145](../../../config/options/lcd/sovol-menu-moonraker.cfg#L145) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [146](../../../config/options/lcd/sovol-menu-moonraker.cfg#L146) | <code>enable: {printer.print_stats.state == &quot;paused&quot; and not printer[&#x27;gcode_macro _FILAMENT_LOAD&#x27;].active}</code> | Show/enable this LCD item only when this expression is true: <code>{the print state  equals  &quot;paused&quot; and not the stored state of _FILAMENT_LOAD.active}</code>. |
-| [147](../../../config/options/lcd/sovol-menu-moonraker.cfg#L147) | <code>name: Heat for loading</code> | Set the LCD label: <code>Heat for loading</code>. |
-| [148](../../../config/options/lcd/sovol-menu-moonraker.cfg#L148) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [149](../../../config/options/lcd/sovol-menu-moonraker.cfg#L149) | <code>LOAD_FILAMENT</code> | Run [LOAD_FILAMENT](../../macros/filament.cfg.md#gcode_macro-load_filament), which is evaluated separately when reached. Use its default arguments. |
-| [150](../../../config/options/lcd/sovol-menu-moonraker.cfg#L150) | <code>{menu.exit()}</code> | Exit the LCD menu. |
+| [146](../../../config/options/lcd/sovol-menu-moonraker.cfg#L146) | <code>[menu __main __filament1 __load]</code> | Declare this configuration section. |
+| [147](../../../config/options/lcd/sovol-menu-moonraker.cfg#L147) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [148](../../../config/options/lcd/sovol-menu-moonraker.cfg#L148) | <code>enable: {printer.print_stats.state == &quot;paused&quot; and not printer[&#x27;gcode_macro _FILAMENT_LOAD&#x27;].active}</code> | Show/enable this LCD item only when this expression is true: <code>{the print state  equals  &quot;paused&quot; and not the stored state of _FILAMENT_LOAD.active}</code>. |
+| [149](../../../config/options/lcd/sovol-menu-moonraker.cfg#L149) | <code>name: Heat for loading</code> | Set the LCD label: <code>Heat for loading</code>. |
+| [150](../../../config/options/lcd/sovol-menu-moonraker.cfg#L150) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [151](../../../config/options/lcd/sovol-menu-moonraker.cfg#L151) | <code>LOAD_FILAMENT</code> | Run [LOAD_FILAMENT](../../macros/filament.cfg.md#gcode_macro-load_filament), which is evaluated separately when reached. Use its default arguments. |
+| [152](../../../config/options/lcd/sovol-menu-moonraker.cfg#L152) | <code>{menu.exit()}</code> | Exit the LCD menu. |
 
 <a id="menu-__main-__filament1-__confirm"></a>
 
@@ -425,13 +431,13 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [152](../../../config/options/lcd/sovol-menu-moonraker.cfg#L152) | <code>[menu __main __filament1 __confirm]</code> | Declare this configuration section. |
-| [153](../../../config/options/lcd/sovol-menu-moonraker.cfg#L153) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [154](../../../config/options/lcd/sovol-menu-moonraker.cfg#L154) | <code>enable: {printer.print_stats.state == &quot;paused&quot; and printer[&#x27;gcode_macro _FILAMENT_LOAD&#x27;].active}</code> | Show/enable this LCD item only when this expression is true: <code>{the print state  equals  &quot;paused&quot; and the stored state of _FILAMENT_LOAD.active}</code>. |
-| [155](../../../config/options/lcd/sovol-menu-moonraker.cfg#L155) | <code>name: Confirm loaded</code> | Set the LCD label: <code>Confirm loaded</code>. |
-| [156](../../../config/options/lcd/sovol-menu-moonraker.cfg#L156) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [157](../../../config/options/lcd/sovol-menu-moonraker.cfg#L157) | <code>CONFIRM_FILAMENT_LOADED</code> | Run [CONFIRM_FILAMENT_LOADED](../../macros/filament.cfg.md#gcode_macro-confirm_filament_loaded), which is evaluated separately when reached. Use its default arguments. |
-| [158](../../../config/options/lcd/sovol-menu-moonraker.cfg#L158) | <code>{menu.exit()}</code> | Exit the LCD menu. |
+| [154](../../../config/options/lcd/sovol-menu-moonraker.cfg#L154) | <code>[menu __main __filament1 __confirm]</code> | Declare this configuration section. |
+| [155](../../../config/options/lcd/sovol-menu-moonraker.cfg#L155) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [156](../../../config/options/lcd/sovol-menu-moonraker.cfg#L156) | <code>enable: {printer.print_stats.state == &quot;paused&quot; and printer[&#x27;gcode_macro _FILAMENT_LOAD&#x27;].active}</code> | Show/enable this LCD item only when this expression is true: <code>{the print state  equals  &quot;paused&quot; and the stored state of _FILAMENT_LOAD.active}</code>. |
+| [157](../../../config/options/lcd/sovol-menu-moonraker.cfg#L157) | <code>name: Confirm loaded</code> | Set the LCD label: <code>Confirm loaded</code>. |
+| [158](../../../config/options/lcd/sovol-menu-moonraker.cfg#L158) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [159](../../../config/options/lcd/sovol-menu-moonraker.cfg#L159) | <code>CONFIRM_FILAMENT_LOADED</code> | Run [CONFIRM_FILAMENT_LOADED](../../macros/filament.cfg.md#gcode_macro-confirm_filament_loaded), which is evaluated separately when reached. Use its default arguments. |
+| [160](../../../config/options/lcd/sovol-menu-moonraker.cfg#L160) | <code>{menu.exit()}</code> | Exit the LCD menu. |
 
 <a id="menu-__main-__filament1-__cancel_load"></a>
 
@@ -443,13 +449,13 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [160](../../../config/options/lcd/sovol-menu-moonraker.cfg#L160) | <code>[menu __main __filament1 __cancel_load]</code> | Declare this configuration section. |
-| [161](../../../config/options/lcd/sovol-menu-moonraker.cfg#L161) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [162](../../../config/options/lcd/sovol-menu-moonraker.cfg#L162) | <code>enable: {printer.print_stats.state == &quot;paused&quot; and printer[&#x27;gcode_macro _FILAMENT_LOAD&#x27;].active}</code> | Show/enable this LCD item only when this expression is true: <code>{the print state  equals  &quot;paused&quot; and the stored state of _FILAMENT_LOAD.active}</code>. |
-| [163](../../../config/options/lcd/sovol-menu-moonraker.cfg#L163) | <code>name: Cancel loading</code> | Set the LCD label: <code>Cancel loading</code>. |
-| [164](../../../config/options/lcd/sovol-menu-moonraker.cfg#L164) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [165](../../../config/options/lcd/sovol-menu-moonraker.cfg#L165) | <code>CANCEL_FILAMENT_LOAD</code> | Run [CANCEL_FILAMENT_LOAD](../../macros/filament.cfg.md#gcode_macro-cancel_filament_load), which is evaluated separately when reached. Use its default arguments. |
-| [166](../../../config/options/lcd/sovol-menu-moonraker.cfg#L166) | <code>{menu.exit()}</code> | Exit the LCD menu. |
+| [162](../../../config/options/lcd/sovol-menu-moonraker.cfg#L162) | <code>[menu __main __filament1 __cancel_load]</code> | Declare this configuration section. |
+| [163](../../../config/options/lcd/sovol-menu-moonraker.cfg#L163) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [164](../../../config/options/lcd/sovol-menu-moonraker.cfg#L164) | <code>enable: {printer.print_stats.state == &quot;paused&quot; and printer[&#x27;gcode_macro _FILAMENT_LOAD&#x27;].active}</code> | Show/enable this LCD item only when this expression is true: <code>{the print state  equals  &quot;paused&quot; and the stored state of _FILAMENT_LOAD.active}</code>. |
+| [165](../../../config/options/lcd/sovol-menu-moonraker.cfg#L165) | <code>name: Cancel loading</code> | Set the LCD label: <code>Cancel loading</code>. |
+| [166](../../../config/options/lcd/sovol-menu-moonraker.cfg#L166) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [167](../../../config/options/lcd/sovol-menu-moonraker.cfg#L167) | <code>CANCEL_FILAMENT_LOAD</code> | Run [CANCEL_FILAMENT_LOAD](../../macros/filament.cfg.md#gcode_macro-cancel_filament_load), which is evaluated separately when reached. Use its default arguments. |
+| [168](../../../config/options/lcd/sovol-menu-moonraker.cfg#L168) | <code>{menu.exit()}</code> | Exit the LCD menu. |
 
 <a id="menu-__main-__filament1-__unload"></a>
 
@@ -461,13 +467,13 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [168](../../../config/options/lcd/sovol-menu-moonraker.cfg#L168) | <code>[menu __main __filament1 __unload]</code> | Declare this configuration section. |
-| [169](../../../config/options/lcd/sovol-menu-moonraker.cfg#L169) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [170](../../../config/options/lcd/sovol-menu-moonraker.cfg#L170) | <code>enable: {printer.print_stats.state == &quot;printing&quot;}</code> | Show/enable this LCD item only when this expression is true: <code>{the print state  equals  &quot;printing&quot;}</code>. |
-| [171](../../../config/options/lcd/sovol-menu-moonraker.cfg#L171) | <code>name: Start filament change</code> | Set the LCD label: <code>Start filament change</code>. |
-| [172](../../../config/options/lcd/sovol-menu-moonraker.cfg#L172) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [173](../../../config/options/lcd/sovol-menu-moonraker.cfg#L173) | <code>M600</code> | Run [M600](../../macros/client.cfg.md#gcode_macro-m600), which is evaluated separately when reached. Use its default arguments. |
-| [174](../../../config/options/lcd/sovol-menu-moonraker.cfg#L174) | <code>{menu.exit()}</code> | Exit the LCD menu. |
+| [170](../../../config/options/lcd/sovol-menu-moonraker.cfg#L170) | <code>[menu __main __filament1 __unload]</code> | Declare this configuration section. |
+| [171](../../../config/options/lcd/sovol-menu-moonraker.cfg#L171) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [172](../../../config/options/lcd/sovol-menu-moonraker.cfg#L172) | <code>enable: {printer.print_stats.state == &quot;printing&quot;}</code> | Show/enable this LCD item only when this expression is true: <code>{the print state  equals  &quot;printing&quot;}</code>. |
+| [173](../../../config/options/lcd/sovol-menu-moonraker.cfg#L173) | <code>name: Start filament change</code> | Set the LCD label: <code>Start filament change</code>. |
+| [174](../../../config/options/lcd/sovol-menu-moonraker.cfg#L174) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [175](../../../config/options/lcd/sovol-menu-moonraker.cfg#L175) | <code>M600</code> | Run [M600](../../macros/client.cfg.md#gcode_macro-m600), which is evaluated separately when reached. Use its default arguments. |
+| [176](../../../config/options/lcd/sovol-menu-moonraker.cfg#L176) | <code>{menu.exit()}</code> | Exit the LCD menu. |
 
 <a id="menu-__main-__resume"></a>
 
@@ -475,23 +481,24 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 LCD item: its type and enable expression below determine whether it is visible and what selecting/editing it does.
 
-**Calls and state references:** [RESUME](../../mainsail.cfg.md#gcode_macro-resume). Conditional references are not necessarily executed.
+**Calls and state references:** [RESUME](../../mainsail.cfg.md#gcode_macro-resume), [_THERMAL_GUARD_CHECK](../../macros/client.cfg.md#gcode_macro-_thermal_guard_check). Conditional references are not necessarily executed.
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [176](../../../config/options/lcd/sovol-menu-moonraker.cfg#L176) | <code>[menu __main __resume]</code> | Declare this configuration section. |
-| [177](../../../config/options/lcd/sovol-menu-moonraker.cfg#L177) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [178](../../../config/options/lcd/sovol-menu-moonraker.cfg#L178) | <code>enable: {(&#x27;virtual_sdcard&#x27; in printer) and printer.print_stats.state == &quot;paused&quot;}</code> | Show/enable this LCD item only when this expression is true: <code>{(&#x27;virtual_sdcard&#x27; in printer) and the print state  equals  &quot;paused&quot;}</code>. |
-| [179](../../../config/options/lcd/sovol-menu-moonraker.cfg#L179) | <code>name: Resume printing</code> | Set the LCD label: <code>Resume printing</code>. |
-| [180](../../../config/options/lcd/sovol-menu-moonraker.cfg#L180) | <code>index: 3</code> | Set the item ordering: <code>3</code>. |
-| [181](../../../config/options/lcd/sovol-menu-moonraker.cfg#L181) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [182](../../../config/options/lcd/sovol-menu-moonraker.cfg#L182) | <code>M117 Resume printing</code> | Set the printer/LCD status message to the following text; an empty message clears it. |
-| [183](../../../config/options/lcd/sovol-menu-moonraker.cfg#L183) | <code>{% if &quot;pause_resume&quot; in printer %}</code> | Start a conditional branch: <code>&quot;pause_resume&quot; in printer</code>. Only a true branch emits its commands. |
-| [184](../../../config/options/lcd/sovol-menu-moonraker.cfg#L184) | <code>RESUME</code> | Run [RESUME](../../mainsail.cfg.md#gcode_macro-resume), which is evaluated separately when reached. Use its default arguments. |
-| [185](../../../config/options/lcd/sovol-menu-moonraker.cfg#L185) | <code>{% else %}</code> | Otherwise use this branch. |
-| [186](../../../config/options/lcd/sovol-menu-moonraker.cfg#L186) | <code>M24</code> | Start or resume virtual SD printing through the native SD command. |
-| [187](../../../config/options/lcd/sovol-menu-moonraker.cfg#L187) | <code>{% endif %}</code> | End this conditional block. |
-| [188](../../../config/options/lcd/sovol-menu-moonraker.cfg#L188) | <code>{menu.exit()}</code> | Exit the LCD menu. |
+| [178](../../../config/options/lcd/sovol-menu-moonraker.cfg#L178) | <code>[menu __main __resume]</code> | Declare this configuration section. |
+| [179](../../../config/options/lcd/sovol-menu-moonraker.cfg#L179) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [180](../../../config/options/lcd/sovol-menu-moonraker.cfg#L180) | <code>enable: {(&#x27;virtual_sdcard&#x27; in printer) and printer.print_stats.state == &quot;paused&quot;}</code> | Show/enable this LCD item only when this expression is true: <code>{(&#x27;virtual_sdcard&#x27; in printer) and the print state  equals  &quot;paused&quot;}</code>. |
+| [181](../../../config/options/lcd/sovol-menu-moonraker.cfg#L181) | <code>name: Resume printing</code> | Set the LCD label: <code>Resume printing</code>. |
+| [182](../../../config/options/lcd/sovol-menu-moonraker.cfg#L182) | <code>index: 3</code> | Set the item ordering: <code>3</code>. |
+| [183](../../../config/options/lcd/sovol-menu-moonraker.cfg#L183) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [184](../../../config/options/lcd/sovol-menu-moonraker.cfg#L184) | <code>_THERMAL_GUARD_CHECK</code> | Run [_THERMAL_GUARD_CHECK](../../macros/client.cfg.md#gcode_macro-_thermal_guard_check), which is evaluated separately when reached. Use its default arguments. |
+| [185](../../../config/options/lcd/sovol-menu-moonraker.cfg#L185) | <code>M117 Resume printing</code> | Set the printer/LCD status message to the following text; an empty message clears it. |
+| [186](../../../config/options/lcd/sovol-menu-moonraker.cfg#L186) | <code>{% if &quot;pause_resume&quot; in printer %}</code> | Start a conditional branch: <code>&quot;pause_resume&quot; in printer</code>. Only a true branch emits its commands. |
+| [187](../../../config/options/lcd/sovol-menu-moonraker.cfg#L187) | <code>RESUME</code> | Run [RESUME](../../mainsail.cfg.md#gcode_macro-resume), which is evaluated separately when reached. Use its default arguments. |
+| [188](../../../config/options/lcd/sovol-menu-moonraker.cfg#L188) | <code>{% else %}</code> | Otherwise use this branch. |
+| [189](../../../config/options/lcd/sovol-menu-moonraker.cfg#L189) | <code>M24</code> | Start or resume virtual SD printing through the native SD command. |
+| [190](../../../config/options/lcd/sovol-menu-moonraker.cfg#L190) | <code>{% endif %}</code> | End this conditional block. |
+| [191](../../../config/options/lcd/sovol-menu-moonraker.cfg#L191) | <code>{menu.exit()}</code> | Exit the LCD menu. |
 
 <a id="menu-__main-__pause"></a>
 
@@ -503,19 +510,19 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [190](../../../config/options/lcd/sovol-menu-moonraker.cfg#L190) | <code>[menu __main __pause]</code> | Declare this configuration section. |
-| [191](../../../config/options/lcd/sovol-menu-moonraker.cfg#L191) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [192](../../../config/options/lcd/sovol-menu-moonraker.cfg#L192) | <code>enable: {(&#x27;virtual_sdcard&#x27; in printer) and printer.print_stats.state == &quot;printing&quot;}</code> | Show/enable this LCD item only when this expression is true: <code>{(&#x27;virtual_sdcard&#x27; in printer) and the print state  equals  &quot;printing&quot;}</code>. |
-| [193](../../../config/options/lcd/sovol-menu-moonraker.cfg#L193) | <code>name: Pause printing</code> | Set the LCD label: <code>Pause printing</code>. |
-| [194](../../../config/options/lcd/sovol-menu-moonraker.cfg#L194) | <code>index: 3</code> | Set the item ordering: <code>3</code>. |
-| [195](../../../config/options/lcd/sovol-menu-moonraker.cfg#L195) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [196](../../../config/options/lcd/sovol-menu-moonraker.cfg#L196) | <code>M117 Pause printing</code> | Set the printer/LCD status message to the following text; an empty message clears it. |
-| [197](../../../config/options/lcd/sovol-menu-moonraker.cfg#L197) | <code>{% if &quot;pause_resume&quot; in printer %}</code> | Start a conditional branch: <code>&quot;pause_resume&quot; in printer</code>. Only a true branch emits its commands. |
-| [198](../../../config/options/lcd/sovol-menu-moonraker.cfg#L198) | <code>PAUSE</code> | Run [PAUSE](../../mainsail.cfg.md#gcode_macro-pause), which is evaluated separately when reached. Use its default arguments. |
-| [199](../../../config/options/lcd/sovol-menu-moonraker.cfg#L199) | <code>{% else %}</code> | Otherwise use this branch. |
-| [200](../../../config/options/lcd/sovol-menu-moonraker.cfg#L200) | <code>M25</code> | Pause virtual SD printing through the native SD command. |
-| [201](../../../config/options/lcd/sovol-menu-moonraker.cfg#L201) | <code>{% endif %}</code> | End this conditional block. |
-| [202](../../../config/options/lcd/sovol-menu-moonraker.cfg#L202) | <code>{menu.exit()}</code> | Exit the LCD menu. |
+| [193](../../../config/options/lcd/sovol-menu-moonraker.cfg#L193) | <code>[menu __main __pause]</code> | Declare this configuration section. |
+| [194](../../../config/options/lcd/sovol-menu-moonraker.cfg#L194) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [195](../../../config/options/lcd/sovol-menu-moonraker.cfg#L195) | <code>enable: {(&#x27;virtual_sdcard&#x27; in printer) and printer.print_stats.state == &quot;printing&quot;}</code> | Show/enable this LCD item only when this expression is true: <code>{(&#x27;virtual_sdcard&#x27; in printer) and the print state  equals  &quot;printing&quot;}</code>. |
+| [196](../../../config/options/lcd/sovol-menu-moonraker.cfg#L196) | <code>name: Pause printing</code> | Set the LCD label: <code>Pause printing</code>. |
+| [197](../../../config/options/lcd/sovol-menu-moonraker.cfg#L197) | <code>index: 3</code> | Set the item ordering: <code>3</code>. |
+| [198](../../../config/options/lcd/sovol-menu-moonraker.cfg#L198) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [199](../../../config/options/lcd/sovol-menu-moonraker.cfg#L199) | <code>M117 Pause printing</code> | Set the printer/LCD status message to the following text; an empty message clears it. |
+| [200](../../../config/options/lcd/sovol-menu-moonraker.cfg#L200) | <code>{% if &quot;pause_resume&quot; in printer %}</code> | Start a conditional branch: <code>&quot;pause_resume&quot; in printer</code>. Only a true branch emits its commands. |
+| [201](../../../config/options/lcd/sovol-menu-moonraker.cfg#L201) | <code>PAUSE</code> | Run [PAUSE](../../mainsail.cfg.md#gcode_macro-pause), which is evaluated separately when reached. Use its default arguments. |
+| [202](../../../config/options/lcd/sovol-menu-moonraker.cfg#L202) | <code>{% else %}</code> | Otherwise use this branch. |
+| [203](../../../config/options/lcd/sovol-menu-moonraker.cfg#L203) | <code>M25</code> | Pause virtual SD printing through the native SD command. |
+| [204](../../../config/options/lcd/sovol-menu-moonraker.cfg#L204) | <code>{% endif %}</code> | End this conditional block. |
+| [205](../../../config/options/lcd/sovol-menu-moonraker.cfg#L205) | <code>{menu.exit()}</code> | Exit the LCD menu. |
 
 <a id="menu-__main-__cancel"></a>
 
@@ -527,29 +534,29 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [204](../../../config/options/lcd/sovol-menu-moonraker.cfg#L204) | <code>[menu __main __cancel]</code> | Declare this configuration section. |
-| [205](../../../config/options/lcd/sovol-menu-moonraker.cfg#L205) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [206](../../../config/options/lcd/sovol-menu-moonraker.cfg#L206) | <code>enable: {(&#x27;virtual_sdcard&#x27; in printer) and (printer.print_stats.state == &quot;printing&quot; or printer.print_stats.state == &quot;paused&quot;)}</code> | Show/enable this LCD item only when this expression is true: <code>{(&#x27;virtual_sdcard&#x27; in printer) and (the print state  equals  &quot;printing&quot; or the print state  equals  &quot;paused&quot;)}</code>. |
-| [207](../../../config/options/lcd/sovol-menu-moonraker.cfg#L207) | <code>name: Cancel printing</code> | Set the LCD label: <code>Cancel printing</code>. |
-| [208](../../../config/options/lcd/sovol-menu-moonraker.cfg#L208) | <code>index: 3</code> | Set the item ordering: <code>3</code>. |
-| [209](../../../config/options/lcd/sovol-menu-moonraker.cfg#L209) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [210](../../../config/options/lcd/sovol-menu-moonraker.cfg#L210) | <code># clear_last_file</code> | Comment only; Klipper does not execute this line. |
-| [211](../../../config/options/lcd/sovol-menu-moonraker.cfg#L211) | <code># SAVE_VARIABLE VARIABLE=was_interrupted VALUE=False</code> | Comment only; Klipper does not execute this line. |
-| [212](../../../config/options/lcd/sovol-menu-moonraker.cfg#L212) | <code># RUN_SHELL_COMMAND CMD=clear_plr</code> | Comment only; Klipper does not execute this line. |
-| [213](../../../config/options/lcd/sovol-menu-moonraker.cfg#L213) | <code>{% if &#x27;pause_resume&#x27; in printer %}</code> | Start a conditional branch: <code>&#x27;pause_resume&#x27; in printer</code>. Only a true branch emits its commands. |
-| [214](../../../config/options/lcd/sovol-menu-moonraker.cfg#L214) | <code>CANCEL_PRINT</code> | Run [CANCEL_PRINT](../../mainsail.cfg.md#gcode_macro-cancel_print), which is evaluated separately when reached. Use its default arguments. |
-| [215](../../../config/options/lcd/sovol-menu-moonraker.cfg#L215) | <code>{% else %}</code> | Otherwise use this branch. |
-| [216](../../../config/options/lcd/sovol-menu-moonraker.cfg#L216) | <code>M25</code> | Pause virtual SD printing through the native SD command. |
-| [217](../../../config/options/lcd/sovol-menu-moonraker.cfg#L217) | <code>M27</code> | Report virtual SD printing status. |
-| [218](../../../config/options/lcd/sovol-menu-moonraker.cfg#L218) | <code>M26 S0</code> | Set the virtual SD file position using S; zero rewinds to the beginning. |
-| [219](../../../config/options/lcd/sovol-menu-moonraker.cfg#L219) | <code>TURN_OFF_HEATERS</code> | Set all heater targets to zero. Actual temperatures fall gradually; motors and fans are not disabled by this command. |
-| [220](../../../config/options/lcd/sovol-menu-moonraker.cfg#L220) | <code>{% if printer.toolhead.position.z &lt;= printer.toolhead.axis_maximum.z - 5 %}</code> | Start a conditional branch: <code>printer.toolhead.position.z  is at most  the maximum axis positions.z - 5</code>. Only a true branch emits its commands. |
-| [221](../../../config/options/lcd/sovol-menu-moonraker.cfg#L221) | <code>G91</code> | Use relative coordinates for following moves; in Klipper this also makes E moves relative while G91 remains active. |
-| [222](../../../config/options/lcd/sovol-menu-moonraker.cfg#L222) | <code>G0 Z5 F1000</code> | command Z=<code>5</code> mm; use feed rate 16.6667 mm/s (1000 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [223](../../../config/options/lcd/sovol-menu-moonraker.cfg#L223) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
-| [224](../../../config/options/lcd/sovol-menu-moonraker.cfg#L224) | <code>{% endif %}</code> | End this conditional block. |
-| [225](../../../config/options/lcd/sovol-menu-moonraker.cfg#L225) | <code>{% endif %}</code> | End this conditional block. |
-| [226](../../../config/options/lcd/sovol-menu-moonraker.cfg#L226) | <code>{menu.exit()}</code> | Exit the LCD menu. |
+| [207](../../../config/options/lcd/sovol-menu-moonraker.cfg#L207) | <code>[menu __main __cancel]</code> | Declare this configuration section. |
+| [208](../../../config/options/lcd/sovol-menu-moonraker.cfg#L208) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [209](../../../config/options/lcd/sovol-menu-moonraker.cfg#L209) | <code>enable: {(&#x27;virtual_sdcard&#x27; in printer) and (printer.print_stats.state == &quot;printing&quot; or printer.print_stats.state == &quot;paused&quot;)}</code> | Show/enable this LCD item only when this expression is true: <code>{(&#x27;virtual_sdcard&#x27; in printer) and (the print state  equals  &quot;printing&quot; or the print state  equals  &quot;paused&quot;)}</code>. |
+| [210](../../../config/options/lcd/sovol-menu-moonraker.cfg#L210) | <code>name: Cancel printing</code> | Set the LCD label: <code>Cancel printing</code>. |
+| [211](../../../config/options/lcd/sovol-menu-moonraker.cfg#L211) | <code>index: 3</code> | Set the item ordering: <code>3</code>. |
+| [212](../../../config/options/lcd/sovol-menu-moonraker.cfg#L212) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [213](../../../config/options/lcd/sovol-menu-moonraker.cfg#L213) | <code># clear_last_file</code> | Comment only; Klipper does not execute this line. |
+| [214](../../../config/options/lcd/sovol-menu-moonraker.cfg#L214) | <code># SAVE_VARIABLE VARIABLE=was_interrupted VALUE=False</code> | Comment only; Klipper does not execute this line. |
+| [215](../../../config/options/lcd/sovol-menu-moonraker.cfg#L215) | <code># RUN_SHELL_COMMAND CMD=clear_plr</code> | Comment only; Klipper does not execute this line. |
+| [216](../../../config/options/lcd/sovol-menu-moonraker.cfg#L216) | <code>{% if &#x27;pause_resume&#x27; in printer %}</code> | Start a conditional branch: <code>&#x27;pause_resume&#x27; in printer</code>. Only a true branch emits its commands. |
+| [217](../../../config/options/lcd/sovol-menu-moonraker.cfg#L217) | <code>CANCEL_PRINT</code> | Run [CANCEL_PRINT](../../mainsail.cfg.md#gcode_macro-cancel_print), which is evaluated separately when reached. Use its default arguments. |
+| [218](../../../config/options/lcd/sovol-menu-moonraker.cfg#L218) | <code>{% else %}</code> | Otherwise use this branch. |
+| [219](../../../config/options/lcd/sovol-menu-moonraker.cfg#L219) | <code>M25</code> | Pause virtual SD printing through the native SD command. |
+| [220](../../../config/options/lcd/sovol-menu-moonraker.cfg#L220) | <code>M27</code> | Report virtual SD printing status. |
+| [221](../../../config/options/lcd/sovol-menu-moonraker.cfg#L221) | <code>M26 S0</code> | Set the virtual SD file position using S; zero rewinds to the beginning. |
+| [222](../../../config/options/lcd/sovol-menu-moonraker.cfg#L222) | <code>TURN_OFF_HEATERS</code> | Set all heater targets to zero. Actual temperatures fall gradually; motors and fans are not disabled by this command. |
+| [223](../../../config/options/lcd/sovol-menu-moonraker.cfg#L223) | <code>{% if printer.toolhead.position.z &lt;= printer.toolhead.axis_maximum.z - 5 %}</code> | Start a conditional branch: <code>printer.toolhead.position.z  is at most  the maximum axis positions.z - 5</code>. Only a true branch emits its commands. |
+| [224](../../../config/options/lcd/sovol-menu-moonraker.cfg#L224) | <code>G91</code> | Use relative coordinates for following moves; in Klipper this also makes E moves relative while G91 remains active. |
+| [225](../../../config/options/lcd/sovol-menu-moonraker.cfg#L225) | <code>G0 Z5 F1000</code> | command Z=<code>5</code> mm; use feed rate 16.6667 mm/s (1000 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [226](../../../config/options/lcd/sovol-menu-moonraker.cfg#L226) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
+| [227](../../../config/options/lcd/sovol-menu-moonraker.cfg#L227) | <code>{% endif %}</code> | End this conditional block. |
+| [228](../../../config/options/lcd/sovol-menu-moonraker.cfg#L228) | <code>{% endif %}</code> | End this conditional block. |
+| [229](../../../config/options/lcd/sovol-menu-moonraker.cfg#L229) | <code>{menu.exit()}</code> | Exit the LCD menu. |
 
 <a id="menu-__main-__prepare"></a>
 
@@ -559,8 +566,8 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [229](../../../config/options/lcd/sovol-menu-moonraker.cfg#L229) | <code>[menu __main __prepare]</code> | Declare this configuration section. |
-| [230](../../../config/options/lcd/sovol-menu-moonraker.cfg#L230) | <code>type: disabled</code> | Select the LCD item type (disabled hides the item): <code>disabled</code>. |
+| [232](../../../config/options/lcd/sovol-menu-moonraker.cfg#L232) | <code>[menu __main __prepare]</code> | Declare this configuration section. |
+| [233](../../../config/options/lcd/sovol-menu-moonraker.cfg#L233) | <code>type: disabled</code> | Select the LCD item type (disabled hides the item): <code>disabled</code>. |
 
 <a id="menu-__main-__prepare-__home"></a>
 
@@ -572,10 +579,10 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [232](../../../config/options/lcd/sovol-menu-moonraker.cfg#L232) | <code>[menu __main __prepare __home]</code> | Declare this configuration section. |
-| [233](../../../config/options/lcd/sovol-menu-moonraker.cfg#L233) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [234](../../../config/options/lcd/sovol-menu-moonraker.cfg#L234) | <code>name: Auto Home</code> | Set the LCD label: <code>Auto Home</code>. |
-| [235](../../../config/options/lcd/sovol-menu-moonraker.cfg#L235) | <code>gcode: HOME_ALL</code> | Begin the command template. Run [HOME_ALL](../../macros/homing.cfg.md#gcode_macro-home_all), which is evaluated separately when reached. Use its default arguments. |
+| [235](../../../config/options/lcd/sovol-menu-moonraker.cfg#L235) | <code>[menu __main __prepare __home]</code> | Declare this configuration section. |
+| [236](../../../config/options/lcd/sovol-menu-moonraker.cfg#L236) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [237](../../../config/options/lcd/sovol-menu-moonraker.cfg#L237) | <code>name: Auto Home</code> | Set the LCD label: <code>Auto Home</code>. |
+| [238](../../../config/options/lcd/sovol-menu-moonraker.cfg#L238) | <code>gcode: HOME_ALL</code> | Begin the command template. Run [HOME_ALL](../../macros/homing.cfg.md#gcode_macro-home_all), which is evaluated separately when reached. Use its default arguments. |
 
 <a id="menu-__main-__prepare-__preheat_pla"></a>
 
@@ -583,17 +590,20 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 LCD item: its type and enable expression below determine whether it is visible and what selecting/editing it does.
 
+**Calls and state references:** [_THERMAL_GUARD_CHECK](../../macros/client.cfg.md#gcode_macro-_thermal_guard_check). Conditional references are not necessarily executed.
+
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [237](../../../config/options/lcd/sovol-menu-moonraker.cfg#L237) | <code>[menu __main __prepare __preheat_pla]</code> | Declare this configuration section. |
-| [238](../../../config/options/lcd/sovol-menu-moonraker.cfg#L238) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [239](../../../config/options/lcd/sovol-menu-moonraker.cfg#L239) | <code>enable: {(&#x27;extruder&#x27; in printer) and (&#x27;heater_bed&#x27; in printer)}</code> | Show/enable this LCD item only when this expression is true: <code>{(&#x27;extruder&#x27; in printer) and (&#x27;heater_bed&#x27; in printer)}</code>. |
-| [240](../../../config/options/lcd/sovol-menu-moonraker.cfg#L240) | <code>name: Preheat PLA</code> | Set the LCD label: <code>Preheat PLA</code>. |
-| [241](../../../config/options/lcd/sovol-menu-moonraker.cfg#L241) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [242](../../../config/options/lcd/sovol-menu-moonraker.cfg#L242) | <code>M117 Preheat PLA</code> | Set the printer/LCD status message to the following text; an empty message clears it. |
-| [243](../../../config/options/lcd/sovol-menu-moonraker.cfg#L243) | <code>M140 S65</code> | Set the bed target using <code>65</code> °C; zero turns its heater off. Continue without waiting for temperature. |
-| [244](../../../config/options/lcd/sovol-menu-moonraker.cfg#L244) | <code>M104 S200</code> | Set the nozzle target using <code>200</code> °C; zero turns its heater off. Continue without waiting for temperature. |
-| [245](../../../config/options/lcd/sovol-menu-moonraker.cfg#L245) | <code>{menu.back()}</code> | Return to the previous LCD menu. |
+| [240](../../../config/options/lcd/sovol-menu-moonraker.cfg#L240) | <code>[menu __main __prepare __preheat_pla]</code> | Declare this configuration section. |
+| [241](../../../config/options/lcd/sovol-menu-moonraker.cfg#L241) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [242](../../../config/options/lcd/sovol-menu-moonraker.cfg#L242) | <code>enable: {(&#x27;extruder&#x27; in printer) and (&#x27;heater_bed&#x27; in printer)}</code> | Show/enable this LCD item only when this expression is true: <code>{(&#x27;extruder&#x27; in printer) and (&#x27;heater_bed&#x27; in printer)}</code>. |
+| [243](../../../config/options/lcd/sovol-menu-moonraker.cfg#L243) | <code>name: Preheat PLA</code> | Set the LCD label: <code>Preheat PLA</code>. |
+| [244](../../../config/options/lcd/sovol-menu-moonraker.cfg#L244) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [245](../../../config/options/lcd/sovol-menu-moonraker.cfg#L245) | <code>_THERMAL_GUARD_CHECK</code> | Run [_THERMAL_GUARD_CHECK](../../macros/client.cfg.md#gcode_macro-_thermal_guard_check), which is evaluated separately when reached. Use its default arguments. |
+| [246](../../../config/options/lcd/sovol-menu-moonraker.cfg#L246) | <code>M117 Preheat PLA</code> | Set the printer/LCD status message to the following text; an empty message clears it. |
+| [247](../../../config/options/lcd/sovol-menu-moonraker.cfg#L247) | <code>M140 S65</code> | Set the bed target using <code>65</code> °C; zero turns its heater off. Continue without waiting for temperature. |
+| [248](../../../config/options/lcd/sovol-menu-moonraker.cfg#L248) | <code>M104 S200</code> | Set the nozzle target using <code>200</code> °C; zero turns its heater off. Continue without waiting for temperature. |
+| [249](../../../config/options/lcd/sovol-menu-moonraker.cfg#L249) | <code>{menu.back()}</code> | Return to the previous LCD menu. |
 
 <a id="menu-__main-__prepare-__preheat_petg"></a>
 
@@ -601,17 +611,20 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 LCD item: its type and enable expression below determine whether it is visible and what selecting/editing it does.
 
+**Calls and state references:** [_THERMAL_GUARD_CHECK](../../macros/client.cfg.md#gcode_macro-_thermal_guard_check). Conditional references are not necessarily executed.
+
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [247](../../../config/options/lcd/sovol-menu-moonraker.cfg#L247) | <code>[menu __main __prepare __preheat_petg]</code> | Declare this configuration section. |
-| [248](../../../config/options/lcd/sovol-menu-moonraker.cfg#L248) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [249](../../../config/options/lcd/sovol-menu-moonraker.cfg#L249) | <code>enable: {(&#x27;extruder&#x27; in printer) and (&#x27;heater_bed&#x27; in printer)}</code> | Show/enable this LCD item only when this expression is true: <code>{(&#x27;extruder&#x27; in printer) and (&#x27;heater_bed&#x27; in printer)}</code>. |
-| [250](../../../config/options/lcd/sovol-menu-moonraker.cfg#L250) | <code>name: Preheat PETG</code> | Set the LCD label: <code>Preheat PETG</code>. |
-| [251](../../../config/options/lcd/sovol-menu-moonraker.cfg#L251) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [252](../../../config/options/lcd/sovol-menu-moonraker.cfg#L252) | <code>M117 Preheat PETG</code> | Set the printer/LCD status message to the following text; an empty message clears it. |
-| [253](../../../config/options/lcd/sovol-menu-moonraker.cfg#L253) | <code>M140 S75</code> | Set the bed target using <code>75</code> °C; zero turns its heater off. Continue without waiting for temperature. |
-| [254](../../../config/options/lcd/sovol-menu-moonraker.cfg#L254) | <code>M104 S230</code> | Set the nozzle target using <code>230</code> °C; zero turns its heater off. Continue without waiting for temperature. |
-| [255](../../../config/options/lcd/sovol-menu-moonraker.cfg#L255) | <code>{menu.back()}</code> | Return to the previous LCD menu. |
+| [251](../../../config/options/lcd/sovol-menu-moonraker.cfg#L251) | <code>[menu __main __prepare __preheat_petg]</code> | Declare this configuration section. |
+| [252](../../../config/options/lcd/sovol-menu-moonraker.cfg#L252) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [253](../../../config/options/lcd/sovol-menu-moonraker.cfg#L253) | <code>enable: {(&#x27;extruder&#x27; in printer) and (&#x27;heater_bed&#x27; in printer)}</code> | Show/enable this LCD item only when this expression is true: <code>{(&#x27;extruder&#x27; in printer) and (&#x27;heater_bed&#x27; in printer)}</code>. |
+| [254](../../../config/options/lcd/sovol-menu-moonraker.cfg#L254) | <code>name: Preheat PETG</code> | Set the LCD label: <code>Preheat PETG</code>. |
+| [255](../../../config/options/lcd/sovol-menu-moonraker.cfg#L255) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [256](../../../config/options/lcd/sovol-menu-moonraker.cfg#L256) | <code>_THERMAL_GUARD_CHECK</code> | Run [_THERMAL_GUARD_CHECK](../../macros/client.cfg.md#gcode_macro-_thermal_guard_check), which is evaluated separately when reached. Use its default arguments. |
+| [257](../../../config/options/lcd/sovol-menu-moonraker.cfg#L257) | <code>M117 Preheat PETG</code> | Set the printer/LCD status message to the following text; an empty message clears it. |
+| [258](../../../config/options/lcd/sovol-menu-moonraker.cfg#L258) | <code>M140 S75</code> | Set the bed target using <code>75</code> °C; zero turns its heater off. Continue without waiting for temperature. |
+| [259](../../../config/options/lcd/sovol-menu-moonraker.cfg#L259) | <code>M104 S230</code> | Set the nozzle target using <code>230</code> °C; zero turns its heater off. Continue without waiting for temperature. |
+| [260](../../../config/options/lcd/sovol-menu-moonraker.cfg#L260) | <code>{menu.back()}</code> | Return to the previous LCD menu. |
 
 <a id="menu-__main-__prepare-__preheat_abs"></a>
 
@@ -619,17 +632,20 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 LCD item: its type and enable expression below determine whether it is visible and what selecting/editing it does.
 
+**Calls and state references:** [_THERMAL_GUARD_CHECK](../../macros/client.cfg.md#gcode_macro-_thermal_guard_check). Conditional references are not necessarily executed.
+
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [257](../../../config/options/lcd/sovol-menu-moonraker.cfg#L257) | <code>[menu __main __prepare __preheat_abs]</code> | Declare this configuration section. |
-| [258](../../../config/options/lcd/sovol-menu-moonraker.cfg#L258) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [259](../../../config/options/lcd/sovol-menu-moonraker.cfg#L259) | <code>enable: {(&#x27;extruder&#x27; in printer) and (&#x27;heater_bed&#x27; in printer)}</code> | Show/enable this LCD item only when this expression is true: <code>{(&#x27;extruder&#x27; in printer) and (&#x27;heater_bed&#x27; in printer)}</code>. |
-| [260](../../../config/options/lcd/sovol-menu-moonraker.cfg#L260) | <code>name: Preheat ABS</code> | Set the LCD label: <code>Preheat ABS</code>. |
-| [261](../../../config/options/lcd/sovol-menu-moonraker.cfg#L261) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [262](../../../config/options/lcd/sovol-menu-moonraker.cfg#L262) | <code>M117 Preheat ABS</code> | Set the printer/LCD status message to the following text; an empty message clears it. |
-| [263](../../../config/options/lcd/sovol-menu-moonraker.cfg#L263) | <code>M140 S90</code> | Set the bed target using <code>90</code> °C; zero turns its heater off. Continue without waiting for temperature. |
-| [264](../../../config/options/lcd/sovol-menu-moonraker.cfg#L264) | <code>M104 S260</code> | Set the nozzle target using <code>260</code> °C; zero turns its heater off. Continue without waiting for temperature. |
-| [265](../../../config/options/lcd/sovol-menu-moonraker.cfg#L265) | <code>{menu.back()}</code> | Return to the previous LCD menu. |
+| [262](../../../config/options/lcd/sovol-menu-moonraker.cfg#L262) | <code>[menu __main __prepare __preheat_abs]</code> | Declare this configuration section. |
+| [263](../../../config/options/lcd/sovol-menu-moonraker.cfg#L263) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [264](../../../config/options/lcd/sovol-menu-moonraker.cfg#L264) | <code>enable: {(&#x27;extruder&#x27; in printer) and (&#x27;heater_bed&#x27; in printer)}</code> | Show/enable this LCD item only when this expression is true: <code>{(&#x27;extruder&#x27; in printer) and (&#x27;heater_bed&#x27; in printer)}</code>. |
+| [265](../../../config/options/lcd/sovol-menu-moonraker.cfg#L265) | <code>name: Preheat ABS</code> | Set the LCD label: <code>Preheat ABS</code>. |
+| [266](../../../config/options/lcd/sovol-menu-moonraker.cfg#L266) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [267](../../../config/options/lcd/sovol-menu-moonraker.cfg#L267) | <code>_THERMAL_GUARD_CHECK</code> | Run [_THERMAL_GUARD_CHECK](../../macros/client.cfg.md#gcode_macro-_thermal_guard_check), which is evaluated separately when reached. Use its default arguments. |
+| [268](../../../config/options/lcd/sovol-menu-moonraker.cfg#L268) | <code>M117 Preheat ABS</code> | Set the printer/LCD status message to the following text; an empty message clears it. |
+| [269](../../../config/options/lcd/sovol-menu-moonraker.cfg#L269) | <code>M140 S90</code> | Set the bed target using <code>90</code> °C; zero turns its heater off. Continue without waiting for temperature. |
+| [270](../../../config/options/lcd/sovol-menu-moonraker.cfg#L270) | <code>M104 S260</code> | Set the nozzle target using <code>260</code> °C; zero turns its heater off. Continue without waiting for temperature. |
+| [271](../../../config/options/lcd/sovol-menu-moonraker.cfg#L271) | <code>{menu.back()}</code> | Return to the previous LCD menu. |
 
 <a id="menu-__main-__prepare-__cooldown"></a>
 
@@ -639,15 +655,15 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [267](../../../config/options/lcd/sovol-menu-moonraker.cfg#L267) | <code>[menu __main __prepare __cooldown]</code> | Declare this configuration section. |
-| [268](../../../config/options/lcd/sovol-menu-moonraker.cfg#L268) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [269](../../../config/options/lcd/sovol-menu-moonraker.cfg#L269) | <code>enable: {(&#x27;extruder&#x27; in printer) and (&#x27;heater_bed&#x27; in printer)}</code> | Show/enable this LCD item only when this expression is true: <code>{(&#x27;extruder&#x27; in printer) and (&#x27;heater_bed&#x27; in printer)}</code>. |
-| [270](../../../config/options/lcd/sovol-menu-moonraker.cfg#L270) | <code>name: Cooldown</code> | Set the LCD label: <code>Cooldown</code>. |
-| [271](../../../config/options/lcd/sovol-menu-moonraker.cfg#L271) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [272](../../../config/options/lcd/sovol-menu-moonraker.cfg#L272) | <code>M117 Cooldown</code> | Set the printer/LCD status message to the following text; an empty message clears it. |
-| [273](../../../config/options/lcd/sovol-menu-moonraker.cfg#L273) | <code>M104 S0</code> | Set the nozzle target using <code>0</code> °C; zero turns its heater off. Continue without waiting for temperature. |
-| [274](../../../config/options/lcd/sovol-menu-moonraker.cfg#L274) | <code>M140 S0</code> | Set the bed target using <code>0</code> °C; zero turns its heater off. Continue without waiting for temperature. |
-| [275](../../../config/options/lcd/sovol-menu-moonraker.cfg#L275) | <code>{menu.back()}</code> | Return to the previous LCD menu. |
+| [273](../../../config/options/lcd/sovol-menu-moonraker.cfg#L273) | <code>[menu __main __prepare __cooldown]</code> | Declare this configuration section. |
+| [274](../../../config/options/lcd/sovol-menu-moonraker.cfg#L274) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [275](../../../config/options/lcd/sovol-menu-moonraker.cfg#L275) | <code>enable: {(&#x27;extruder&#x27; in printer) and (&#x27;heater_bed&#x27; in printer)}</code> | Show/enable this LCD item only when this expression is true: <code>{(&#x27;extruder&#x27; in printer) and (&#x27;heater_bed&#x27; in printer)}</code>. |
+| [276](../../../config/options/lcd/sovol-menu-moonraker.cfg#L276) | <code>name: Cooldown</code> | Set the LCD label: <code>Cooldown</code>. |
+| [277](../../../config/options/lcd/sovol-menu-moonraker.cfg#L277) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [278](../../../config/options/lcd/sovol-menu-moonraker.cfg#L278) | <code>M117 Cooldown</code> | Set the printer/LCD status message to the following text; an empty message clears it. |
+| [279](../../../config/options/lcd/sovol-menu-moonraker.cfg#L279) | <code>M104 S0</code> | Set the nozzle target using <code>0</code> °C; zero turns its heater off. Continue without waiting for temperature. |
+| [280](../../../config/options/lcd/sovol-menu-moonraker.cfg#L280) | <code>M140 S0</code> | Set the bed target using <code>0</code> °C; zero turns its heater off. Continue without waiting for temperature. |
+| [281](../../../config/options/lcd/sovol-menu-moonraker.cfg#L281) | <code>{menu.back()}</code> | Return to the previous LCD menu. |
 
 <a id="menu-__main-__prepare-__hotend0_target"></a>
 
@@ -655,18 +671,21 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 LCD item: its type and enable expression below determine whether it is visible and what selecting/editing it does.
 
+**Calls and state references:** [_THERMAL_GUARD_CHECK](../../macros/client.cfg.md#gcode_macro-_thermal_guard_check). Conditional references are not necessarily executed.
+
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [278](../../../config/options/lcd/sovol-menu-moonraker.cfg#L278) | <code>[menu __main __prepare __hotend0_target]</code> | Declare this configuration section. |
-| [279](../../../config/options/lcd/sovol-menu-moonraker.cfg#L279) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
-| [280](../../../config/options/lcd/sovol-menu-moonraker.cfg#L280) | <code>enable: {&#x27;extruder&#x27; in printer}</code> | Show/enable this LCD item only when this expression is true: <code>{&#x27;extruder&#x27; in printer}</code>. |
-| [281](../../../config/options/lcd/sovol-menu-moonraker.cfg#L281) | <code>name: {&quot;Ex0:%3.0f (%4.0f)&quot; % (menu.input, printer.extruder.temperature)}</code> | Set the LCD label: <code>{&quot;Ex0:%3.0f (%4.0f)&quot; % (the value selected on the LCD, the measured nozzle temperature)}</code>. |
-| [282](../../../config/options/lcd/sovol-menu-moonraker.cfg#L282) | <code>input: {printer.extruder.target}</code> | Read the current editable LCD value: <code>{the nozzle temperature target}</code>. |
-| [283](../../../config/options/lcd/sovol-menu-moonraker.cfg#L283) | <code>input_min: 0</code> | Set the minimum editable value: <code>0</code>. |
-| [284](../../../config/options/lcd/sovol-menu-moonraker.cfg#L284) | <code>input_max: {printer.configfile.config.extruder.max_temp}</code> | Set the maximum editable value: <code>{the raw loaded settings.extruder.max_temp}</code>. |
-| [285](../../../config/options/lcd/sovol-menu-moonraker.cfg#L285) | <code>input_step: 1</code> | Set the amount changed per encoder step: <code>1</code>. |
-| [286](../../../config/options/lcd/sovol-menu-moonraker.cfg#L286) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [287](../../../config/options/lcd/sovol-menu-moonraker.cfg#L287) | <code>M104 T0 S{&#x27;%.0f&#x27; % menu.input}</code> | Set the nozzle target using <code>{&#x27;%.0f&#x27; % menu.input}</code> °C; zero turns its heater off. Continue without waiting for temperature. |
+| [284](../../../config/options/lcd/sovol-menu-moonraker.cfg#L284) | <code>[menu __main __prepare __hotend0_target]</code> | Declare this configuration section. |
+| [285](../../../config/options/lcd/sovol-menu-moonraker.cfg#L285) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
+| [286](../../../config/options/lcd/sovol-menu-moonraker.cfg#L286) | <code>enable: {&#x27;extruder&#x27; in printer}</code> | Show/enable this LCD item only when this expression is true: <code>{&#x27;extruder&#x27; in printer}</code>. |
+| [287](../../../config/options/lcd/sovol-menu-moonraker.cfg#L287) | <code>name: {&quot;Ex0:%3.0f (%4.0f)&quot; % (menu.input, printer.extruder.temperature)}</code> | Set the LCD label: <code>{&quot;Ex0:%3.0f (%4.0f)&quot; % (the value selected on the LCD, the measured nozzle temperature)}</code>. |
+| [288](../../../config/options/lcd/sovol-menu-moonraker.cfg#L288) | <code>input: {printer.extruder.target}</code> | Read the current editable LCD value: <code>{the nozzle temperature target}</code>. |
+| [289](../../../config/options/lcd/sovol-menu-moonraker.cfg#L289) | <code>input_min: 0</code> | Set the minimum editable value: <code>0</code>. |
+| [290](../../../config/options/lcd/sovol-menu-moonraker.cfg#L290) | <code>input_max: {printer.configfile.config.extruder.max_temp}</code> | Set the maximum editable value: <code>{the raw loaded settings.extruder.max_temp}</code>. |
+| [291](../../../config/options/lcd/sovol-menu-moonraker.cfg#L291) | <code>input_step: 1</code> | Set the amount changed per encoder step: <code>1</code>. |
+| [292](../../../config/options/lcd/sovol-menu-moonraker.cfg#L292) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [293](../../../config/options/lcd/sovol-menu-moonraker.cfg#L293) | <code>_THERMAL_GUARD_CHECK</code> | Run [_THERMAL_GUARD_CHECK](../../macros/client.cfg.md#gcode_macro-_thermal_guard_check), which is evaluated separately when reached. Use its default arguments. |
+| [294](../../../config/options/lcd/sovol-menu-moonraker.cfg#L294) | <code>M104 T0 S{&#x27;%.0f&#x27; % menu.input}</code> | Set the nozzle target using <code>{&#x27;%.0f&#x27; % menu.input}</code> °C; zero turns its heater off. Continue without waiting for temperature. |
 
 <a id="menu-__main-__levelling"></a>
 
@@ -676,11 +695,11 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [290](../../../config/options/lcd/sovol-menu-moonraker.cfg#L290) | <code>[menu __main __levelling]</code> | Declare this configuration section. |
-| [291](../../../config/options/lcd/sovol-menu-moonraker.cfg#L291) | <code>type: list</code> | Select the LCD item type (disabled hides the item): <code>list</code>. |
-| [292](../../../config/options/lcd/sovol-menu-moonraker.cfg#L292) | <code>enable: {not (printer.print_stats.state == &quot;paused&quot; or printer.idle_timeout.state == &quot;Printing&quot;)}</code> | Show/enable this LCD item only when this expression is true: <code>{not (the print state  equals  &quot;paused&quot; or the idle-timeout state  equals  &quot;Printing&quot;)}</code>. |
-| [293](../../../config/options/lcd/sovol-menu-moonraker.cfg#L293) | <code>name: Levelling</code> | Set the LCD label: <code>Levelling</code>. |
-| [294](../../../config/options/lcd/sovol-menu-moonraker.cfg#L294) | <code>index: 5</code> | Set the item ordering: <code>5</code>. |
+| [297](../../../config/options/lcd/sovol-menu-moonraker.cfg#L297) | <code>[menu __main __levelling]</code> | Declare this configuration section. |
+| [298](../../../config/options/lcd/sovol-menu-moonraker.cfg#L298) | <code>type: list</code> | Select the LCD item type (disabled hides the item): <code>list</code>. |
+| [299](../../../config/options/lcd/sovol-menu-moonraker.cfg#L299) | <code>enable: {not (printer.print_stats.state == &quot;paused&quot; or printer.idle_timeout.state == &quot;Printing&quot;)}</code> | Show/enable this LCD item only when this expression is true: <code>{not (the print state  equals  &quot;paused&quot; or the idle-timeout state  equals  &quot;Printing&quot;)}</code>. |
+| [300](../../../config/options/lcd/sovol-menu-moonraker.cfg#L300) | <code>name: Levelling</code> | Set the LCD label: <code>Levelling</code>. |
+| [301](../../../config/options/lcd/sovol-menu-moonraker.cfg#L301) | <code>index: 5</code> | Set the item ordering: <code>5</code>. |
 
 <a id="menu-__main-__levelling-__autooffsetz"></a>
 
@@ -690,8 +709,8 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [296](../../../config/options/lcd/sovol-menu-moonraker.cfg#L296) | <code>[menu __main __levelling __autooffsetz]</code> | Declare this configuration section. |
-| [297](../../../config/options/lcd/sovol-menu-moonraker.cfg#L297) | <code>type: disabled</code> | Select the LCD item type (disabled hides the item): <code>disabled</code>. |
+| [303](../../../config/options/lcd/sovol-menu-moonraker.cfg#L303) | <code>[menu __main __levelling __autooffsetz]</code> | Declare this configuration section. |
+| [304](../../../config/options/lcd/sovol-menu-moonraker.cfg#L304) | <code>type: disabled</code> | Select the LCD item type (disabled hides the item): <code>disabled</code>. |
 
 <a id="menu-__main-__levelling-__quad_gantry_level"></a>
 
@@ -703,14 +722,14 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [299](../../../config/options/lcd/sovol-menu-moonraker.cfg#L299) | <code>[menu __main __levelling __quad_gantry_level]</code> | Declare this configuration section. |
-| [300](../../../config/options/lcd/sovol-menu-moonraker.cfg#L300) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [301](../../../config/options/lcd/sovol-menu-moonraker.cfg#L301) | <code>enable: {(&#x27;quad_gantry_level&#x27; in printer)}</code> | Show/enable this LCD item only when this expression is true: <code>{(&#x27;quad_gantry_level&#x27; in printer)}</code>. |
-| [302](../../../config/options/lcd/sovol-menu-moonraker.cfg#L302) | <code>name: Quad Gantry Lvl</code> | Set the LCD label: <code>Quad Gantry Lvl</code>. |
-| [303](../../../config/options/lcd/sovol-menu-moonraker.cfg#L303) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [304](../../../config/options/lcd/sovol-menu-moonraker.cfg#L304) | <code>M117 Quad Gantry Lvl</code> | Set the printer/LCD status message to the following text; an empty message clears it. |
-| [305](../../../config/options/lcd/sovol-menu-moonraker.cfg#L305) | <code>PREPARE_QGL</code> | Run [PREPARE_QGL](../../macros/preparation.cfg.md#gcode_macro-prepare_qgl), which is evaluated separately when reached. Use its default arguments. |
-| [306](../../../config/options/lcd/sovol-menu-moonraker.cfg#L306) | <code>{menu.exit()}</code> | Exit the LCD menu. |
+| [306](../../../config/options/lcd/sovol-menu-moonraker.cfg#L306) | <code>[menu __main __levelling __quad_gantry_level]</code> | Declare this configuration section. |
+| [307](../../../config/options/lcd/sovol-menu-moonraker.cfg#L307) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [308](../../../config/options/lcd/sovol-menu-moonraker.cfg#L308) | <code>enable: {(&#x27;quad_gantry_level&#x27; in printer)}</code> | Show/enable this LCD item only when this expression is true: <code>{(&#x27;quad_gantry_level&#x27; in printer)}</code>. |
+| [309](../../../config/options/lcd/sovol-menu-moonraker.cfg#L309) | <code>name: Quad Gantry Lvl</code> | Set the LCD label: <code>Quad Gantry Lvl</code>. |
+| [310](../../../config/options/lcd/sovol-menu-moonraker.cfg#L310) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [311](../../../config/options/lcd/sovol-menu-moonraker.cfg#L311) | <code>M117 Quad Gantry Lvl</code> | Set the printer/LCD status message to the following text; an empty message clears it. |
+| [312](../../../config/options/lcd/sovol-menu-moonraker.cfg#L312) | <code>PREPARE_QGL</code> | Run [PREPARE_QGL](../../macros/preparation.cfg.md#gcode_macro-prepare_qgl), which is evaluated separately when reached. Use its default arguments. |
+| [313](../../../config/options/lcd/sovol-menu-moonraker.cfg#L313) | <code>{menu.exit()}</code> | Exit the LCD menu. |
 
 <a id="menu-__main-__levelling-__bed_mesh"></a>
 
@@ -722,15 +741,15 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [308](../../../config/options/lcd/sovol-menu-moonraker.cfg#L308) | <code>[menu __main __levelling __bed_mesh]</code> | Declare this configuration section. |
-| [309](../../../config/options/lcd/sovol-menu-moonraker.cfg#L309) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [310](../../../config/options/lcd/sovol-menu-moonraker.cfg#L310) | <code>enable: {(&#x27;bed_mesh&#x27; in printer)}</code> | Show/enable this LCD item only when this expression is true: <code>{(&#x27;bed_mesh&#x27; in printer)}</code>. |
-| [311](../../../config/options/lcd/sovol-menu-moonraker.cfg#L311) | <code>name: Bed Mesh</code> | Set the LCD label: <code>Bed Mesh</code>. |
-| [312](../../../config/options/lcd/sovol-menu-moonraker.cfg#L312) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [313](../../../config/options/lcd/sovol-menu-moonraker.cfg#L313) | <code>M117 Bed Mesh</code> | Set the printer/LCD status message to the following text; an empty message clears it. |
-| [314](../../../config/options/lcd/sovol-menu-moonraker.cfg#L314) | <code>HOME_ALL</code> | Run [HOME_ALL](../../macros/homing.cfg.md#gcode_macro-home_all), which is evaluated separately when reached. Use its default arguments. |
-| [315](../../../config/options/lcd/sovol-menu-moonraker.cfg#L315) | <code>GENERATE_PRINT_MESH ADAPTIVE=0</code> | Run [GENERATE_PRINT_MESH](../../macros/preparation.cfg.md#gcode_macro-generate_print_mesh), which is evaluated separately when reached. Forward <code>ADAPTIVE=0</code>. |
-| [316](../../../config/options/lcd/sovol-menu-moonraker.cfg#L316) | <code>{menu.exit()}</code> | Exit the LCD menu. |
+| [315](../../../config/options/lcd/sovol-menu-moonraker.cfg#L315) | <code>[menu __main __levelling __bed_mesh]</code> | Declare this configuration section. |
+| [316](../../../config/options/lcd/sovol-menu-moonraker.cfg#L316) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [317](../../../config/options/lcd/sovol-menu-moonraker.cfg#L317) | <code>enable: {(&#x27;bed_mesh&#x27; in printer)}</code> | Show/enable this LCD item only when this expression is true: <code>{(&#x27;bed_mesh&#x27; in printer)}</code>. |
+| [318](../../../config/options/lcd/sovol-menu-moonraker.cfg#L318) | <code>name: Bed Mesh</code> | Set the LCD label: <code>Bed Mesh</code>. |
+| [319](../../../config/options/lcd/sovol-menu-moonraker.cfg#L319) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [320](../../../config/options/lcd/sovol-menu-moonraker.cfg#L320) | <code>M117 Bed Mesh</code> | Set the printer/LCD status message to the following text; an empty message clears it. |
+| [321](../../../config/options/lcd/sovol-menu-moonraker.cfg#L321) | <code>HOME_ALL</code> | Run [HOME_ALL](../../macros/homing.cfg.md#gcode_macro-home_all), which is evaluated separately when reached. Use its default arguments. |
+| [322](../../../config/options/lcd/sovol-menu-moonraker.cfg#L322) | <code>GENERATE_PRINT_MESH ADAPTIVE=0</code> | Run [GENERATE_PRINT_MESH](../../macros/preparation.cfg.md#gcode_macro-generate_print_mesh), which is evaluated separately when reached. Forward <code>ADAPTIVE=0</code>. |
+| [323](../../../config/options/lcd/sovol-menu-moonraker.cfg#L323) | <code>{menu.exit()}</code> | Exit the LCD menu. |
 
 <a id="menu-__main-__sdcard"></a>
 
@@ -740,11 +759,11 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [319](../../../config/options/lcd/sovol-menu-moonraker.cfg#L319) | <code>[menu __main __sdcard]</code> | Declare this configuration section. |
-| [320](../../../config/options/lcd/sovol-menu-moonraker.cfg#L320) | <code>type: vsdlist</code> | Select the LCD item type (disabled hides the item): <code>vsdlist</code>. |
-| [321](../../../config/options/lcd/sovol-menu-moonraker.cfg#L321) | <code>enable: {not (printer.print_stats.state == &quot;paused&quot; or printer.idle_timeout.state == &quot;Printing&quot;)}</code> | Show/enable this LCD item only when this expression is true: <code>{not (the print state  equals  &quot;paused&quot; or the idle-timeout state  equals  &quot;Printing&quot;)}</code>. |
-| [322](../../../config/options/lcd/sovol-menu-moonraker.cfg#L322) | <code>name: Print</code> | Set the LCD label: <code>Print</code>. |
-| [323](../../../config/options/lcd/sovol-menu-moonraker.cfg#L323) | <code>index: 6</code> | Set the item ordering: <code>6</code>. |
+| [326](../../../config/options/lcd/sovol-menu-moonraker.cfg#L326) | <code>[menu __main __sdcard]</code> | Declare this configuration section. |
+| [327](../../../config/options/lcd/sovol-menu-moonraker.cfg#L327) | <code>type: vsdlist</code> | Select the LCD item type (disabled hides the item): <code>vsdlist</code>. |
+| [328](../../../config/options/lcd/sovol-menu-moonraker.cfg#L328) | <code>enable: {not (printer.print_stats.state == &quot;paused&quot; or printer.idle_timeout.state == &quot;Printing&quot;)}</code> | Show/enable this LCD item only when this expression is true: <code>{not (the print state  equals  &quot;paused&quot; or the idle-timeout state  equals  &quot;Printing&quot;)}</code>. |
+| [329](../../../config/options/lcd/sovol-menu-moonraker.cfg#L329) | <code>name: Print</code> | Set the LCD label: <code>Print</code>. |
+| [330](../../../config/options/lcd/sovol-menu-moonraker.cfg#L330) | <code>index: 6</code> | Set the item ordering: <code>6</code>. |
 
 <a id="menu-__main-__sdcard-__start"></a>
 
@@ -752,19 +771,22 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 LCD item: its type and enable expression below determine whether it is visible and what selecting/editing it does.
 
+**Calls and state references:** [_THERMAL_GUARD_CHECK](../../macros/client.cfg.md#gcode_macro-_thermal_guard_check). Conditional references are not necessarily executed.
+
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [327](../../../config/options/lcd/sovol-menu-moonraker.cfg#L327) | <code>[menu __main __sdcard __start]</code> | Declare this configuration section. |
-| [328](../../../config/options/lcd/sovol-menu-moonraker.cfg#L328) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [329](../../../config/options/lcd/sovol-menu-moonraker.cfg#L329) | <code>enable: {(&#x27;virtual_sdcard&#x27; in printer) and not printer.virtual_sdcard.is_active}</code> | Show/enable this LCD item only when this expression is true: <code>{(&#x27;virtual_sdcard&#x27; in printer) and not printer.virtual_sdcard.is_active}</code>. |
-| [330](../../../config/options/lcd/sovol-menu-moonraker.cfg#L330) | <code>name: {&#x27;Start printing&#x27; if printer.virtual_sdcard.file_path else &#x27;Select file first&#x27;}</code> | Set the LCD label: <code>{&#x27;Start printing&#x27; if printer.virtual_sdcard.file_path else &#x27;Select file first&#x27;}</code>. |
-| [331](../../../config/options/lcd/sovol-menu-moonraker.cfg#L331) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [332](../../../config/options/lcd/sovol-menu-moonraker.cfg#L332) | <code>{% if printer.virtual_sdcard.file_path %}</code> | Start a conditional branch: <code>printer.virtual_sdcard.file_path</code>. Only a true branch emits its commands. |
-| [333](../../../config/options/lcd/sovol-menu-moonraker.cfg#L333) | <code>M24</code> | Start or resume virtual SD printing through the native SD command. |
-| [334](../../../config/options/lcd/sovol-menu-moonraker.cfg#L334) | <code>{menu.exit()}</code> | Exit the LCD menu. |
-| [335](../../../config/options/lcd/sovol-menu-moonraker.cfg#L335) | <code>{% else %}</code> | Otherwise use this branch. |
-| [336](../../../config/options/lcd/sovol-menu-moonraker.cfg#L336) | <code>M117 Select a file first</code> | Set the printer/LCD status message to the following text; an empty message clears it. |
-| [337](../../../config/options/lcd/sovol-menu-moonraker.cfg#L337) | <code>{% endif %}</code> | End this conditional block. |
+| [334](../../../config/options/lcd/sovol-menu-moonraker.cfg#L334) | <code>[menu __main __sdcard __start]</code> | Declare this configuration section. |
+| [335](../../../config/options/lcd/sovol-menu-moonraker.cfg#L335) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [336](../../../config/options/lcd/sovol-menu-moonraker.cfg#L336) | <code>enable: {(&#x27;virtual_sdcard&#x27; in printer) and not printer.virtual_sdcard.is_active}</code> | Show/enable this LCD item only when this expression is true: <code>{(&#x27;virtual_sdcard&#x27; in printer) and not printer.virtual_sdcard.is_active}</code>. |
+| [337](../../../config/options/lcd/sovol-menu-moonraker.cfg#L337) | <code>name: {&#x27;Start printing&#x27; if printer.virtual_sdcard.file_path else &#x27;Select file first&#x27;}</code> | Set the LCD label: <code>{&#x27;Start printing&#x27; if printer.virtual_sdcard.file_path else &#x27;Select file first&#x27;}</code>. |
+| [338](../../../config/options/lcd/sovol-menu-moonraker.cfg#L338) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [339](../../../config/options/lcd/sovol-menu-moonraker.cfg#L339) | <code>_THERMAL_GUARD_CHECK</code> | Run [_THERMAL_GUARD_CHECK](../../macros/client.cfg.md#gcode_macro-_thermal_guard_check), which is evaluated separately when reached. Use its default arguments. |
+| [340](../../../config/options/lcd/sovol-menu-moonraker.cfg#L340) | <code>{% if printer.virtual_sdcard.file_path %}</code> | Start a conditional branch: <code>printer.virtual_sdcard.file_path</code>. Only a true branch emits its commands. |
+| [341](../../../config/options/lcd/sovol-menu-moonraker.cfg#L341) | <code>M24</code> | Start or resume virtual SD printing through the native SD command. |
+| [342](../../../config/options/lcd/sovol-menu-moonraker.cfg#L342) | <code>{menu.exit()}</code> | Exit the LCD menu. |
+| [343](../../../config/options/lcd/sovol-menu-moonraker.cfg#L343) | <code>{% else %}</code> | Otherwise use this branch. |
+| [344](../../../config/options/lcd/sovol-menu-moonraker.cfg#L344) | <code>M117 Select a file first</code> | Set the printer/LCD status message to the following text; an empty message clears it. |
+| [345](../../../config/options/lcd/sovol-menu-moonraker.cfg#L345) | <code>{% endif %}</code> | End this conditional block. |
 
 <a id="menu-__main-__control2"></a>
 
@@ -774,11 +796,11 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [340](../../../config/options/lcd/sovol-menu-moonraker.cfg#L340) | <code>[menu __main __control2]</code> | Declare this configuration section. |
-| [341](../../../config/options/lcd/sovol-menu-moonraker.cfg#L341) | <code>type: list</code> | Select the LCD item type (disabled hides the item): <code>list</code>. |
-| [342](../../../config/options/lcd/sovol-menu-moonraker.cfg#L342) | <code>enable: {not (printer.print_stats.state == &quot;paused&quot; or printer.idle_timeout.state == &quot;Printing&quot;)}</code> | Show/enable this LCD item only when this expression is true: <code>{not (the print state  equals  &quot;paused&quot; or the idle-timeout state  equals  &quot;Printing&quot;)}</code>. |
-| [343](../../../config/options/lcd/sovol-menu-moonraker.cfg#L343) | <code>name: Control</code> | Set the LCD label: <code>Control</code>. |
-| [344](../../../config/options/lcd/sovol-menu-moonraker.cfg#L344) | <code>index: 7</code> | Set the item ordering: <code>7</code>. |
+| [348](../../../config/options/lcd/sovol-menu-moonraker.cfg#L348) | <code>[menu __main __control2]</code> | Declare this configuration section. |
+| [349](../../../config/options/lcd/sovol-menu-moonraker.cfg#L349) | <code>type: list</code> | Select the LCD item type (disabled hides the item): <code>list</code>. |
+| [350](../../../config/options/lcd/sovol-menu-moonraker.cfg#L350) | <code>enable: {not (printer.print_stats.state == &quot;paused&quot; or printer.idle_timeout.state == &quot;Printing&quot;)}</code> | Show/enable this LCD item only when this expression is true: <code>{not (the print state  equals  &quot;paused&quot; or the idle-timeout state  equals  &quot;Printing&quot;)}</code>. |
+| [351](../../../config/options/lcd/sovol-menu-moonraker.cfg#L351) | <code>name: Control</code> | Set the LCD label: <code>Control</code>. |
+| [352](../../../config/options/lcd/sovol-menu-moonraker.cfg#L352) | <code>index: 7</code> | Set the item ordering: <code>7</code>. |
 
 <a id="menu-__main-__control2-__hotend0_target"></a>
 
@@ -786,18 +808,21 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 LCD item: its type and enable expression below determine whether it is visible and what selecting/editing it does.
 
+**Calls and state references:** [_THERMAL_GUARD_CHECK](../../macros/client.cfg.md#gcode_macro-_thermal_guard_check). Conditional references are not necessarily executed.
+
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [346](../../../config/options/lcd/sovol-menu-moonraker.cfg#L346) | <code>[menu __main __control2 __hotend0_target]</code> | Declare this configuration section. |
-| [347](../../../config/options/lcd/sovol-menu-moonraker.cfg#L347) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
-| [348](../../../config/options/lcd/sovol-menu-moonraker.cfg#L348) | <code>enable: {(&#x27;extruder&#x27; in printer) and (&#x27;extruder&#x27; in printer.heaters.available_heaters)}</code> | Show/enable this LCD item only when this expression is true: <code>{(&#x27;extruder&#x27; in printer) and (&#x27;extruder&#x27; in printer.heaters.available_heaters)}</code>. |
-| [349](../../../config/options/lcd/sovol-menu-moonraker.cfg#L349) | <code>name: {&quot;Ex0:%3.0f (%4.0f)&quot; % (menu.input, printer.extruder.temperature)}</code> | Set the LCD label: <code>{&quot;Ex0:%3.0f (%4.0f)&quot; % (the value selected on the LCD, the measured nozzle temperature)}</code>. |
-| [350](../../../config/options/lcd/sovol-menu-moonraker.cfg#L350) | <code>input: {printer.extruder.target}</code> | Read the current editable LCD value: <code>{the nozzle temperature target}</code>. |
-| [351](../../../config/options/lcd/sovol-menu-moonraker.cfg#L351) | <code>input_min: 0</code> | Set the minimum editable value: <code>0</code>. |
-| [352](../../../config/options/lcd/sovol-menu-moonraker.cfg#L352) | <code>input_max: {printer.configfile.config.extruder.max_temp}</code> | Set the maximum editable value: <code>{the raw loaded settings.extruder.max_temp}</code>. |
-| [353](../../../config/options/lcd/sovol-menu-moonraker.cfg#L353) | <code>input_step: 1</code> | Set the amount changed per encoder step: <code>1</code>. |
-| [354](../../../config/options/lcd/sovol-menu-moonraker.cfg#L354) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [355](../../../config/options/lcd/sovol-menu-moonraker.cfg#L355) | <code>M104 T0 S{&#x27;%.0f&#x27; % menu.input}</code> | Set the nozzle target using <code>{&#x27;%.0f&#x27; % menu.input}</code> °C; zero turns its heater off. Continue without waiting for temperature. |
+| [354](../../../config/options/lcd/sovol-menu-moonraker.cfg#L354) | <code>[menu __main __control2 __hotend0_target]</code> | Declare this configuration section. |
+| [355](../../../config/options/lcd/sovol-menu-moonraker.cfg#L355) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
+| [356](../../../config/options/lcd/sovol-menu-moonraker.cfg#L356) | <code>enable: {(&#x27;extruder&#x27; in printer) and (&#x27;extruder&#x27; in printer.heaters.available_heaters)}</code> | Show/enable this LCD item only when this expression is true: <code>{(&#x27;extruder&#x27; in printer) and (&#x27;extruder&#x27; in printer.heaters.available_heaters)}</code>. |
+| [357](../../../config/options/lcd/sovol-menu-moonraker.cfg#L357) | <code>name: {&quot;Ex0:%3.0f (%4.0f)&quot; % (menu.input, printer.extruder.temperature)}</code> | Set the LCD label: <code>{&quot;Ex0:%3.0f (%4.0f)&quot; % (the value selected on the LCD, the measured nozzle temperature)}</code>. |
+| [358](../../../config/options/lcd/sovol-menu-moonraker.cfg#L358) | <code>input: {printer.extruder.target}</code> | Read the current editable LCD value: <code>{the nozzle temperature target}</code>. |
+| [359](../../../config/options/lcd/sovol-menu-moonraker.cfg#L359) | <code>input_min: 0</code> | Set the minimum editable value: <code>0</code>. |
+| [360](../../../config/options/lcd/sovol-menu-moonraker.cfg#L360) | <code>input_max: {printer.configfile.config.extruder.max_temp}</code> | Set the maximum editable value: <code>{the raw loaded settings.extruder.max_temp}</code>. |
+| [361](../../../config/options/lcd/sovol-menu-moonraker.cfg#L361) | <code>input_step: 1</code> | Set the amount changed per encoder step: <code>1</code>. |
+| [362](../../../config/options/lcd/sovol-menu-moonraker.cfg#L362) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [363](../../../config/options/lcd/sovol-menu-moonraker.cfg#L363) | <code>_THERMAL_GUARD_CHECK</code> | Run [_THERMAL_GUARD_CHECK](../../macros/client.cfg.md#gcode_macro-_thermal_guard_check), which is evaluated separately when reached. Use its default arguments. |
+| [364](../../../config/options/lcd/sovol-menu-moonraker.cfg#L364) | <code>M104 T0 S{&#x27;%.0f&#x27; % menu.input}</code> | Set the nozzle target using <code>{&#x27;%.0f&#x27; % menu.input}</code> °C; zero turns its heater off. Continue without waiting for temperature. |
 
 <a id="menu-__main-__control2-__hotbed_target"></a>
 
@@ -805,18 +830,21 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 LCD item: its type and enable expression below determine whether it is visible and what selecting/editing it does.
 
+**Calls and state references:** [_THERMAL_GUARD_CHECK](../../macros/client.cfg.md#gcode_macro-_thermal_guard_check). Conditional references are not necessarily executed.
+
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [357](../../../config/options/lcd/sovol-menu-moonraker.cfg#L357) | <code>[menu __main __control2 __hotbed_target]</code> | Declare this configuration section. |
-| [358](../../../config/options/lcd/sovol-menu-moonraker.cfg#L358) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
-| [359](../../../config/options/lcd/sovol-menu-moonraker.cfg#L359) | <code>enable: {&#x27;heater_bed&#x27; in printer}</code> | Show/enable this LCD item only when this expression is true: <code>{&#x27;heater_bed&#x27; in printer}</code>. |
-| [360](../../../config/options/lcd/sovol-menu-moonraker.cfg#L360) | <code>name: {&quot;Bed:%3.0f (%4.0f)&quot; % (menu.input, printer.heater_bed.temperature)}</code> | Set the LCD label: <code>{&quot;Bed:%3.0f (%4.0f)&quot; % (the value selected on the LCD, printer.heater_bed.temperature)}</code>. |
-| [361](../../../config/options/lcd/sovol-menu-moonraker.cfg#L361) | <code>input: {printer.heater_bed.target}</code> | Read the current editable LCD value: <code>{printer.heater_bed.target}</code>. |
-| [362](../../../config/options/lcd/sovol-menu-moonraker.cfg#L362) | <code>input_min: 0</code> | Set the minimum editable value: <code>0</code>. |
-| [363](../../../config/options/lcd/sovol-menu-moonraker.cfg#L363) | <code>input_max: {printer.configfile.config.heater_bed.max_temp}</code> | Set the maximum editable value: <code>{the raw loaded settings.heater_bed.max_temp}</code>. |
-| [364](../../../config/options/lcd/sovol-menu-moonraker.cfg#L364) | <code>input_step: 1</code> | Set the amount changed per encoder step: <code>1</code>. |
-| [365](../../../config/options/lcd/sovol-menu-moonraker.cfg#L365) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [366](../../../config/options/lcd/sovol-menu-moonraker.cfg#L366) | <code>M140 S{&#x27;%.0f&#x27; % menu.input}</code> | Set the bed target using <code>{&#x27;%.0f&#x27; % menu.input}</code> °C; zero turns its heater off. Continue without waiting for temperature. |
+| [366](../../../config/options/lcd/sovol-menu-moonraker.cfg#L366) | <code>[menu __main __control2 __hotbed_target]</code> | Declare this configuration section. |
+| [367](../../../config/options/lcd/sovol-menu-moonraker.cfg#L367) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
+| [368](../../../config/options/lcd/sovol-menu-moonraker.cfg#L368) | <code>enable: {&#x27;heater_bed&#x27; in printer}</code> | Show/enable this LCD item only when this expression is true: <code>{&#x27;heater_bed&#x27; in printer}</code>. |
+| [369](../../../config/options/lcd/sovol-menu-moonraker.cfg#L369) | <code>name: {&quot;Bed:%3.0f (%4.0f)&quot; % (menu.input, printer.heater_bed.temperature)}</code> | Set the LCD label: <code>{&quot;Bed:%3.0f (%4.0f)&quot; % (the value selected on the LCD, printer.heater_bed.temperature)}</code>. |
+| [370](../../../config/options/lcd/sovol-menu-moonraker.cfg#L370) | <code>input: {printer.heater_bed.target}</code> | Read the current editable LCD value: <code>{printer.heater_bed.target}</code>. |
+| [371](../../../config/options/lcd/sovol-menu-moonraker.cfg#L371) | <code>input_min: 0</code> | Set the minimum editable value: <code>0</code>. |
+| [372](../../../config/options/lcd/sovol-menu-moonraker.cfg#L372) | <code>input_max: {printer.configfile.config.heater_bed.max_temp}</code> | Set the maximum editable value: <code>{the raw loaded settings.heater_bed.max_temp}</code>. |
+| [373](../../../config/options/lcd/sovol-menu-moonraker.cfg#L373) | <code>input_step: 1</code> | Set the amount changed per encoder step: <code>1</code>. |
+| [374](../../../config/options/lcd/sovol-menu-moonraker.cfg#L374) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [375](../../../config/options/lcd/sovol-menu-moonraker.cfg#L375) | <code>_THERMAL_GUARD_CHECK</code> | Run [_THERMAL_GUARD_CHECK](../../macros/client.cfg.md#gcode_macro-_thermal_guard_check), which is evaluated separately when reached. Use its default arguments. |
+| [376](../../../config/options/lcd/sovol-menu-moonraker.cfg#L376) | <code>M140 S{&#x27;%.0f&#x27; % menu.input}</code> | Set the bed target using <code>{&#x27;%.0f&#x27; % menu.input}</code> °C; zero turns its heater off. Continue without waiting for temperature. |
 
 <a id="menu-__main-__control2-__fanspeed"></a>
 
@@ -828,16 +856,16 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [368](../../../config/options/lcd/sovol-menu-moonraker.cfg#L368) | <code>[menu __main __control2 __fanspeed]</code> | Declare this configuration section. |
-| [369](../../../config/options/lcd/sovol-menu-moonraker.cfg#L369) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
-| [370](../../../config/options/lcd/sovol-menu-moonraker.cfg#L370) | <code>name: Fan speed: {&#x27;%3d&#x27; % (menu.input*100)}%</code> | Set the LCD label: <code>Fan speed: {&#x27;%3d&#x27; % (the value selected on the LCD*100)}%</code>. |
-| [371](../../../config/options/lcd/sovol-menu-moonraker.cfg#L371) | <code>input: {printer[&quot;fan&quot;].speed}</code> | Read the current editable LCD value: <code>{printer[&quot;fan&quot;].speed}</code>. |
-| [372](../../../config/options/lcd/sovol-menu-moonraker.cfg#L372) | <code>input_min: 0</code> | Set the minimum editable value: <code>0</code>. |
-| [373](../../../config/options/lcd/sovol-menu-moonraker.cfg#L373) | <code>input_max: 1</code> | Set the maximum editable value: <code>1</code>. |
-| [374](../../../config/options/lcd/sovol-menu-moonraker.cfg#L374) | <code># More than 100 steps enables Klipper&#x27;s automatic 10x fast-encoder step.</code> | Comment only; Klipper does not execute this line. |
-| [375](../../../config/options/lcd/sovol-menu-moonraker.cfg#L375) | <code>input_step: 0.005</code> | Set the amount changed per encoder step: <code>0.005</code>. |
-| [376](../../../config/options/lcd/sovol-menu-moonraker.cfg#L376) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [377](../../../config/options/lcd/sovol-menu-moonraker.cfg#L377) | <code>M106 S{&#x27;%d&#x27; % (menu.input*255)}</code> | Run [M106](../../macros/sovol-macros.cfg.md#gcode_macro-m106), which is evaluated separately when reached. Forward <code>S{&#x27;%d&#x27; % (menu.input*255)}</code>. |
+| [378](../../../config/options/lcd/sovol-menu-moonraker.cfg#L378) | <code>[menu __main __control2 __fanspeed]</code> | Declare this configuration section. |
+| [379](../../../config/options/lcd/sovol-menu-moonraker.cfg#L379) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
+| [380](../../../config/options/lcd/sovol-menu-moonraker.cfg#L380) | <code>name: Fan speed: {&#x27;%3d&#x27; % (menu.input*100)}%</code> | Set the LCD label: <code>Fan speed: {&#x27;%3d&#x27; % (the value selected on the LCD*100)}%</code>. |
+| [381](../../../config/options/lcd/sovol-menu-moonraker.cfg#L381) | <code>input: {printer[&quot;fan&quot;].speed}</code> | Read the current editable LCD value: <code>{printer[&quot;fan&quot;].speed}</code>. |
+| [382](../../../config/options/lcd/sovol-menu-moonraker.cfg#L382) | <code>input_min: 0</code> | Set the minimum editable value: <code>0</code>. |
+| [383](../../../config/options/lcd/sovol-menu-moonraker.cfg#L383) | <code>input_max: 1</code> | Set the maximum editable value: <code>1</code>. |
+| [384](../../../config/options/lcd/sovol-menu-moonraker.cfg#L384) | <code># More than 100 steps enables Klipper&#x27;s automatic 10x fast-encoder step.</code> | Comment only; Klipper does not execute this line. |
+| [385](../../../config/options/lcd/sovol-menu-moonraker.cfg#L385) | <code>input_step: 0.005</code> | Set the amount changed per encoder step: <code>0.005</code>. |
+| [386](../../../config/options/lcd/sovol-menu-moonraker.cfg#L386) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [387](../../../config/options/lcd/sovol-menu-moonraker.cfg#L387) | <code>M106 S{&#x27;%d&#x27; % (menu.input*255)}</code> | Run [M106](../../macros/sovol-macros.cfg.md#gcode_macro-m106), which is evaluated separately when reached. Forward <code>S{&#x27;%d&#x27; % (menu.input*255)}</code>. |
 
 <a id="menu-__main-__control2-__exhaustfanonoff"></a>
 
@@ -847,16 +875,16 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [379](../../../config/options/lcd/sovol-menu-moonraker.cfg#L379) | <code>[menu __main __control2 __exhaustfanonoff]</code> | Declare this configuration section. |
-| [380](../../../config/options/lcd/sovol-menu-moonraker.cfg#L380) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [381](../../../config/options/lcd/sovol-menu-moonraker.cfg#L381) | <code>name: Exhaust Fan {&#x27;ON&#x27; if printer[&#x27;fan_generic exhaust_fan&#x27;].speed &gt; 0 else &#x27;OFF&#x27;}</code> | Set the LCD label: <code>Exhaust Fan {&#x27;ON&#x27; if printer[&#x27;fan_generic exhaust_fan&#x27;].speed &gt; 0 else &#x27;OFF&#x27;}</code>. |
-| [382](../../../config/options/lcd/sovol-menu-moonraker.cfg#L382) | <code>enable: {&#x27;fan_generic exhaust_fan&#x27; in printer}</code> | Show/enable this LCD item only when this expression is true: <code>{&#x27;fan_generic exhaust_fan&#x27; in printer}</code>. |
-| [383](../../../config/options/lcd/sovol-menu-moonraker.cfg#L383) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [384](../../../config/options/lcd/sovol-menu-moonraker.cfg#L384) | <code>{% if printer[&#x27;fan_generic exhaust_fan&#x27;].speed &gt; 0 %}</code> | Start a conditional branch: <code>printer[&#x27;fan_generic exhaust_fan&#x27;].speed &gt; 0</code>. Only a true branch emits its commands. |
-| [385](../../../config/options/lcd/sovol-menu-moonraker.cfg#L385) | <code>SET_FAN_SPEED FAN=exhaust_fan SPEED=0</code> | Set the named generic fan to SPEED on a 0..1 scale; zero is off and one is full duty. |
-| [386](../../../config/options/lcd/sovol-menu-moonraker.cfg#L386) | <code>{% else %}</code> | Otherwise use this branch. |
-| [387](../../../config/options/lcd/sovol-menu-moonraker.cfg#L387) | <code>SET_FAN_SPEED FAN=exhaust_fan SPEED=1</code> | Set the named generic fan to SPEED on a 0..1 scale; zero is off and one is full duty. |
-| [388](../../../config/options/lcd/sovol-menu-moonraker.cfg#L388) | <code>{% endif %}</code> | End this conditional block. |
+| [389](../../../config/options/lcd/sovol-menu-moonraker.cfg#L389) | <code>[menu __main __control2 __exhaustfanonoff]</code> | Declare this configuration section. |
+| [390](../../../config/options/lcd/sovol-menu-moonraker.cfg#L390) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [391](../../../config/options/lcd/sovol-menu-moonraker.cfg#L391) | <code>name: Exhaust Fan {&#x27;ON&#x27; if printer[&#x27;fan_generic exhaust_fan&#x27;].speed &gt; 0 else &#x27;OFF&#x27;}</code> | Set the LCD label: <code>Exhaust Fan {&#x27;ON&#x27; if printer[&#x27;fan_generic exhaust_fan&#x27;].speed &gt; 0 else &#x27;OFF&#x27;}</code>. |
+| [392](../../../config/options/lcd/sovol-menu-moonraker.cfg#L392) | <code>enable: {&#x27;fan_generic exhaust_fan&#x27; in printer}</code> | Show/enable this LCD item only when this expression is true: <code>{&#x27;fan_generic exhaust_fan&#x27; in printer}</code>. |
+| [393](../../../config/options/lcd/sovol-menu-moonraker.cfg#L393) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [394](../../../config/options/lcd/sovol-menu-moonraker.cfg#L394) | <code>{% if printer[&#x27;fan_generic exhaust_fan&#x27;].speed &gt; 0 %}</code> | Start a conditional branch: <code>printer[&#x27;fan_generic exhaust_fan&#x27;].speed &gt; 0</code>. Only a true branch emits its commands. |
+| [395](../../../config/options/lcd/sovol-menu-moonraker.cfg#L395) | <code>SET_FAN_SPEED FAN=exhaust_fan SPEED=0</code> | Set the named generic fan to SPEED on a 0..1 scale; zero is off and one is full duty. |
+| [396](../../../config/options/lcd/sovol-menu-moonraker.cfg#L396) | <code>{% else %}</code> | Otherwise use this branch. |
+| [397](../../../config/options/lcd/sovol-menu-moonraker.cfg#L397) | <code>SET_FAN_SPEED FAN=exhaust_fan SPEED=1</code> | Set the named generic fan to SPEED on a 0..1 scale; zero is off and one is full duty. |
+| [398](../../../config/options/lcd/sovol-menu-moonraker.cfg#L398) | <code>{% endif %}</code> | End this conditional block. |
 
 <a id="menu-__main-__control2-__exhaustfanspeed"></a>
 
@@ -866,15 +894,15 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [390](../../../config/options/lcd/sovol-menu-moonraker.cfg#L390) | <code>[menu __main __control2 __exhaustfanspeed]</code> | Declare this configuration section. |
-| [391](../../../config/options/lcd/sovol-menu-moonraker.cfg#L391) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
-| [392](../../../config/options/lcd/sovol-menu-moonraker.cfg#L392) | <code>name: Exhaust Fan:{&#x27;%3d&#x27; % (menu.input*100)}%</code> | Set the LCD label: <code>Exhaust Fan:{&#x27;%3d&#x27; % (the value selected on the LCD*100)}%</code>. |
-| [393](../../../config/options/lcd/sovol-menu-moonraker.cfg#L393) | <code>input: {printer[&quot;fan_generic exhaust_fan&quot;].speed}</code> | Read the current editable LCD value: <code>{printer[&quot;fan_generic exhaust_fan&quot;].speed}</code>. |
-| [394](../../../config/options/lcd/sovol-menu-moonraker.cfg#L394) | <code>input_min: 0</code> | Set the minimum editable value: <code>0</code>. |
-| [395](../../../config/options/lcd/sovol-menu-moonraker.cfg#L395) | <code>input_max: 1</code> | Set the maximum editable value: <code>1</code>. |
-| [396](../../../config/options/lcd/sovol-menu-moonraker.cfg#L396) | <code>input_step: 0.01</code> | Set the amount changed per encoder step: <code>0.01</code>. |
-| [397](../../../config/options/lcd/sovol-menu-moonraker.cfg#L397) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [398](../../../config/options/lcd/sovol-menu-moonraker.cfg#L398) | <code>SET_FAN_SPEED FAN=exhaust_fan SPEED={menu.input}</code> | Set the named generic fan to SPEED on a 0..1 scale; zero is off and one is full duty. |
+| [400](../../../config/options/lcd/sovol-menu-moonraker.cfg#L400) | <code>[menu __main __control2 __exhaustfanspeed]</code> | Declare this configuration section. |
+| [401](../../../config/options/lcd/sovol-menu-moonraker.cfg#L401) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
+| [402](../../../config/options/lcd/sovol-menu-moonraker.cfg#L402) | <code>name: Exhaust Fan:{&#x27;%3d&#x27; % (menu.input*100)}%</code> | Set the LCD label: <code>Exhaust Fan:{&#x27;%3d&#x27; % (the value selected on the LCD*100)}%</code>. |
+| [403](../../../config/options/lcd/sovol-menu-moonraker.cfg#L403) | <code>input: {printer[&quot;fan_generic exhaust_fan&quot;].speed}</code> | Read the current editable LCD value: <code>{printer[&quot;fan_generic exhaust_fan&quot;].speed}</code>. |
+| [404](../../../config/options/lcd/sovol-menu-moonraker.cfg#L404) | <code>input_min: 0</code> | Set the minimum editable value: <code>0</code>. |
+| [405](../../../config/options/lcd/sovol-menu-moonraker.cfg#L405) | <code>input_max: 1</code> | Set the maximum editable value: <code>1</code>. |
+| [406](../../../config/options/lcd/sovol-menu-moonraker.cfg#L406) | <code>input_step: 0.01</code> | Set the amount changed per encoder step: <code>0.01</code>. |
+| [407](../../../config/options/lcd/sovol-menu-moonraker.cfg#L407) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [408](../../../config/options/lcd/sovol-menu-moonraker.cfg#L408) | <code>SET_FAN_SPEED FAN=exhaust_fan SPEED={menu.input}</code> | Set the named generic fan to SPEED on a 0..1 scale; zero is off and one is full duty. |
 
 <a id="menu-__main-__control2-__ledonoff"></a>
 
@@ -884,15 +912,15 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [401](../../../config/options/lcd/sovol-menu-moonraker.cfg#L401) | <code>[menu __main __control2 __ledonoff]</code> | Declare this configuration section. |
-| [402](../../../config/options/lcd/sovol-menu-moonraker.cfg#L402) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
-| [403](../../../config/options/lcd/sovol-menu-moonraker.cfg#L403) | <code>enable: {&#x27;led main_led&#x27; in printer}</code> | Show/enable this LCD item only when this expression is true: <code>{&#x27;led main_led&#x27; in printer}</code>. |
-| [404](../../../config/options/lcd/sovol-menu-moonraker.cfg#L404) | <code>name: Dim LED:    {&#x27;%3d%s&#x27; % (menu.input*100,&#x27;%&#x27;) if menu.input else &#x27;OFF&#x27;}</code> | Set the LCD label: <code>Dim LED: {&#x27;%3d%s&#x27; % (the value selected on the LCD*100,&#x27;%&#x27;) if the value selected on the LCD else &#x27;OFF&#x27;}</code>. |
-| [405](../../../config/options/lcd/sovol-menu-moonraker.cfg#L405) | <code>input: {printer[&#x27;led main_led&#x27;].color_data[0][3]}</code> | Read the current editable LCD value: <code>{printer[&#x27;led main_led&#x27;].color_data[0][3]}</code>. |
-| [406](../../../config/options/lcd/sovol-menu-moonraker.cfg#L406) | <code>input_min: 0.0</code> | Set the minimum editable value: <code>0.0</code>. |
-| [407](../../../config/options/lcd/sovol-menu-moonraker.cfg#L407) | <code>input_max: 1.0</code> | Set the maximum editable value: <code>1.0</code>. |
-| [408](../../../config/options/lcd/sovol-menu-moonraker.cfg#L408) | <code>input_step: 0.01</code> | Set the amount changed per encoder step: <code>0.01</code>. |
-| [409](../../../config/options/lcd/sovol-menu-moonraker.cfg#L409) | <code>gcode: SET_LED LED=main_led WHITE={menu.input}</code> | Begin the command template. Set the named LED channel brightness on a 0..1 scale. WHITE selects the white channel. SYNC=0 applies without synchronizing to queued motion; otherwise synchronization is enabled by default. |
+| [411](../../../config/options/lcd/sovol-menu-moonraker.cfg#L411) | <code>[menu __main __control2 __ledonoff]</code> | Declare this configuration section. |
+| [412](../../../config/options/lcd/sovol-menu-moonraker.cfg#L412) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
+| [413](../../../config/options/lcd/sovol-menu-moonraker.cfg#L413) | <code>enable: {&#x27;led main_led&#x27; in printer}</code> | Show/enable this LCD item only when this expression is true: <code>{&#x27;led main_led&#x27; in printer}</code>. |
+| [414](../../../config/options/lcd/sovol-menu-moonraker.cfg#L414) | <code>name: Dim LED:    {&#x27;%3d%s&#x27; % (menu.input*100,&#x27;%&#x27;) if menu.input else &#x27;OFF&#x27;}</code> | Set the LCD label: <code>Dim LED: {&#x27;%3d%s&#x27; % (the value selected on the LCD*100,&#x27;%&#x27;) if the value selected on the LCD else &#x27;OFF&#x27;}</code>. |
+| [415](../../../config/options/lcd/sovol-menu-moonraker.cfg#L415) | <code>input: {printer[&#x27;led main_led&#x27;].color_data[0][3]}</code> | Read the current editable LCD value: <code>{printer[&#x27;led main_led&#x27;].color_data[0][3]}</code>. |
+| [416](../../../config/options/lcd/sovol-menu-moonraker.cfg#L416) | <code>input_min: 0.0</code> | Set the minimum editable value: <code>0.0</code>. |
+| [417](../../../config/options/lcd/sovol-menu-moonraker.cfg#L417) | <code>input_max: 1.0</code> | Set the maximum editable value: <code>1.0</code>. |
+| [418](../../../config/options/lcd/sovol-menu-moonraker.cfg#L418) | <code>input_step: 0.01</code> | Set the amount changed per encoder step: <code>0.01</code>. |
+| [419](../../../config/options/lcd/sovol-menu-moonraker.cfg#L419) | <code>gcode: SET_LED LED=main_led WHITE={menu.input}</code> | Begin the command template. Set the named LED channel brightness on a 0..1 scale. WHITE selects the white channel. SYNC=0 applies without synchronizing to queued motion; otherwise synchronization is enabled by default. |
 
 <a id="menu-__main-__control"></a>
 
@@ -902,11 +930,11 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [412](../../../config/options/lcd/sovol-menu-moonraker.cfg#L412) | <code>[menu __main __control]</code> | Declare this configuration section. |
-| [413](../../../config/options/lcd/sovol-menu-moonraker.cfg#L413) | <code>type: list</code> | Select the LCD item type (disabled hides the item): <code>list</code>. |
-| [414](../../../config/options/lcd/sovol-menu-moonraker.cfg#L414) | <code>enable: {not (printer.print_stats.state == &quot;paused&quot; or printer.idle_timeout.state == &quot;Printing&quot;)}</code> | Show/enable this LCD item only when this expression is true: <code>{not (the print state  equals  &quot;paused&quot; or the idle-timeout state  equals  &quot;Printing&quot;)}</code>. |
-| [415](../../../config/options/lcd/sovol-menu-moonraker.cfg#L415) | <code>name: Move</code> | Set the LCD label: <code>Move</code>. |
-| [416](../../../config/options/lcd/sovol-menu-moonraker.cfg#L416) | <code>index: 8</code> | Set the item ordering: <code>8</code>. |
+| [422](../../../config/options/lcd/sovol-menu-moonraker.cfg#L422) | <code>[menu __main __control]</code> | Declare this configuration section. |
+| [423](../../../config/options/lcd/sovol-menu-moonraker.cfg#L423) | <code>type: list</code> | Select the LCD item type (disabled hides the item): <code>list</code>. |
+| [424](../../../config/options/lcd/sovol-menu-moonraker.cfg#L424) | <code>enable: {not (printer.print_stats.state == &quot;paused&quot; or printer.idle_timeout.state == &quot;Printing&quot;)}</code> | Show/enable this LCD item only when this expression is true: <code>{not (the print state  equals  &quot;paused&quot; or the idle-timeout state  equals  &quot;Printing&quot;)}</code>. |
+| [425](../../../config/options/lcd/sovol-menu-moonraker.cfg#L425) | <code>name: Move</code> | Set the LCD label: <code>Move</code>. |
+| [426](../../../config/options/lcd/sovol-menu-moonraker.cfg#L426) | <code>index: 8</code> | Set the item ordering: <code>8</code>. |
 
 <a id="menu-__main-__control-__disable"></a>
 
@@ -916,13 +944,13 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [418](../../../config/options/lcd/sovol-menu-moonraker.cfg#L418) | <code>[menu __main __control __disable]</code> | Declare this configuration section. |
-| [419](../../../config/options/lcd/sovol-menu-moonraker.cfg#L419) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [420](../../../config/options/lcd/sovol-menu-moonraker.cfg#L420) | <code>name: Steppers off</code> | Set the LCD label: <code>Steppers off</code>. |
-| [421](../../../config/options/lcd/sovol-menu-moonraker.cfg#L421) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [422](../../../config/options/lcd/sovol-menu-moonraker.cfg#L422) | <code>M84</code> | Disable all stepper motors, including the extruder; XYZ position can no longer be trusted as homed. |
-| [423](../../../config/options/lcd/sovol-menu-moonraker.cfg#L423) | <code>M18</code> | Disable all stepper motors, including the extruder. |
-| [424](../../../config/options/lcd/sovol-menu-moonraker.cfg#L424) | <code>{menu.exit()}</code> | Exit the LCD menu. |
+| [428](../../../config/options/lcd/sovol-menu-moonraker.cfg#L428) | <code>[menu __main __control __disable]</code> | Declare this configuration section. |
+| [429](../../../config/options/lcd/sovol-menu-moonraker.cfg#L429) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [430](../../../config/options/lcd/sovol-menu-moonraker.cfg#L430) | <code>name: Steppers off</code> | Set the LCD label: <code>Steppers off</code>. |
+| [431](../../../config/options/lcd/sovol-menu-moonraker.cfg#L431) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [432](../../../config/options/lcd/sovol-menu-moonraker.cfg#L432) | <code>M84</code> | Disable all stepper motors, including the extruder; XYZ position can no longer be trusted as homed. |
+| [433](../../../config/options/lcd/sovol-menu-moonraker.cfg#L433) | <code>M18</code> | Disable all stepper motors, including the extruder. |
+| [434](../../../config/options/lcd/sovol-menu-moonraker.cfg#L434) | <code>{menu.exit()}</code> | Exit the LCD menu. |
 
 <a id="menu-__main-__control-__home"></a>
 
@@ -934,12 +962,12 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [426](../../../config/options/lcd/sovol-menu-moonraker.cfg#L426) | <code>[menu __main __control __home]</code> | Declare this configuration section. |
-| [427](../../../config/options/lcd/sovol-menu-moonraker.cfg#L427) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [428](../../../config/options/lcd/sovol-menu-moonraker.cfg#L428) | <code>name: Auto Home</code> | Set the LCD label: <code>Auto Home</code>. |
-| [429](../../../config/options/lcd/sovol-menu-moonraker.cfg#L429) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [430](../../../config/options/lcd/sovol-menu-moonraker.cfg#L430) | <code>HOME_ALL</code> | Run [HOME_ALL](../../macros/homing.cfg.md#gcode_macro-home_all), which is evaluated separately when reached. Use its default arguments. |
-| [431](../../../config/options/lcd/sovol-menu-moonraker.cfg#L431) | <code>{menu.exit()}</code> | Exit the LCD menu. |
+| [436](../../../config/options/lcd/sovol-menu-moonraker.cfg#L436) | <code>[menu __main __control __home]</code> | Declare this configuration section. |
+| [437](../../../config/options/lcd/sovol-menu-moonraker.cfg#L437) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [438](../../../config/options/lcd/sovol-menu-moonraker.cfg#L438) | <code>name: Auto Home</code> | Set the LCD label: <code>Auto Home</code>. |
+| [439](../../../config/options/lcd/sovol-menu-moonraker.cfg#L439) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [440](../../../config/options/lcd/sovol-menu-moonraker.cfg#L440) | <code>HOME_ALL</code> | Run [HOME_ALL](../../macros/homing.cfg.md#gcode_macro-home_all), which is evaluated separately when reached. Use its default arguments. |
+| [441](../../../config/options/lcd/sovol-menu-moonraker.cfg#L441) | <code>{menu.exit()}</code> | Exit the LCD menu. |
 
 <a id="menu-__main-__control-__move_10mm"></a>
 
@@ -949,9 +977,9 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [434](../../../config/options/lcd/sovol-menu-moonraker.cfg#L434) | <code>[menu __main __control __move_10mm]</code> | Declare this configuration section. |
-| [435](../../../config/options/lcd/sovol-menu-moonraker.cfg#L435) | <code>type: list</code> | Select the LCD item type (disabled hides the item): <code>list</code>. |
-| [436](../../../config/options/lcd/sovol-menu-moonraker.cfg#L436) | <code>name: Move 10mm</code> | Set the LCD label: <code>Move 10mm</code>. |
+| [444](../../../config/options/lcd/sovol-menu-moonraker.cfg#L444) | <code>[menu __main __control __move_10mm]</code> | Declare this configuration section. |
+| [445](../../../config/options/lcd/sovol-menu-moonraker.cfg#L445) | <code>type: list</code> | Select the LCD item type (disabled hides the item): <code>list</code>. |
+| [446](../../../config/options/lcd/sovol-menu-moonraker.cfg#L446) | <code>name: Move 10mm</code> | Set the LCD label: <code>Move 10mm</code>. |
 
 <a id="menu-__main-__control-__move_10mm-__axis_x"></a>
 
@@ -961,22 +989,22 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [438](../../../config/options/lcd/sovol-menu-moonraker.cfg#L438) | <code>[menu __main __control __move_10mm __axis_x]</code> | Declare this configuration section. |
-| [439](../../../config/options/lcd/sovol-menu-moonraker.cfg#L439) | <code>enable: {&#x27;x&#x27; in printer.toolhead.homed_axes and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;}</code> | Show/enable this LCD item only when this expression is true: <code>{&#x27;x&#x27; in the set of homed axes and not the printer is paused and the print state  differs from  &quot;printing&quot;}</code>. |
-| [440](../../../config/options/lcd/sovol-menu-moonraker.cfg#L440) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
-| [441](../../../config/options/lcd/sovol-menu-moonraker.cfg#L441) | <code>name: Move X:{&#x27;%05.1f&#x27; % menu.input}</code> | Set the LCD label: <code>Move X:{&#x27;%05.1f&#x27; % the value selected on the LCD}</code>. |
-| [442](../../../config/options/lcd/sovol-menu-moonraker.cfg#L442) | <code>input: {printer.gcode_move.gcode_position.x}</code> | Read the current editable LCD value: <code>{the current G-code position.x}</code>. |
-| [443](../../../config/options/lcd/sovol-menu-moonraker.cfg#L443) | <code>input_min: {printer.toolhead.axis_minimum.x}</code> | Set the minimum editable value: <code>{the minimum axis positions.x}</code>. |
-| [444](../../../config/options/lcd/sovol-menu-moonraker.cfg#L444) | <code>input_max: {printer.toolhead.axis_maximum.x}</code> | Set the maximum editable value: <code>{the maximum axis positions.x}</code>. |
-| [445](../../../config/options/lcd/sovol-menu-moonraker.cfg#L445) | <code>input_step: 10.0</code> | Set the amount changed per encoder step: <code>10.0</code>. |
-| [446](../../../config/options/lcd/sovol-menu-moonraker.cfg#L446) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [447](../../../config/options/lcd/sovol-menu-moonraker.cfg#L447) | <code>{% if not (&#x27;x&#x27; in printer.toolhead.homed_axes and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;) %}</code> | Start a conditional branch: <code>not (&#x27;x&#x27; in the set of homed axes and not the printer is paused and the print state  differs from  &quot;printing&quot;)</code>. Only a true branch emits its commands. |
-| [448](../../../config/options/lcd/sovol-menu-moonraker.cfg#L448) | <code>{action_raise_error(&quot;Manual movement unavailable in the current state.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [449](../../../config/options/lcd/sovol-menu-moonraker.cfg#L449) | <code>{% endif %}</code> | End this conditional block. |
-| [450](../../../config/options/lcd/sovol-menu-moonraker.cfg#L450) | <code>SAVE_GCODE_STATE NAME=__move__axis</code> | Save the current coordinate modes, offsets, E accounting, feed rate and multipliers under NAME. Does not save a printer calibration or move anything. |
-| [451](../../../config/options/lcd/sovol-menu-moonraker.cfg#L451) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
-| [452](../../../config/options/lcd/sovol-menu-moonraker.cfg#L452) | <code>G1 X{menu.input}</code> | command X=<code>{menu.input}</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [453](../../../config/options/lcd/sovol-menu-moonraker.cfg#L453) | <code>RESTORE_GCODE_STATE NAME=__move__axis</code> | Restore the saved coordinate modes, E accounting, offsets and feed settings. Do not move back to the saved XYZ position (MOVE defaults to 0). |
+| [448](../../../config/options/lcd/sovol-menu-moonraker.cfg#L448) | <code>[menu __main __control __move_10mm __axis_x]</code> | Declare this configuration section. |
+| [449](../../../config/options/lcd/sovol-menu-moonraker.cfg#L449) | <code>enable: {&#x27;x&#x27; in printer.toolhead.homed_axes and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;}</code> | Show/enable this LCD item only when this expression is true: <code>{&#x27;x&#x27; in the set of homed axes and not the printer is paused and the print state  differs from  &quot;printing&quot;}</code>. |
+| [450](../../../config/options/lcd/sovol-menu-moonraker.cfg#L450) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
+| [451](../../../config/options/lcd/sovol-menu-moonraker.cfg#L451) | <code>name: Move X:{&#x27;%05.1f&#x27; % menu.input}</code> | Set the LCD label: <code>Move X:{&#x27;%05.1f&#x27; % the value selected on the LCD}</code>. |
+| [452](../../../config/options/lcd/sovol-menu-moonraker.cfg#L452) | <code>input: {printer.gcode_move.gcode_position.x}</code> | Read the current editable LCD value: <code>{the current G-code position.x}</code>. |
+| [453](../../../config/options/lcd/sovol-menu-moonraker.cfg#L453) | <code>input_min: {printer.toolhead.axis_minimum.x}</code> | Set the minimum editable value: <code>{the minimum axis positions.x}</code>. |
+| [454](../../../config/options/lcd/sovol-menu-moonraker.cfg#L454) | <code>input_max: {printer.toolhead.axis_maximum.x}</code> | Set the maximum editable value: <code>{the maximum axis positions.x}</code>. |
+| [455](../../../config/options/lcd/sovol-menu-moonraker.cfg#L455) | <code>input_step: 10.0</code> | Set the amount changed per encoder step: <code>10.0</code>. |
+| [456](../../../config/options/lcd/sovol-menu-moonraker.cfg#L456) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [457](../../../config/options/lcd/sovol-menu-moonraker.cfg#L457) | <code>{% if not (&#x27;x&#x27; in printer.toolhead.homed_axes and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;) %}</code> | Start a conditional branch: <code>not (&#x27;x&#x27; in the set of homed axes and not the printer is paused and the print state  differs from  &quot;printing&quot;)</code>. Only a true branch emits its commands. |
+| [458](../../../config/options/lcd/sovol-menu-moonraker.cfg#L458) | <code>{action_raise_error(&quot;Manual movement unavailable in the current state.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [459](../../../config/options/lcd/sovol-menu-moonraker.cfg#L459) | <code>{% endif %}</code> | End this conditional block. |
+| [460](../../../config/options/lcd/sovol-menu-moonraker.cfg#L460) | <code>SAVE_GCODE_STATE NAME=__move__axis</code> | Save the current coordinate modes, offsets, E accounting, feed rate and multipliers under NAME. Does not save a printer calibration or move anything. |
+| [461](../../../config/options/lcd/sovol-menu-moonraker.cfg#L461) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
+| [462](../../../config/options/lcd/sovol-menu-moonraker.cfg#L462) | <code>G1 X{menu.input}</code> | command X=<code>{menu.input}</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [463](../../../config/options/lcd/sovol-menu-moonraker.cfg#L463) | <code>RESTORE_GCODE_STATE NAME=__move__axis</code> | Restore the saved coordinate modes, E accounting, offsets and feed settings. Do not move back to the saved XYZ position (MOVE defaults to 0). |
 
 <a id="menu-__main-__control-__move_10mm-__axis_y"></a>
 
@@ -986,22 +1014,22 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [455](../../../config/options/lcd/sovol-menu-moonraker.cfg#L455) | <code>[menu __main __control __move_10mm __axis_y]</code> | Declare this configuration section. |
-| [456](../../../config/options/lcd/sovol-menu-moonraker.cfg#L456) | <code>enable: {&#x27;y&#x27; in printer.toolhead.homed_axes and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;}</code> | Show/enable this LCD item only when this expression is true: <code>{&#x27;y&#x27; in the set of homed axes and not the printer is paused and the print state  differs from  &quot;printing&quot;}</code>. |
-| [457](../../../config/options/lcd/sovol-menu-moonraker.cfg#L457) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
-| [458](../../../config/options/lcd/sovol-menu-moonraker.cfg#L458) | <code>name: Move Y:{&#x27;%05.1f&#x27; % menu.input}</code> | Set the LCD label: <code>Move Y:{&#x27;%05.1f&#x27; % the value selected on the LCD}</code>. |
-| [459](../../../config/options/lcd/sovol-menu-moonraker.cfg#L459) | <code>input: {printer.gcode_move.gcode_position.y}</code> | Read the current editable LCD value: <code>{the current G-code position.y}</code>. |
-| [460](../../../config/options/lcd/sovol-menu-moonraker.cfg#L460) | <code>input_min: {printer.toolhead.axis_minimum.y}</code> | Set the minimum editable value: <code>{the minimum axis positions.y}</code>. |
-| [461](../../../config/options/lcd/sovol-menu-moonraker.cfg#L461) | <code>input_max: {printer.toolhead.axis_maximum.y}</code> | Set the maximum editable value: <code>{the maximum axis positions.y}</code>. |
-| [462](../../../config/options/lcd/sovol-menu-moonraker.cfg#L462) | <code>input_step: 10.0</code> | Set the amount changed per encoder step: <code>10.0</code>. |
-| [463](../../../config/options/lcd/sovol-menu-moonraker.cfg#L463) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [464](../../../config/options/lcd/sovol-menu-moonraker.cfg#L464) | <code>{% if not (&#x27;y&#x27; in printer.toolhead.homed_axes and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;) %}</code> | Start a conditional branch: <code>not (&#x27;y&#x27; in the set of homed axes and not the printer is paused and the print state  differs from  &quot;printing&quot;)</code>. Only a true branch emits its commands. |
-| [465](../../../config/options/lcd/sovol-menu-moonraker.cfg#L465) | <code>{action_raise_error(&quot;Manual movement unavailable in the current state.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [466](../../../config/options/lcd/sovol-menu-moonraker.cfg#L466) | <code>{% endif %}</code> | End this conditional block. |
-| [467](../../../config/options/lcd/sovol-menu-moonraker.cfg#L467) | <code>SAVE_GCODE_STATE NAME=__move__axis</code> | Save the current coordinate modes, offsets, E accounting, feed rate and multipliers under NAME. Does not save a printer calibration or move anything. |
-| [468](../../../config/options/lcd/sovol-menu-moonraker.cfg#L468) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
-| [469](../../../config/options/lcd/sovol-menu-moonraker.cfg#L469) | <code>G1 Y{menu.input}</code> | command Y=<code>{menu.input}</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [470](../../../config/options/lcd/sovol-menu-moonraker.cfg#L470) | <code>RESTORE_GCODE_STATE NAME=__move__axis</code> | Restore the saved coordinate modes, E accounting, offsets and feed settings. Do not move back to the saved XYZ position (MOVE defaults to 0). |
+| [465](../../../config/options/lcd/sovol-menu-moonraker.cfg#L465) | <code>[menu __main __control __move_10mm __axis_y]</code> | Declare this configuration section. |
+| [466](../../../config/options/lcd/sovol-menu-moonraker.cfg#L466) | <code>enable: {&#x27;y&#x27; in printer.toolhead.homed_axes and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;}</code> | Show/enable this LCD item only when this expression is true: <code>{&#x27;y&#x27; in the set of homed axes and not the printer is paused and the print state  differs from  &quot;printing&quot;}</code>. |
+| [467](../../../config/options/lcd/sovol-menu-moonraker.cfg#L467) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
+| [468](../../../config/options/lcd/sovol-menu-moonraker.cfg#L468) | <code>name: Move Y:{&#x27;%05.1f&#x27; % menu.input}</code> | Set the LCD label: <code>Move Y:{&#x27;%05.1f&#x27; % the value selected on the LCD}</code>. |
+| [469](../../../config/options/lcd/sovol-menu-moonraker.cfg#L469) | <code>input: {printer.gcode_move.gcode_position.y}</code> | Read the current editable LCD value: <code>{the current G-code position.y}</code>. |
+| [470](../../../config/options/lcd/sovol-menu-moonraker.cfg#L470) | <code>input_min: {printer.toolhead.axis_minimum.y}</code> | Set the minimum editable value: <code>{the minimum axis positions.y}</code>. |
+| [471](../../../config/options/lcd/sovol-menu-moonraker.cfg#L471) | <code>input_max: {printer.toolhead.axis_maximum.y}</code> | Set the maximum editable value: <code>{the maximum axis positions.y}</code>. |
+| [472](../../../config/options/lcd/sovol-menu-moonraker.cfg#L472) | <code>input_step: 10.0</code> | Set the amount changed per encoder step: <code>10.0</code>. |
+| [473](../../../config/options/lcd/sovol-menu-moonraker.cfg#L473) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [474](../../../config/options/lcd/sovol-menu-moonraker.cfg#L474) | <code>{% if not (&#x27;y&#x27; in printer.toolhead.homed_axes and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;) %}</code> | Start a conditional branch: <code>not (&#x27;y&#x27; in the set of homed axes and not the printer is paused and the print state  differs from  &quot;printing&quot;)</code>. Only a true branch emits its commands. |
+| [475](../../../config/options/lcd/sovol-menu-moonraker.cfg#L475) | <code>{action_raise_error(&quot;Manual movement unavailable in the current state.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [476](../../../config/options/lcd/sovol-menu-moonraker.cfg#L476) | <code>{% endif %}</code> | End this conditional block. |
+| [477](../../../config/options/lcd/sovol-menu-moonraker.cfg#L477) | <code>SAVE_GCODE_STATE NAME=__move__axis</code> | Save the current coordinate modes, offsets, E accounting, feed rate and multipliers under NAME. Does not save a printer calibration or move anything. |
+| [478](../../../config/options/lcd/sovol-menu-moonraker.cfg#L478) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
+| [479](../../../config/options/lcd/sovol-menu-moonraker.cfg#L479) | <code>G1 Y{menu.input}</code> | command Y=<code>{menu.input}</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [480](../../../config/options/lcd/sovol-menu-moonraker.cfg#L480) | <code>RESTORE_GCODE_STATE NAME=__move__axis</code> | Restore the saved coordinate modes, E accounting, offsets and feed settings. Do not move back to the saved XYZ position (MOVE defaults to 0). |
 
 <a id="menu-__main-__control-__move_10mm-__axis_z"></a>
 
@@ -1011,22 +1039,22 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [472](../../../config/options/lcd/sovol-menu-moonraker.cfg#L472) | <code>[menu __main __control __move_10mm __axis_z]</code> | Declare this configuration section. |
-| [473](../../../config/options/lcd/sovol-menu-moonraker.cfg#L473) | <code>enable: {&#x27;z&#x27; in printer.toolhead.homed_axes and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;}</code> | Show/enable this LCD item only when this expression is true: <code>{&#x27;z&#x27; in the set of homed axes and not the printer is paused and the print state  differs from  &quot;printing&quot;}</code>. |
-| [474](../../../config/options/lcd/sovol-menu-moonraker.cfg#L474) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
-| [475](../../../config/options/lcd/sovol-menu-moonraker.cfg#L475) | <code>name: Move Z:{&#x27;%05.1f&#x27; % menu.input}</code> | Set the LCD label: <code>Move Z:{&#x27;%05.1f&#x27; % the value selected on the LCD}</code>. |
-| [476](../../../config/options/lcd/sovol-menu-moonraker.cfg#L476) | <code>input: {printer.gcode_move.gcode_position.z}</code> | Read the current editable LCD value: <code>{the current G-code position.z}</code>. |
-| [477](../../../config/options/lcd/sovol-menu-moonraker.cfg#L477) | <code>input_min: 0</code> | Set the minimum editable value: <code>0</code>. |
-| [478](../../../config/options/lcd/sovol-menu-moonraker.cfg#L478) | <code>input_max: {printer.toolhead.axis_maximum.z}</code> | Set the maximum editable value: <code>{the maximum axis positions.z}</code>. |
-| [479](../../../config/options/lcd/sovol-menu-moonraker.cfg#L479) | <code>input_step: 10.0</code> | Set the amount changed per encoder step: <code>10.0</code>. |
-| [480](../../../config/options/lcd/sovol-menu-moonraker.cfg#L480) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [481](../../../config/options/lcd/sovol-menu-moonraker.cfg#L481) | <code>{% if not (&#x27;z&#x27; in printer.toolhead.homed_axes and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;) %}</code> | Start a conditional branch: <code>not (&#x27;z&#x27; in the set of homed axes and not the printer is paused and the print state  differs from  &quot;printing&quot;)</code>. Only a true branch emits its commands. |
-| [482](../../../config/options/lcd/sovol-menu-moonraker.cfg#L482) | <code>{action_raise_error(&quot;Manual movement unavailable in the current state.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [483](../../../config/options/lcd/sovol-menu-moonraker.cfg#L483) | <code>{% endif %}</code> | End this conditional block. |
-| [484](../../../config/options/lcd/sovol-menu-moonraker.cfg#L484) | <code>SAVE_GCODE_STATE NAME=__move__axis</code> | Save the current coordinate modes, offsets, E accounting, feed rate and multipliers under NAME. Does not save a printer calibration or move anything. |
-| [485](../../../config/options/lcd/sovol-menu-moonraker.cfg#L485) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
-| [486](../../../config/options/lcd/sovol-menu-moonraker.cfg#L486) | <code>G1 Z{menu.input}</code> | command Z=<code>{menu.input}</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [487](../../../config/options/lcd/sovol-menu-moonraker.cfg#L487) | <code>RESTORE_GCODE_STATE NAME=__move__axis</code> | Restore the saved coordinate modes, E accounting, offsets and feed settings. Do not move back to the saved XYZ position (MOVE defaults to 0). |
+| [482](../../../config/options/lcd/sovol-menu-moonraker.cfg#L482) | <code>[menu __main __control __move_10mm __axis_z]</code> | Declare this configuration section. |
+| [483](../../../config/options/lcd/sovol-menu-moonraker.cfg#L483) | <code>enable: {&#x27;z&#x27; in printer.toolhead.homed_axes and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;}</code> | Show/enable this LCD item only when this expression is true: <code>{&#x27;z&#x27; in the set of homed axes and not the printer is paused and the print state  differs from  &quot;printing&quot;}</code>. |
+| [484](../../../config/options/lcd/sovol-menu-moonraker.cfg#L484) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
+| [485](../../../config/options/lcd/sovol-menu-moonraker.cfg#L485) | <code>name: Move Z:{&#x27;%05.1f&#x27; % menu.input}</code> | Set the LCD label: <code>Move Z:{&#x27;%05.1f&#x27; % the value selected on the LCD}</code>. |
+| [486](../../../config/options/lcd/sovol-menu-moonraker.cfg#L486) | <code>input: {printer.gcode_move.gcode_position.z}</code> | Read the current editable LCD value: <code>{the current G-code position.z}</code>. |
+| [487](../../../config/options/lcd/sovol-menu-moonraker.cfg#L487) | <code>input_min: 0</code> | Set the minimum editable value: <code>0</code>. |
+| [488](../../../config/options/lcd/sovol-menu-moonraker.cfg#L488) | <code>input_max: {printer.toolhead.axis_maximum.z}</code> | Set the maximum editable value: <code>{the maximum axis positions.z}</code>. |
+| [489](../../../config/options/lcd/sovol-menu-moonraker.cfg#L489) | <code>input_step: 10.0</code> | Set the amount changed per encoder step: <code>10.0</code>. |
+| [490](../../../config/options/lcd/sovol-menu-moonraker.cfg#L490) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [491](../../../config/options/lcd/sovol-menu-moonraker.cfg#L491) | <code>{% if not (&#x27;z&#x27; in printer.toolhead.homed_axes and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;) %}</code> | Start a conditional branch: <code>not (&#x27;z&#x27; in the set of homed axes and not the printer is paused and the print state  differs from  &quot;printing&quot;)</code>. Only a true branch emits its commands. |
+| [492](../../../config/options/lcd/sovol-menu-moonraker.cfg#L492) | <code>{action_raise_error(&quot;Manual movement unavailable in the current state.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [493](../../../config/options/lcd/sovol-menu-moonraker.cfg#L493) | <code>{% endif %}</code> | End this conditional block. |
+| [494](../../../config/options/lcd/sovol-menu-moonraker.cfg#L494) | <code>SAVE_GCODE_STATE NAME=__move__axis</code> | Save the current coordinate modes, offsets, E accounting, feed rate and multipliers under NAME. Does not save a printer calibration or move anything. |
+| [495](../../../config/options/lcd/sovol-menu-moonraker.cfg#L495) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
+| [496](../../../config/options/lcd/sovol-menu-moonraker.cfg#L496) | <code>G1 Z{menu.input}</code> | command Z=<code>{menu.input}</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [497](../../../config/options/lcd/sovol-menu-moonraker.cfg#L497) | <code>RESTORE_GCODE_STATE NAME=__move__axis</code> | Restore the saved coordinate modes, E accounting, offsets and feed settings. Do not move back to the saved XYZ position (MOVE defaults to 0). |
 
 <a id="menu-__main-__control-__move_10mm-__axis_e"></a>
 
@@ -1036,22 +1064,22 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [489](../../../config/options/lcd/sovol-menu-moonraker.cfg#L489) | <code>[menu __main __control __move_10mm __axis_e]</code> | Declare this configuration section. |
-| [490](../../../config/options/lcd/sovol-menu-moonraker.cfg#L490) | <code>enable: {printer.extruder.can_extrude and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;}</code> | Show/enable this LCD item only when this expression is true: <code>{the nozzle is hot enough to extrude and not the printer is paused and the print state  differs from  &quot;printing&quot;}</code>. |
-| [491](../../../config/options/lcd/sovol-menu-moonraker.cfg#L491) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
-| [492](../../../config/options/lcd/sovol-menu-moonraker.cfg#L492) | <code>name: Move E:{&#x27;%+06.1f&#x27; % menu.input}</code> | Set the LCD label: <code>Move E:{&#x27;%+06.1f&#x27; % the value selected on the LCD}</code>. |
-| [493](../../../config/options/lcd/sovol-menu-moonraker.cfg#L493) | <code>input: 0</code> | Read the current editable LCD value: <code>0</code>. |
-| [494](../../../config/options/lcd/sovol-menu-moonraker.cfg#L494) | <code>input_min: -{printer.configfile.config.extruder.max_extrude_only_distance&#124;default(50)}</code> | Set the minimum editable value: <code>-{the raw loaded settings.extruder.max_extrude_only_distance (use 50 if absent)}</code>. |
-| [495](../../../config/options/lcd/sovol-menu-moonraker.cfg#L495) | <code>input_max: {printer.configfile.config.extruder.max_extrude_only_distance&#124;default(50)}</code> | Set the maximum editable value: <code>{the raw loaded settings.extruder.max_extrude_only_distance (use 50 if absent)}</code>. |
-| [496](../../../config/options/lcd/sovol-menu-moonraker.cfg#L496) | <code>input_step: 10.0</code> | Set the amount changed per encoder step: <code>10.0</code>. |
-| [497](../../../config/options/lcd/sovol-menu-moonraker.cfg#L497) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [498](../../../config/options/lcd/sovol-menu-moonraker.cfg#L498) | <code>{% if not (printer.extruder.can_extrude and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;) %}</code> | Start a conditional branch: <code>not (the nozzle is hot enough to extrude and not the printer is paused and the print state  differs from  &quot;printing&quot;)</code>. Only a true branch emits its commands. |
-| [499](../../../config/options/lcd/sovol-menu-moonraker.cfg#L499) | <code>{action_raise_error(&quot;Manual movement unavailable in the current state.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [500](../../../config/options/lcd/sovol-menu-moonraker.cfg#L500) | <code>{% endif %}</code> | End this conditional block. |
-| [501](../../../config/options/lcd/sovol-menu-moonraker.cfg#L501) | <code>SAVE_GCODE_STATE NAME=__move__axis</code> | Save the current coordinate modes, offsets, E accounting, feed rate and multipliers under NAME. Does not save a printer calibration or move anything. |
-| [502](../../../config/options/lcd/sovol-menu-moonraker.cfg#L502) | <code>M83</code> | Use relative filament distances for subsequent E moves. |
-| [503](../../../config/options/lcd/sovol-menu-moonraker.cfg#L503) | <code>G1 E{menu.input} F240</code> | command filament E=<code>{menu.input}</code> mm; in relative E mode negative retracts and positive feeds; use feed rate 4 mm/s (240 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [504](../../../config/options/lcd/sovol-menu-moonraker.cfg#L504) | <code>RESTORE_GCODE_STATE NAME=__move__axis</code> | Restore the saved coordinate modes, E accounting, offsets and feed settings. Do not move back to the saved XYZ position (MOVE defaults to 0). |
+| [499](../../../config/options/lcd/sovol-menu-moonraker.cfg#L499) | <code>[menu __main __control __move_10mm __axis_e]</code> | Declare this configuration section. |
+| [500](../../../config/options/lcd/sovol-menu-moonraker.cfg#L500) | <code>enable: {printer.extruder.can_extrude and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;}</code> | Show/enable this LCD item only when this expression is true: <code>{the nozzle is hot enough to extrude and not the printer is paused and the print state  differs from  &quot;printing&quot;}</code>. |
+| [501](../../../config/options/lcd/sovol-menu-moonraker.cfg#L501) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
+| [502](../../../config/options/lcd/sovol-menu-moonraker.cfg#L502) | <code>name: Move E:{&#x27;%+06.1f&#x27; % menu.input}</code> | Set the LCD label: <code>Move E:{&#x27;%+06.1f&#x27; % the value selected on the LCD}</code>. |
+| [503](../../../config/options/lcd/sovol-menu-moonraker.cfg#L503) | <code>input: 0</code> | Read the current editable LCD value: <code>0</code>. |
+| [504](../../../config/options/lcd/sovol-menu-moonraker.cfg#L504) | <code>input_min: -{printer.configfile.config.extruder.max_extrude_only_distance&#124;default(50)}</code> | Set the minimum editable value: <code>-{the raw loaded settings.extruder.max_extrude_only_distance (use 50 if absent)}</code>. |
+| [505](../../../config/options/lcd/sovol-menu-moonraker.cfg#L505) | <code>input_max: {printer.configfile.config.extruder.max_extrude_only_distance&#124;default(50)}</code> | Set the maximum editable value: <code>{the raw loaded settings.extruder.max_extrude_only_distance (use 50 if absent)}</code>. |
+| [506](../../../config/options/lcd/sovol-menu-moonraker.cfg#L506) | <code>input_step: 10.0</code> | Set the amount changed per encoder step: <code>10.0</code>. |
+| [507](../../../config/options/lcd/sovol-menu-moonraker.cfg#L507) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [508](../../../config/options/lcd/sovol-menu-moonraker.cfg#L508) | <code>{% if not (printer.extruder.can_extrude and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;) %}</code> | Start a conditional branch: <code>not (the nozzle is hot enough to extrude and not the printer is paused and the print state  differs from  &quot;printing&quot;)</code>. Only a true branch emits its commands. |
+| [509](../../../config/options/lcd/sovol-menu-moonraker.cfg#L509) | <code>{action_raise_error(&quot;Manual movement unavailable in the current state.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [510](../../../config/options/lcd/sovol-menu-moonraker.cfg#L510) | <code>{% endif %}</code> | End this conditional block. |
+| [511](../../../config/options/lcd/sovol-menu-moonraker.cfg#L511) | <code>SAVE_GCODE_STATE NAME=__move__axis</code> | Save the current coordinate modes, offsets, E accounting, feed rate and multipliers under NAME. Does not save a printer calibration or move anything. |
+| [512](../../../config/options/lcd/sovol-menu-moonraker.cfg#L512) | <code>M83</code> | Use relative filament distances for subsequent E moves. |
+| [513](../../../config/options/lcd/sovol-menu-moonraker.cfg#L513) | <code>G1 E{menu.input} F240</code> | command filament E=<code>{menu.input}</code> mm; in relative E mode negative retracts and positive feeds; use feed rate 4 mm/s (240 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [514](../../../config/options/lcd/sovol-menu-moonraker.cfg#L514) | <code>RESTORE_GCODE_STATE NAME=__move__axis</code> | Restore the saved coordinate modes, E accounting, offsets and feed settings. Do not move back to the saved XYZ position (MOVE defaults to 0). |
 
 <a id="menu-__main-__control-__move_1mm"></a>
 
@@ -1061,9 +1089,9 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [507](../../../config/options/lcd/sovol-menu-moonraker.cfg#L507) | <code>[menu __main __control __move_1mm]</code> | Declare this configuration section. |
-| [508](../../../config/options/lcd/sovol-menu-moonraker.cfg#L508) | <code>type: list</code> | Select the LCD item type (disabled hides the item): <code>list</code>. |
-| [509](../../../config/options/lcd/sovol-menu-moonraker.cfg#L509) | <code>name: Move 1mm</code> | Set the LCD label: <code>Move 1mm</code>. |
+| [517](../../../config/options/lcd/sovol-menu-moonraker.cfg#L517) | <code>[menu __main __control __move_1mm]</code> | Declare this configuration section. |
+| [518](../../../config/options/lcd/sovol-menu-moonraker.cfg#L518) | <code>type: list</code> | Select the LCD item type (disabled hides the item): <code>list</code>. |
+| [519](../../../config/options/lcd/sovol-menu-moonraker.cfg#L519) | <code>name: Move 1mm</code> | Set the LCD label: <code>Move 1mm</code>. |
 
 <a id="menu-__main-__control-__move_1mm-__axis_x"></a>
 
@@ -1073,22 +1101,22 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [511](../../../config/options/lcd/sovol-menu-moonraker.cfg#L511) | <code>[menu __main __control __move_1mm __axis_x]</code> | Declare this configuration section. |
-| [512](../../../config/options/lcd/sovol-menu-moonraker.cfg#L512) | <code>enable: {&#x27;x&#x27; in printer.toolhead.homed_axes and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;}</code> | Show/enable this LCD item only when this expression is true: <code>{&#x27;x&#x27; in the set of homed axes and not the printer is paused and the print state  differs from  &quot;printing&quot;}</code>. |
-| [513](../../../config/options/lcd/sovol-menu-moonraker.cfg#L513) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
-| [514](../../../config/options/lcd/sovol-menu-moonraker.cfg#L514) | <code>name: Move X:{&#x27;%05.1f&#x27; % menu.input}</code> | Set the LCD label: <code>Move X:{&#x27;%05.1f&#x27; % the value selected on the LCD}</code>. |
-| [515](../../../config/options/lcd/sovol-menu-moonraker.cfg#L515) | <code>input: {printer.gcode_move.gcode_position.x}</code> | Read the current editable LCD value: <code>{the current G-code position.x}</code>. |
-| [516](../../../config/options/lcd/sovol-menu-moonraker.cfg#L516) | <code>input_min: {printer.toolhead.axis_minimum.x}</code> | Set the minimum editable value: <code>{the minimum axis positions.x}</code>. |
-| [517](../../../config/options/lcd/sovol-menu-moonraker.cfg#L517) | <code>input_max: {printer.toolhead.axis_maximum.x}</code> | Set the maximum editable value: <code>{the maximum axis positions.x}</code>. |
-| [518](../../../config/options/lcd/sovol-menu-moonraker.cfg#L518) | <code>input_step: 1.0</code> | Set the amount changed per encoder step: <code>1.0</code>. |
-| [519](../../../config/options/lcd/sovol-menu-moonraker.cfg#L519) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [520](../../../config/options/lcd/sovol-menu-moonraker.cfg#L520) | <code>{% if not (&#x27;x&#x27; in printer.toolhead.homed_axes and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;) %}</code> | Start a conditional branch: <code>not (&#x27;x&#x27; in the set of homed axes and not the printer is paused and the print state  differs from  &quot;printing&quot;)</code>. Only a true branch emits its commands. |
-| [521](../../../config/options/lcd/sovol-menu-moonraker.cfg#L521) | <code>{action_raise_error(&quot;Manual movement unavailable in the current state.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [522](../../../config/options/lcd/sovol-menu-moonraker.cfg#L522) | <code>{% endif %}</code> | End this conditional block. |
-| [523](../../../config/options/lcd/sovol-menu-moonraker.cfg#L523) | <code>SAVE_GCODE_STATE NAME=__move__axis</code> | Save the current coordinate modes, offsets, E accounting, feed rate and multipliers under NAME. Does not save a printer calibration or move anything. |
-| [524](../../../config/options/lcd/sovol-menu-moonraker.cfg#L524) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
-| [525](../../../config/options/lcd/sovol-menu-moonraker.cfg#L525) | <code>G1 X{menu.input}</code> | command X=<code>{menu.input}</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [526](../../../config/options/lcd/sovol-menu-moonraker.cfg#L526) | <code>RESTORE_GCODE_STATE NAME=__move__axis</code> | Restore the saved coordinate modes, E accounting, offsets and feed settings. Do not move back to the saved XYZ position (MOVE defaults to 0). |
+| [521](../../../config/options/lcd/sovol-menu-moonraker.cfg#L521) | <code>[menu __main __control __move_1mm __axis_x]</code> | Declare this configuration section. |
+| [522](../../../config/options/lcd/sovol-menu-moonraker.cfg#L522) | <code>enable: {&#x27;x&#x27; in printer.toolhead.homed_axes and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;}</code> | Show/enable this LCD item only when this expression is true: <code>{&#x27;x&#x27; in the set of homed axes and not the printer is paused and the print state  differs from  &quot;printing&quot;}</code>. |
+| [523](../../../config/options/lcd/sovol-menu-moonraker.cfg#L523) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
+| [524](../../../config/options/lcd/sovol-menu-moonraker.cfg#L524) | <code>name: Move X:{&#x27;%05.1f&#x27; % menu.input}</code> | Set the LCD label: <code>Move X:{&#x27;%05.1f&#x27; % the value selected on the LCD}</code>. |
+| [525](../../../config/options/lcd/sovol-menu-moonraker.cfg#L525) | <code>input: {printer.gcode_move.gcode_position.x}</code> | Read the current editable LCD value: <code>{the current G-code position.x}</code>. |
+| [526](../../../config/options/lcd/sovol-menu-moonraker.cfg#L526) | <code>input_min: {printer.toolhead.axis_minimum.x}</code> | Set the minimum editable value: <code>{the minimum axis positions.x}</code>. |
+| [527](../../../config/options/lcd/sovol-menu-moonraker.cfg#L527) | <code>input_max: {printer.toolhead.axis_maximum.x}</code> | Set the maximum editable value: <code>{the maximum axis positions.x}</code>. |
+| [528](../../../config/options/lcd/sovol-menu-moonraker.cfg#L528) | <code>input_step: 1.0</code> | Set the amount changed per encoder step: <code>1.0</code>. |
+| [529](../../../config/options/lcd/sovol-menu-moonraker.cfg#L529) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [530](../../../config/options/lcd/sovol-menu-moonraker.cfg#L530) | <code>{% if not (&#x27;x&#x27; in printer.toolhead.homed_axes and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;) %}</code> | Start a conditional branch: <code>not (&#x27;x&#x27; in the set of homed axes and not the printer is paused and the print state  differs from  &quot;printing&quot;)</code>. Only a true branch emits its commands. |
+| [531](../../../config/options/lcd/sovol-menu-moonraker.cfg#L531) | <code>{action_raise_error(&quot;Manual movement unavailable in the current state.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [532](../../../config/options/lcd/sovol-menu-moonraker.cfg#L532) | <code>{% endif %}</code> | End this conditional block. |
+| [533](../../../config/options/lcd/sovol-menu-moonraker.cfg#L533) | <code>SAVE_GCODE_STATE NAME=__move__axis</code> | Save the current coordinate modes, offsets, E accounting, feed rate and multipliers under NAME. Does not save a printer calibration or move anything. |
+| [534](../../../config/options/lcd/sovol-menu-moonraker.cfg#L534) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
+| [535](../../../config/options/lcd/sovol-menu-moonraker.cfg#L535) | <code>G1 X{menu.input}</code> | command X=<code>{menu.input}</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [536](../../../config/options/lcd/sovol-menu-moonraker.cfg#L536) | <code>RESTORE_GCODE_STATE NAME=__move__axis</code> | Restore the saved coordinate modes, E accounting, offsets and feed settings. Do not move back to the saved XYZ position (MOVE defaults to 0). |
 
 <a id="menu-__main-__control-__move_1mm-__axis_y"></a>
 
@@ -1098,22 +1126,22 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [528](../../../config/options/lcd/sovol-menu-moonraker.cfg#L528) | <code>[menu __main __control __move_1mm __axis_y]</code> | Declare this configuration section. |
-| [529](../../../config/options/lcd/sovol-menu-moonraker.cfg#L529) | <code>enable: {&#x27;y&#x27; in printer.toolhead.homed_axes and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;}</code> | Show/enable this LCD item only when this expression is true: <code>{&#x27;y&#x27; in the set of homed axes and not the printer is paused and the print state  differs from  &quot;printing&quot;}</code>. |
-| [530](../../../config/options/lcd/sovol-menu-moonraker.cfg#L530) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
-| [531](../../../config/options/lcd/sovol-menu-moonraker.cfg#L531) | <code>name: Move Y:{&#x27;%05.1f&#x27; % menu.input}</code> | Set the LCD label: <code>Move Y:{&#x27;%05.1f&#x27; % the value selected on the LCD}</code>. |
-| [532](../../../config/options/lcd/sovol-menu-moonraker.cfg#L532) | <code>input: {printer.gcode_move.gcode_position.y}</code> | Read the current editable LCD value: <code>{the current G-code position.y}</code>. |
-| [533](../../../config/options/lcd/sovol-menu-moonraker.cfg#L533) | <code>input_min: {printer.toolhead.axis_minimum.y}</code> | Set the minimum editable value: <code>{the minimum axis positions.y}</code>. |
-| [534](../../../config/options/lcd/sovol-menu-moonraker.cfg#L534) | <code>input_max: {printer.toolhead.axis_maximum.y}</code> | Set the maximum editable value: <code>{the maximum axis positions.y}</code>. |
-| [535](../../../config/options/lcd/sovol-menu-moonraker.cfg#L535) | <code>input_step: 1.0</code> | Set the amount changed per encoder step: <code>1.0</code>. |
-| [536](../../../config/options/lcd/sovol-menu-moonraker.cfg#L536) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [537](../../../config/options/lcd/sovol-menu-moonraker.cfg#L537) | <code>{% if not (&#x27;y&#x27; in printer.toolhead.homed_axes and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;) %}</code> | Start a conditional branch: <code>not (&#x27;y&#x27; in the set of homed axes and not the printer is paused and the print state  differs from  &quot;printing&quot;)</code>. Only a true branch emits its commands. |
-| [538](../../../config/options/lcd/sovol-menu-moonraker.cfg#L538) | <code>{action_raise_error(&quot;Manual movement unavailable in the current state.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [539](../../../config/options/lcd/sovol-menu-moonraker.cfg#L539) | <code>{% endif %}</code> | End this conditional block. |
-| [540](../../../config/options/lcd/sovol-menu-moonraker.cfg#L540) | <code>SAVE_GCODE_STATE NAME=__move__axis</code> | Save the current coordinate modes, offsets, E accounting, feed rate and multipliers under NAME. Does not save a printer calibration or move anything. |
-| [541](../../../config/options/lcd/sovol-menu-moonraker.cfg#L541) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
-| [542](../../../config/options/lcd/sovol-menu-moonraker.cfg#L542) | <code>G1 Y{menu.input}</code> | command Y=<code>{menu.input}</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [543](../../../config/options/lcd/sovol-menu-moonraker.cfg#L543) | <code>RESTORE_GCODE_STATE NAME=__move__axis</code> | Restore the saved coordinate modes, E accounting, offsets and feed settings. Do not move back to the saved XYZ position (MOVE defaults to 0). |
+| [538](../../../config/options/lcd/sovol-menu-moonraker.cfg#L538) | <code>[menu __main __control __move_1mm __axis_y]</code> | Declare this configuration section. |
+| [539](../../../config/options/lcd/sovol-menu-moonraker.cfg#L539) | <code>enable: {&#x27;y&#x27; in printer.toolhead.homed_axes and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;}</code> | Show/enable this LCD item only when this expression is true: <code>{&#x27;y&#x27; in the set of homed axes and not the printer is paused and the print state  differs from  &quot;printing&quot;}</code>. |
+| [540](../../../config/options/lcd/sovol-menu-moonraker.cfg#L540) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
+| [541](../../../config/options/lcd/sovol-menu-moonraker.cfg#L541) | <code>name: Move Y:{&#x27;%05.1f&#x27; % menu.input}</code> | Set the LCD label: <code>Move Y:{&#x27;%05.1f&#x27; % the value selected on the LCD}</code>. |
+| [542](../../../config/options/lcd/sovol-menu-moonraker.cfg#L542) | <code>input: {printer.gcode_move.gcode_position.y}</code> | Read the current editable LCD value: <code>{the current G-code position.y}</code>. |
+| [543](../../../config/options/lcd/sovol-menu-moonraker.cfg#L543) | <code>input_min: {printer.toolhead.axis_minimum.y}</code> | Set the minimum editable value: <code>{the minimum axis positions.y}</code>. |
+| [544](../../../config/options/lcd/sovol-menu-moonraker.cfg#L544) | <code>input_max: {printer.toolhead.axis_maximum.y}</code> | Set the maximum editable value: <code>{the maximum axis positions.y}</code>. |
+| [545](../../../config/options/lcd/sovol-menu-moonraker.cfg#L545) | <code>input_step: 1.0</code> | Set the amount changed per encoder step: <code>1.0</code>. |
+| [546](../../../config/options/lcd/sovol-menu-moonraker.cfg#L546) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [547](../../../config/options/lcd/sovol-menu-moonraker.cfg#L547) | <code>{% if not (&#x27;y&#x27; in printer.toolhead.homed_axes and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;) %}</code> | Start a conditional branch: <code>not (&#x27;y&#x27; in the set of homed axes and not the printer is paused and the print state  differs from  &quot;printing&quot;)</code>. Only a true branch emits its commands. |
+| [548](../../../config/options/lcd/sovol-menu-moonraker.cfg#L548) | <code>{action_raise_error(&quot;Manual movement unavailable in the current state.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [549](../../../config/options/lcd/sovol-menu-moonraker.cfg#L549) | <code>{% endif %}</code> | End this conditional block. |
+| [550](../../../config/options/lcd/sovol-menu-moonraker.cfg#L550) | <code>SAVE_GCODE_STATE NAME=__move__axis</code> | Save the current coordinate modes, offsets, E accounting, feed rate and multipliers under NAME. Does not save a printer calibration or move anything. |
+| [551](../../../config/options/lcd/sovol-menu-moonraker.cfg#L551) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
+| [552](../../../config/options/lcd/sovol-menu-moonraker.cfg#L552) | <code>G1 Y{menu.input}</code> | command Y=<code>{menu.input}</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [553](../../../config/options/lcd/sovol-menu-moonraker.cfg#L553) | <code>RESTORE_GCODE_STATE NAME=__move__axis</code> | Restore the saved coordinate modes, E accounting, offsets and feed settings. Do not move back to the saved XYZ position (MOVE defaults to 0). |
 
 <a id="menu-__main-__control-__move_1mm-__axis_z"></a>
 
@@ -1123,22 +1151,22 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [545](../../../config/options/lcd/sovol-menu-moonraker.cfg#L545) | <code>[menu __main __control __move_1mm __axis_z]</code> | Declare this configuration section. |
-| [546](../../../config/options/lcd/sovol-menu-moonraker.cfg#L546) | <code>enable: {&#x27;z&#x27; in printer.toolhead.homed_axes and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;}</code> | Show/enable this LCD item only when this expression is true: <code>{&#x27;z&#x27; in the set of homed axes and not the printer is paused and the print state  differs from  &quot;printing&quot;}</code>. |
-| [547](../../../config/options/lcd/sovol-menu-moonraker.cfg#L547) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
-| [548](../../../config/options/lcd/sovol-menu-moonraker.cfg#L548) | <code>name: Move Z:{&#x27;%05.1f&#x27; % menu.input}</code> | Set the LCD label: <code>Move Z:{&#x27;%05.1f&#x27; % the value selected on the LCD}</code>. |
-| [549](../../../config/options/lcd/sovol-menu-moonraker.cfg#L549) | <code>input: {printer.gcode_move.gcode_position.z}</code> | Read the current editable LCD value: <code>{the current G-code position.z}</code>. |
-| [550](../../../config/options/lcd/sovol-menu-moonraker.cfg#L550) | <code>input_min: 0</code> | Set the minimum editable value: <code>0</code>. |
-| [551](../../../config/options/lcd/sovol-menu-moonraker.cfg#L551) | <code>input_max: {printer.toolhead.axis_maximum.z}</code> | Set the maximum editable value: <code>{the maximum axis positions.z}</code>. |
-| [552](../../../config/options/lcd/sovol-menu-moonraker.cfg#L552) | <code>input_step: 1.0</code> | Set the amount changed per encoder step: <code>1.0</code>. |
-| [553](../../../config/options/lcd/sovol-menu-moonraker.cfg#L553) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [554](../../../config/options/lcd/sovol-menu-moonraker.cfg#L554) | <code>{% if not (&#x27;z&#x27; in printer.toolhead.homed_axes and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;) %}</code> | Start a conditional branch: <code>not (&#x27;z&#x27; in the set of homed axes and not the printer is paused and the print state  differs from  &quot;printing&quot;)</code>. Only a true branch emits its commands. |
-| [555](../../../config/options/lcd/sovol-menu-moonraker.cfg#L555) | <code>{action_raise_error(&quot;Manual movement unavailable in the current state.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [556](../../../config/options/lcd/sovol-menu-moonraker.cfg#L556) | <code>{% endif %}</code> | End this conditional block. |
-| [557](../../../config/options/lcd/sovol-menu-moonraker.cfg#L557) | <code>SAVE_GCODE_STATE NAME=__move__axis</code> | Save the current coordinate modes, offsets, E accounting, feed rate and multipliers under NAME. Does not save a printer calibration or move anything. |
-| [558](../../../config/options/lcd/sovol-menu-moonraker.cfg#L558) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
-| [559](../../../config/options/lcd/sovol-menu-moonraker.cfg#L559) | <code>G1 Z{menu.input}</code> | command Z=<code>{menu.input}</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [560](../../../config/options/lcd/sovol-menu-moonraker.cfg#L560) | <code>RESTORE_GCODE_STATE NAME=__move__axis</code> | Restore the saved coordinate modes, E accounting, offsets and feed settings. Do not move back to the saved XYZ position (MOVE defaults to 0). |
+| [555](../../../config/options/lcd/sovol-menu-moonraker.cfg#L555) | <code>[menu __main __control __move_1mm __axis_z]</code> | Declare this configuration section. |
+| [556](../../../config/options/lcd/sovol-menu-moonraker.cfg#L556) | <code>enable: {&#x27;z&#x27; in printer.toolhead.homed_axes and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;}</code> | Show/enable this LCD item only when this expression is true: <code>{&#x27;z&#x27; in the set of homed axes and not the printer is paused and the print state  differs from  &quot;printing&quot;}</code>. |
+| [557](../../../config/options/lcd/sovol-menu-moonraker.cfg#L557) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
+| [558](../../../config/options/lcd/sovol-menu-moonraker.cfg#L558) | <code>name: Move Z:{&#x27;%05.1f&#x27; % menu.input}</code> | Set the LCD label: <code>Move Z:{&#x27;%05.1f&#x27; % the value selected on the LCD}</code>. |
+| [559](../../../config/options/lcd/sovol-menu-moonraker.cfg#L559) | <code>input: {printer.gcode_move.gcode_position.z}</code> | Read the current editable LCD value: <code>{the current G-code position.z}</code>. |
+| [560](../../../config/options/lcd/sovol-menu-moonraker.cfg#L560) | <code>input_min: 0</code> | Set the minimum editable value: <code>0</code>. |
+| [561](../../../config/options/lcd/sovol-menu-moonraker.cfg#L561) | <code>input_max: {printer.toolhead.axis_maximum.z}</code> | Set the maximum editable value: <code>{the maximum axis positions.z}</code>. |
+| [562](../../../config/options/lcd/sovol-menu-moonraker.cfg#L562) | <code>input_step: 1.0</code> | Set the amount changed per encoder step: <code>1.0</code>. |
+| [563](../../../config/options/lcd/sovol-menu-moonraker.cfg#L563) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [564](../../../config/options/lcd/sovol-menu-moonraker.cfg#L564) | <code>{% if not (&#x27;z&#x27; in printer.toolhead.homed_axes and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;) %}</code> | Start a conditional branch: <code>not (&#x27;z&#x27; in the set of homed axes and not the printer is paused and the print state  differs from  &quot;printing&quot;)</code>. Only a true branch emits its commands. |
+| [565](../../../config/options/lcd/sovol-menu-moonraker.cfg#L565) | <code>{action_raise_error(&quot;Manual movement unavailable in the current state.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [566](../../../config/options/lcd/sovol-menu-moonraker.cfg#L566) | <code>{% endif %}</code> | End this conditional block. |
+| [567](../../../config/options/lcd/sovol-menu-moonraker.cfg#L567) | <code>SAVE_GCODE_STATE NAME=__move__axis</code> | Save the current coordinate modes, offsets, E accounting, feed rate and multipliers under NAME. Does not save a printer calibration or move anything. |
+| [568](../../../config/options/lcd/sovol-menu-moonraker.cfg#L568) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
+| [569](../../../config/options/lcd/sovol-menu-moonraker.cfg#L569) | <code>G1 Z{menu.input}</code> | command Z=<code>{menu.input}</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [570](../../../config/options/lcd/sovol-menu-moonraker.cfg#L570) | <code>RESTORE_GCODE_STATE NAME=__move__axis</code> | Restore the saved coordinate modes, E accounting, offsets and feed settings. Do not move back to the saved XYZ position (MOVE defaults to 0). |
 
 <a id="menu-__main-__control-__move_1mm-__axis_e"></a>
 
@@ -1148,22 +1176,22 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [562](../../../config/options/lcd/sovol-menu-moonraker.cfg#L562) | <code>[menu __main __control __move_1mm __axis_e]</code> | Declare this configuration section. |
-| [563](../../../config/options/lcd/sovol-menu-moonraker.cfg#L563) | <code>enable: {printer.extruder.can_extrude and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;}</code> | Show/enable this LCD item only when this expression is true: <code>{the nozzle is hot enough to extrude and not the printer is paused and the print state  differs from  &quot;printing&quot;}</code>. |
-| [564](../../../config/options/lcd/sovol-menu-moonraker.cfg#L564) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
-| [565](../../../config/options/lcd/sovol-menu-moonraker.cfg#L565) | <code>name: Move E:{&#x27;%+06.1f&#x27; % menu.input}</code> | Set the LCD label: <code>Move E:{&#x27;%+06.1f&#x27; % the value selected on the LCD}</code>. |
-| [566](../../../config/options/lcd/sovol-menu-moonraker.cfg#L566) | <code>input: 0</code> | Read the current editable LCD value: <code>0</code>. |
-| [567](../../../config/options/lcd/sovol-menu-moonraker.cfg#L567) | <code>input_min: -{printer.configfile.config.extruder.max_extrude_only_distance&#124;default(50)}</code> | Set the minimum editable value: <code>-{the raw loaded settings.extruder.max_extrude_only_distance (use 50 if absent)}</code>. |
-| [568](../../../config/options/lcd/sovol-menu-moonraker.cfg#L568) | <code>input_max: {printer.configfile.config.extruder.max_extrude_only_distance&#124;default(50)}</code> | Set the maximum editable value: <code>{the raw loaded settings.extruder.max_extrude_only_distance (use 50 if absent)}</code>. |
-| [569](../../../config/options/lcd/sovol-menu-moonraker.cfg#L569) | <code>input_step: 1.0</code> | Set the amount changed per encoder step: <code>1.0</code>. |
-| [570](../../../config/options/lcd/sovol-menu-moonraker.cfg#L570) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [571](../../../config/options/lcd/sovol-menu-moonraker.cfg#L571) | <code>{% if not (printer.extruder.can_extrude and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;) %}</code> | Start a conditional branch: <code>not (the nozzle is hot enough to extrude and not the printer is paused and the print state  differs from  &quot;printing&quot;)</code>. Only a true branch emits its commands. |
-| [572](../../../config/options/lcd/sovol-menu-moonraker.cfg#L572) | <code>{action_raise_error(&quot;Manual movement unavailable in the current state.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [573](../../../config/options/lcd/sovol-menu-moonraker.cfg#L573) | <code>{% endif %}</code> | End this conditional block. |
-| [574](../../../config/options/lcd/sovol-menu-moonraker.cfg#L574) | <code>SAVE_GCODE_STATE NAME=__move__axis</code> | Save the current coordinate modes, offsets, E accounting, feed rate and multipliers under NAME. Does not save a printer calibration or move anything. |
-| [575](../../../config/options/lcd/sovol-menu-moonraker.cfg#L575) | <code>M83</code> | Use relative filament distances for subsequent E moves. |
-| [576](../../../config/options/lcd/sovol-menu-moonraker.cfg#L576) | <code>G1 E{menu.input} F240</code> | command filament E=<code>{menu.input}</code> mm; in relative E mode negative retracts and positive feeds; use feed rate 4 mm/s (240 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [577](../../../config/options/lcd/sovol-menu-moonraker.cfg#L577) | <code>RESTORE_GCODE_STATE NAME=__move__axis</code> | Restore the saved coordinate modes, E accounting, offsets and feed settings. Do not move back to the saved XYZ position (MOVE defaults to 0). |
+| [572](../../../config/options/lcd/sovol-menu-moonraker.cfg#L572) | <code>[menu __main __control __move_1mm __axis_e]</code> | Declare this configuration section. |
+| [573](../../../config/options/lcd/sovol-menu-moonraker.cfg#L573) | <code>enable: {printer.extruder.can_extrude and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;}</code> | Show/enable this LCD item only when this expression is true: <code>{the nozzle is hot enough to extrude and not the printer is paused and the print state  differs from  &quot;printing&quot;}</code>. |
+| [574](../../../config/options/lcd/sovol-menu-moonraker.cfg#L574) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
+| [575](../../../config/options/lcd/sovol-menu-moonraker.cfg#L575) | <code>name: Move E:{&#x27;%+06.1f&#x27; % menu.input}</code> | Set the LCD label: <code>Move E:{&#x27;%+06.1f&#x27; % the value selected on the LCD}</code>. |
+| [576](../../../config/options/lcd/sovol-menu-moonraker.cfg#L576) | <code>input: 0</code> | Read the current editable LCD value: <code>0</code>. |
+| [577](../../../config/options/lcd/sovol-menu-moonraker.cfg#L577) | <code>input_min: -{printer.configfile.config.extruder.max_extrude_only_distance&#124;default(50)}</code> | Set the minimum editable value: <code>-{the raw loaded settings.extruder.max_extrude_only_distance (use 50 if absent)}</code>. |
+| [578](../../../config/options/lcd/sovol-menu-moonraker.cfg#L578) | <code>input_max: {printer.configfile.config.extruder.max_extrude_only_distance&#124;default(50)}</code> | Set the maximum editable value: <code>{the raw loaded settings.extruder.max_extrude_only_distance (use 50 if absent)}</code>. |
+| [579](../../../config/options/lcd/sovol-menu-moonraker.cfg#L579) | <code>input_step: 1.0</code> | Set the amount changed per encoder step: <code>1.0</code>. |
+| [580](../../../config/options/lcd/sovol-menu-moonraker.cfg#L580) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [581](../../../config/options/lcd/sovol-menu-moonraker.cfg#L581) | <code>{% if not (printer.extruder.can_extrude and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;) %}</code> | Start a conditional branch: <code>not (the nozzle is hot enough to extrude and not the printer is paused and the print state  differs from  &quot;printing&quot;)</code>. Only a true branch emits its commands. |
+| [582](../../../config/options/lcd/sovol-menu-moonraker.cfg#L582) | <code>{action_raise_error(&quot;Manual movement unavailable in the current state.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [583](../../../config/options/lcd/sovol-menu-moonraker.cfg#L583) | <code>{% endif %}</code> | End this conditional block. |
+| [584](../../../config/options/lcd/sovol-menu-moonraker.cfg#L584) | <code>SAVE_GCODE_STATE NAME=__move__axis</code> | Save the current coordinate modes, offsets, E accounting, feed rate and multipliers under NAME. Does not save a printer calibration or move anything. |
+| [585](../../../config/options/lcd/sovol-menu-moonraker.cfg#L585) | <code>M83</code> | Use relative filament distances for subsequent E moves. |
+| [586](../../../config/options/lcd/sovol-menu-moonraker.cfg#L586) | <code>G1 E{menu.input} F240</code> | command filament E=<code>{menu.input}</code> mm; in relative E mode negative retracts and positive feeds; use feed rate 4 mm/s (240 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [587](../../../config/options/lcd/sovol-menu-moonraker.cfg#L587) | <code>RESTORE_GCODE_STATE NAME=__move__axis</code> | Restore the saved coordinate modes, E accounting, offsets and feed settings. Do not move back to the saved XYZ position (MOVE defaults to 0). |
 
 <a id="menu-__main-__control-__move_01mm"></a>
 
@@ -1173,10 +1201,10 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [580](../../../config/options/lcd/sovol-menu-moonraker.cfg#L580) | <code>[menu __main __control __move_01mm]</code> | Declare this configuration section. |
-| [581](../../../config/options/lcd/sovol-menu-moonraker.cfg#L581) | <code>type: list</code> | Select the LCD item type (disabled hides the item): <code>list</code>. |
-| [582](../../../config/options/lcd/sovol-menu-moonraker.cfg#L582) | <code>enable: {not printer.idle_timeout.state == &quot;Printing&quot;}</code> | Show/enable this LCD item only when this expression is true: <code>{not the idle-timeout state  equals  &quot;Printing&quot;}</code>. |
-| [583](../../../config/options/lcd/sovol-menu-moonraker.cfg#L583) | <code>name: Move 0.1mm</code> | Set the LCD label: <code>Move 0.1mm</code>. |
+| [590](../../../config/options/lcd/sovol-menu-moonraker.cfg#L590) | <code>[menu __main __control __move_01mm]</code> | Declare this configuration section. |
+| [591](../../../config/options/lcd/sovol-menu-moonraker.cfg#L591) | <code>type: list</code> | Select the LCD item type (disabled hides the item): <code>list</code>. |
+| [592](../../../config/options/lcd/sovol-menu-moonraker.cfg#L592) | <code>enable: {not printer.idle_timeout.state == &quot;Printing&quot;}</code> | Show/enable this LCD item only when this expression is true: <code>{not the idle-timeout state  equals  &quot;Printing&quot;}</code>. |
+| [593](../../../config/options/lcd/sovol-menu-moonraker.cfg#L593) | <code>name: Move 0.1mm</code> | Set the LCD label: <code>Move 0.1mm</code>. |
 
 <a id="menu-__main-__control-__move_01mm-__axis_x"></a>
 
@@ -1186,22 +1214,22 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [585](../../../config/options/lcd/sovol-menu-moonraker.cfg#L585) | <code>[menu __main __control __move_01mm __axis_x]</code> | Declare this configuration section. |
-| [586](../../../config/options/lcd/sovol-menu-moonraker.cfg#L586) | <code>enable: {&#x27;x&#x27; in printer.toolhead.homed_axes and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;}</code> | Show/enable this LCD item only when this expression is true: <code>{&#x27;x&#x27; in the set of homed axes and not the printer is paused and the print state  differs from  &quot;printing&quot;}</code>. |
-| [587](../../../config/options/lcd/sovol-menu-moonraker.cfg#L587) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
-| [588](../../../config/options/lcd/sovol-menu-moonraker.cfg#L588) | <code>name: Move X:{&#x27;%05.1f&#x27; % menu.input}</code> | Set the LCD label: <code>Move X:{&#x27;%05.1f&#x27; % the value selected on the LCD}</code>. |
-| [589](../../../config/options/lcd/sovol-menu-moonraker.cfg#L589) | <code>input: {printer.gcode_move.gcode_position.x}</code> | Read the current editable LCD value: <code>{the current G-code position.x}</code>. |
-| [590](../../../config/options/lcd/sovol-menu-moonraker.cfg#L590) | <code>input_min: {printer.toolhead.axis_minimum.x}</code> | Set the minimum editable value: <code>{the minimum axis positions.x}</code>. |
-| [591](../../../config/options/lcd/sovol-menu-moonraker.cfg#L591) | <code>input_max: {printer.toolhead.axis_maximum.x}</code> | Set the maximum editable value: <code>{the maximum axis positions.x}</code>. |
-| [592](../../../config/options/lcd/sovol-menu-moonraker.cfg#L592) | <code>input_step: 0.1</code> | Set the amount changed per encoder step: <code>0.1</code>. |
-| [593](../../../config/options/lcd/sovol-menu-moonraker.cfg#L593) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [594](../../../config/options/lcd/sovol-menu-moonraker.cfg#L594) | <code>{% if not (&#x27;x&#x27; in printer.toolhead.homed_axes and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;) %}</code> | Start a conditional branch: <code>not (&#x27;x&#x27; in the set of homed axes and not the printer is paused and the print state  differs from  &quot;printing&quot;)</code>. Only a true branch emits its commands. |
-| [595](../../../config/options/lcd/sovol-menu-moonraker.cfg#L595) | <code>{action_raise_error(&quot;Manual movement unavailable in the current state.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [596](../../../config/options/lcd/sovol-menu-moonraker.cfg#L596) | <code>{% endif %}</code> | End this conditional block. |
-| [597](../../../config/options/lcd/sovol-menu-moonraker.cfg#L597) | <code>SAVE_GCODE_STATE NAME=__move__axis</code> | Save the current coordinate modes, offsets, E accounting, feed rate and multipliers under NAME. Does not save a printer calibration or move anything. |
-| [598](../../../config/options/lcd/sovol-menu-moonraker.cfg#L598) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
-| [599](../../../config/options/lcd/sovol-menu-moonraker.cfg#L599) | <code>G1 X{menu.input}</code> | command X=<code>{menu.input}</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [600](../../../config/options/lcd/sovol-menu-moonraker.cfg#L600) | <code>RESTORE_GCODE_STATE NAME=__move__axis</code> | Restore the saved coordinate modes, E accounting, offsets and feed settings. Do not move back to the saved XYZ position (MOVE defaults to 0). |
+| [595](../../../config/options/lcd/sovol-menu-moonraker.cfg#L595) | <code>[menu __main __control __move_01mm __axis_x]</code> | Declare this configuration section. |
+| [596](../../../config/options/lcd/sovol-menu-moonraker.cfg#L596) | <code>enable: {&#x27;x&#x27; in printer.toolhead.homed_axes and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;}</code> | Show/enable this LCD item only when this expression is true: <code>{&#x27;x&#x27; in the set of homed axes and not the printer is paused and the print state  differs from  &quot;printing&quot;}</code>. |
+| [597](../../../config/options/lcd/sovol-menu-moonraker.cfg#L597) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
+| [598](../../../config/options/lcd/sovol-menu-moonraker.cfg#L598) | <code>name: Move X:{&#x27;%05.1f&#x27; % menu.input}</code> | Set the LCD label: <code>Move X:{&#x27;%05.1f&#x27; % the value selected on the LCD}</code>. |
+| [599](../../../config/options/lcd/sovol-menu-moonraker.cfg#L599) | <code>input: {printer.gcode_move.gcode_position.x}</code> | Read the current editable LCD value: <code>{the current G-code position.x}</code>. |
+| [600](../../../config/options/lcd/sovol-menu-moonraker.cfg#L600) | <code>input_min: {printer.toolhead.axis_minimum.x}</code> | Set the minimum editable value: <code>{the minimum axis positions.x}</code>. |
+| [601](../../../config/options/lcd/sovol-menu-moonraker.cfg#L601) | <code>input_max: {printer.toolhead.axis_maximum.x}</code> | Set the maximum editable value: <code>{the maximum axis positions.x}</code>. |
+| [602](../../../config/options/lcd/sovol-menu-moonraker.cfg#L602) | <code>input_step: 0.1</code> | Set the amount changed per encoder step: <code>0.1</code>. |
+| [603](../../../config/options/lcd/sovol-menu-moonraker.cfg#L603) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [604](../../../config/options/lcd/sovol-menu-moonraker.cfg#L604) | <code>{% if not (&#x27;x&#x27; in printer.toolhead.homed_axes and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;) %}</code> | Start a conditional branch: <code>not (&#x27;x&#x27; in the set of homed axes and not the printer is paused and the print state  differs from  &quot;printing&quot;)</code>. Only a true branch emits its commands. |
+| [605](../../../config/options/lcd/sovol-menu-moonraker.cfg#L605) | <code>{action_raise_error(&quot;Manual movement unavailable in the current state.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [606](../../../config/options/lcd/sovol-menu-moonraker.cfg#L606) | <code>{% endif %}</code> | End this conditional block. |
+| [607](../../../config/options/lcd/sovol-menu-moonraker.cfg#L607) | <code>SAVE_GCODE_STATE NAME=__move__axis</code> | Save the current coordinate modes, offsets, E accounting, feed rate and multipliers under NAME. Does not save a printer calibration or move anything. |
+| [608](../../../config/options/lcd/sovol-menu-moonraker.cfg#L608) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
+| [609](../../../config/options/lcd/sovol-menu-moonraker.cfg#L609) | <code>G1 X{menu.input}</code> | command X=<code>{menu.input}</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [610](../../../config/options/lcd/sovol-menu-moonraker.cfg#L610) | <code>RESTORE_GCODE_STATE NAME=__move__axis</code> | Restore the saved coordinate modes, E accounting, offsets and feed settings. Do not move back to the saved XYZ position (MOVE defaults to 0). |
 
 <a id="menu-__main-__control-__move_01mm-__axis_y"></a>
 
@@ -1211,22 +1239,22 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [602](../../../config/options/lcd/sovol-menu-moonraker.cfg#L602) | <code>[menu __main __control __move_01mm __axis_y]</code> | Declare this configuration section. |
-| [603](../../../config/options/lcd/sovol-menu-moonraker.cfg#L603) | <code>enable: {&#x27;y&#x27; in printer.toolhead.homed_axes and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;}</code> | Show/enable this LCD item only when this expression is true: <code>{&#x27;y&#x27; in the set of homed axes and not the printer is paused and the print state  differs from  &quot;printing&quot;}</code>. |
-| [604](../../../config/options/lcd/sovol-menu-moonraker.cfg#L604) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
-| [605](../../../config/options/lcd/sovol-menu-moonraker.cfg#L605) | <code>name: Move Y:{&#x27;%05.1f&#x27; % menu.input}</code> | Set the LCD label: <code>Move Y:{&#x27;%05.1f&#x27; % the value selected on the LCD}</code>. |
-| [606](../../../config/options/lcd/sovol-menu-moonraker.cfg#L606) | <code>input: {printer.gcode_move.gcode_position.y}</code> | Read the current editable LCD value: <code>{the current G-code position.y}</code>. |
-| [607](../../../config/options/lcd/sovol-menu-moonraker.cfg#L607) | <code>input_min: {printer.toolhead.axis_minimum.y}</code> | Set the minimum editable value: <code>{the minimum axis positions.y}</code>. |
-| [608](../../../config/options/lcd/sovol-menu-moonraker.cfg#L608) | <code>input_max: {printer.toolhead.axis_maximum.y}</code> | Set the maximum editable value: <code>{the maximum axis positions.y}</code>. |
-| [609](../../../config/options/lcd/sovol-menu-moonraker.cfg#L609) | <code>input_step: 0.1</code> | Set the amount changed per encoder step: <code>0.1</code>. |
-| [610](../../../config/options/lcd/sovol-menu-moonraker.cfg#L610) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [611](../../../config/options/lcd/sovol-menu-moonraker.cfg#L611) | <code>{% if not (&#x27;y&#x27; in printer.toolhead.homed_axes and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;) %}</code> | Start a conditional branch: <code>not (&#x27;y&#x27; in the set of homed axes and not the printer is paused and the print state  differs from  &quot;printing&quot;)</code>. Only a true branch emits its commands. |
-| [612](../../../config/options/lcd/sovol-menu-moonraker.cfg#L612) | <code>{action_raise_error(&quot;Manual movement unavailable in the current state.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [613](../../../config/options/lcd/sovol-menu-moonraker.cfg#L613) | <code>{% endif %}</code> | End this conditional block. |
-| [614](../../../config/options/lcd/sovol-menu-moonraker.cfg#L614) | <code>SAVE_GCODE_STATE NAME=__move__axis</code> | Save the current coordinate modes, offsets, E accounting, feed rate and multipliers under NAME. Does not save a printer calibration or move anything. |
-| [615](../../../config/options/lcd/sovol-menu-moonraker.cfg#L615) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
-| [616](../../../config/options/lcd/sovol-menu-moonraker.cfg#L616) | <code>G1 Y{menu.input}</code> | command Y=<code>{menu.input}</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [617](../../../config/options/lcd/sovol-menu-moonraker.cfg#L617) | <code>RESTORE_GCODE_STATE NAME=__move__axis</code> | Restore the saved coordinate modes, E accounting, offsets and feed settings. Do not move back to the saved XYZ position (MOVE defaults to 0). |
+| [612](../../../config/options/lcd/sovol-menu-moonraker.cfg#L612) | <code>[menu __main __control __move_01mm __axis_y]</code> | Declare this configuration section. |
+| [613](../../../config/options/lcd/sovol-menu-moonraker.cfg#L613) | <code>enable: {&#x27;y&#x27; in printer.toolhead.homed_axes and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;}</code> | Show/enable this LCD item only when this expression is true: <code>{&#x27;y&#x27; in the set of homed axes and not the printer is paused and the print state  differs from  &quot;printing&quot;}</code>. |
+| [614](../../../config/options/lcd/sovol-menu-moonraker.cfg#L614) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
+| [615](../../../config/options/lcd/sovol-menu-moonraker.cfg#L615) | <code>name: Move Y:{&#x27;%05.1f&#x27; % menu.input}</code> | Set the LCD label: <code>Move Y:{&#x27;%05.1f&#x27; % the value selected on the LCD}</code>. |
+| [616](../../../config/options/lcd/sovol-menu-moonraker.cfg#L616) | <code>input: {printer.gcode_move.gcode_position.y}</code> | Read the current editable LCD value: <code>{the current G-code position.y}</code>. |
+| [617](../../../config/options/lcd/sovol-menu-moonraker.cfg#L617) | <code>input_min: {printer.toolhead.axis_minimum.y}</code> | Set the minimum editable value: <code>{the minimum axis positions.y}</code>. |
+| [618](../../../config/options/lcd/sovol-menu-moonraker.cfg#L618) | <code>input_max: {printer.toolhead.axis_maximum.y}</code> | Set the maximum editable value: <code>{the maximum axis positions.y}</code>. |
+| [619](../../../config/options/lcd/sovol-menu-moonraker.cfg#L619) | <code>input_step: 0.1</code> | Set the amount changed per encoder step: <code>0.1</code>. |
+| [620](../../../config/options/lcd/sovol-menu-moonraker.cfg#L620) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [621](../../../config/options/lcd/sovol-menu-moonraker.cfg#L621) | <code>{% if not (&#x27;y&#x27; in printer.toolhead.homed_axes and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;) %}</code> | Start a conditional branch: <code>not (&#x27;y&#x27; in the set of homed axes and not the printer is paused and the print state  differs from  &quot;printing&quot;)</code>. Only a true branch emits its commands. |
+| [622](../../../config/options/lcd/sovol-menu-moonraker.cfg#L622) | <code>{action_raise_error(&quot;Manual movement unavailable in the current state.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [623](../../../config/options/lcd/sovol-menu-moonraker.cfg#L623) | <code>{% endif %}</code> | End this conditional block. |
+| [624](../../../config/options/lcd/sovol-menu-moonraker.cfg#L624) | <code>SAVE_GCODE_STATE NAME=__move__axis</code> | Save the current coordinate modes, offsets, E accounting, feed rate and multipliers under NAME. Does not save a printer calibration or move anything. |
+| [625](../../../config/options/lcd/sovol-menu-moonraker.cfg#L625) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
+| [626](../../../config/options/lcd/sovol-menu-moonraker.cfg#L626) | <code>G1 Y{menu.input}</code> | command Y=<code>{menu.input}</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [627](../../../config/options/lcd/sovol-menu-moonraker.cfg#L627) | <code>RESTORE_GCODE_STATE NAME=__move__axis</code> | Restore the saved coordinate modes, E accounting, offsets and feed settings. Do not move back to the saved XYZ position (MOVE defaults to 0). |
 
 <a id="menu-__main-__control-__move_01mm-__axis_z"></a>
 
@@ -1236,22 +1264,22 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [619](../../../config/options/lcd/sovol-menu-moonraker.cfg#L619) | <code>[menu __main __control __move_01mm __axis_z]</code> | Declare this configuration section. |
-| [620](../../../config/options/lcd/sovol-menu-moonraker.cfg#L620) | <code>enable: {&#x27;z&#x27; in printer.toolhead.homed_axes and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;}</code> | Show/enable this LCD item only when this expression is true: <code>{&#x27;z&#x27; in the set of homed axes and not the printer is paused and the print state  differs from  &quot;printing&quot;}</code>. |
-| [621](../../../config/options/lcd/sovol-menu-moonraker.cfg#L621) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
-| [622](../../../config/options/lcd/sovol-menu-moonraker.cfg#L622) | <code>name: Move Z:{&#x27;%05.1f&#x27; % menu.input}</code> | Set the LCD label: <code>Move Z:{&#x27;%05.1f&#x27; % the value selected on the LCD}</code>. |
-| [623](../../../config/options/lcd/sovol-menu-moonraker.cfg#L623) | <code>input: {printer.gcode_move.gcode_position.z}</code> | Read the current editable LCD value: <code>{the current G-code position.z}</code>. |
-| [624](../../../config/options/lcd/sovol-menu-moonraker.cfg#L624) | <code>input_min: 0</code> | Set the minimum editable value: <code>0</code>. |
-| [625](../../../config/options/lcd/sovol-menu-moonraker.cfg#L625) | <code>input_max: {printer.toolhead.axis_maximum.z}</code> | Set the maximum editable value: <code>{the maximum axis positions.z}</code>. |
-| [626](../../../config/options/lcd/sovol-menu-moonraker.cfg#L626) | <code>input_step: 0.1</code> | Set the amount changed per encoder step: <code>0.1</code>. |
-| [627](../../../config/options/lcd/sovol-menu-moonraker.cfg#L627) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [628](../../../config/options/lcd/sovol-menu-moonraker.cfg#L628) | <code>{% if not (&#x27;z&#x27; in printer.toolhead.homed_axes and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;) %}</code> | Start a conditional branch: <code>not (&#x27;z&#x27; in the set of homed axes and not the printer is paused and the print state  differs from  &quot;printing&quot;)</code>. Only a true branch emits its commands. |
-| [629](../../../config/options/lcd/sovol-menu-moonraker.cfg#L629) | <code>{action_raise_error(&quot;Manual movement unavailable in the current state.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [630](../../../config/options/lcd/sovol-menu-moonraker.cfg#L630) | <code>{% endif %}</code> | End this conditional block. |
-| [631](../../../config/options/lcd/sovol-menu-moonraker.cfg#L631) | <code>SAVE_GCODE_STATE NAME=__move__axis</code> | Save the current coordinate modes, offsets, E accounting, feed rate and multipliers under NAME. Does not save a printer calibration or move anything. |
-| [632](../../../config/options/lcd/sovol-menu-moonraker.cfg#L632) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
-| [633](../../../config/options/lcd/sovol-menu-moonraker.cfg#L633) | <code>G1 Z{menu.input}</code> | command Z=<code>{menu.input}</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [634](../../../config/options/lcd/sovol-menu-moonraker.cfg#L634) | <code>RESTORE_GCODE_STATE NAME=__move__axis</code> | Restore the saved coordinate modes, E accounting, offsets and feed settings. Do not move back to the saved XYZ position (MOVE defaults to 0). |
+| [629](../../../config/options/lcd/sovol-menu-moonraker.cfg#L629) | <code>[menu __main __control __move_01mm __axis_z]</code> | Declare this configuration section. |
+| [630](../../../config/options/lcd/sovol-menu-moonraker.cfg#L630) | <code>enable: {&#x27;z&#x27; in printer.toolhead.homed_axes and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;}</code> | Show/enable this LCD item only when this expression is true: <code>{&#x27;z&#x27; in the set of homed axes and not the printer is paused and the print state  differs from  &quot;printing&quot;}</code>. |
+| [631](../../../config/options/lcd/sovol-menu-moonraker.cfg#L631) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
+| [632](../../../config/options/lcd/sovol-menu-moonraker.cfg#L632) | <code>name: Move Z:{&#x27;%05.1f&#x27; % menu.input}</code> | Set the LCD label: <code>Move Z:{&#x27;%05.1f&#x27; % the value selected on the LCD}</code>. |
+| [633](../../../config/options/lcd/sovol-menu-moonraker.cfg#L633) | <code>input: {printer.gcode_move.gcode_position.z}</code> | Read the current editable LCD value: <code>{the current G-code position.z}</code>. |
+| [634](../../../config/options/lcd/sovol-menu-moonraker.cfg#L634) | <code>input_min: 0</code> | Set the minimum editable value: <code>0</code>. |
+| [635](../../../config/options/lcd/sovol-menu-moonraker.cfg#L635) | <code>input_max: {printer.toolhead.axis_maximum.z}</code> | Set the maximum editable value: <code>{the maximum axis positions.z}</code>. |
+| [636](../../../config/options/lcd/sovol-menu-moonraker.cfg#L636) | <code>input_step: 0.1</code> | Set the amount changed per encoder step: <code>0.1</code>. |
+| [637](../../../config/options/lcd/sovol-menu-moonraker.cfg#L637) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [638](../../../config/options/lcd/sovol-menu-moonraker.cfg#L638) | <code>{% if not (&#x27;z&#x27; in printer.toolhead.homed_axes and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;) %}</code> | Start a conditional branch: <code>not (&#x27;z&#x27; in the set of homed axes and not the printer is paused and the print state  differs from  &quot;printing&quot;)</code>. Only a true branch emits its commands. |
+| [639](../../../config/options/lcd/sovol-menu-moonraker.cfg#L639) | <code>{action_raise_error(&quot;Manual movement unavailable in the current state.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [640](../../../config/options/lcd/sovol-menu-moonraker.cfg#L640) | <code>{% endif %}</code> | End this conditional block. |
+| [641](../../../config/options/lcd/sovol-menu-moonraker.cfg#L641) | <code>SAVE_GCODE_STATE NAME=__move__axis</code> | Save the current coordinate modes, offsets, E accounting, feed rate and multipliers under NAME. Does not save a printer calibration or move anything. |
+| [642](../../../config/options/lcd/sovol-menu-moonraker.cfg#L642) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
+| [643](../../../config/options/lcd/sovol-menu-moonraker.cfg#L643) | <code>G1 Z{menu.input}</code> | command Z=<code>{menu.input}</code> mm. XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [644](../../../config/options/lcd/sovol-menu-moonraker.cfg#L644) | <code>RESTORE_GCODE_STATE NAME=__move__axis</code> | Restore the saved coordinate modes, E accounting, offsets and feed settings. Do not move back to the saved XYZ position (MOVE defaults to 0). |
 
 <a id="menu-__main-__control-__move_01mm-__axis_e"></a>
 
@@ -1261,22 +1289,22 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [636](../../../config/options/lcd/sovol-menu-moonraker.cfg#L636) | <code>[menu __main __control __move_01mm __axis_e]</code> | Declare this configuration section. |
-| [637](../../../config/options/lcd/sovol-menu-moonraker.cfg#L637) | <code>enable: {printer.extruder.can_extrude and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;}</code> | Show/enable this LCD item only when this expression is true: <code>{the nozzle is hot enough to extrude and not the printer is paused and the print state  differs from  &quot;printing&quot;}</code>. |
-| [638](../../../config/options/lcd/sovol-menu-moonraker.cfg#L638) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
-| [639](../../../config/options/lcd/sovol-menu-moonraker.cfg#L639) | <code>name: Move E:{&#x27;%+06.1f&#x27; % menu.input}</code> | Set the LCD label: <code>Move E:{&#x27;%+06.1f&#x27; % the value selected on the LCD}</code>. |
-| [640](../../../config/options/lcd/sovol-menu-moonraker.cfg#L640) | <code>input: 0</code> | Read the current editable LCD value: <code>0</code>. |
-| [641](../../../config/options/lcd/sovol-menu-moonraker.cfg#L641) | <code>input_min: -{printer.configfile.config.extruder.max_extrude_only_distance&#124;default(50)}</code> | Set the minimum editable value: <code>-{the raw loaded settings.extruder.max_extrude_only_distance (use 50 if absent)}</code>. |
-| [642](../../../config/options/lcd/sovol-menu-moonraker.cfg#L642) | <code>input_max: {printer.configfile.config.extruder.max_extrude_only_distance&#124;default(50)}</code> | Set the maximum editable value: <code>{the raw loaded settings.extruder.max_extrude_only_distance (use 50 if absent)}</code>. |
-| [643](../../../config/options/lcd/sovol-menu-moonraker.cfg#L643) | <code>input_step: 0.1</code> | Set the amount changed per encoder step: <code>0.1</code>. |
-| [644](../../../config/options/lcd/sovol-menu-moonraker.cfg#L644) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [645](../../../config/options/lcd/sovol-menu-moonraker.cfg#L645) | <code>{% if not (printer.extruder.can_extrude and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;) %}</code> | Start a conditional branch: <code>not (the nozzle is hot enough to extrude and not the printer is paused and the print state  differs from  &quot;printing&quot;)</code>. Only a true branch emits its commands. |
-| [646](../../../config/options/lcd/sovol-menu-moonraker.cfg#L646) | <code>{action_raise_error(&quot;Manual movement unavailable in the current state.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [647](../../../config/options/lcd/sovol-menu-moonraker.cfg#L647) | <code>{% endif %}</code> | End this conditional block. |
-| [648](../../../config/options/lcd/sovol-menu-moonraker.cfg#L648) | <code>SAVE_GCODE_STATE NAME=__move__axis</code> | Save the current coordinate modes, offsets, E accounting, feed rate and multipliers under NAME. Does not save a printer calibration or move anything. |
-| [649](../../../config/options/lcd/sovol-menu-moonraker.cfg#L649) | <code>M83</code> | Use relative filament distances for subsequent E moves. |
-| [650](../../../config/options/lcd/sovol-menu-moonraker.cfg#L650) | <code>G1 E{menu.input} F240</code> | command filament E=<code>{menu.input}</code> mm; in relative E mode negative retracts and positive feeds; use feed rate 4 mm/s (240 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [651](../../../config/options/lcd/sovol-menu-moonraker.cfg#L651) | <code>RESTORE_GCODE_STATE NAME=__move__axis</code> | Restore the saved coordinate modes, E accounting, offsets and feed settings. Do not move back to the saved XYZ position (MOVE defaults to 0). |
+| [646](../../../config/options/lcd/sovol-menu-moonraker.cfg#L646) | <code>[menu __main __control __move_01mm __axis_e]</code> | Declare this configuration section. |
+| [647](../../../config/options/lcd/sovol-menu-moonraker.cfg#L647) | <code>enable: {printer.extruder.can_extrude and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;}</code> | Show/enable this LCD item only when this expression is true: <code>{the nozzle is hot enough to extrude and not the printer is paused and the print state  differs from  &quot;printing&quot;}</code>. |
+| [648](../../../config/options/lcd/sovol-menu-moonraker.cfg#L648) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
+| [649](../../../config/options/lcd/sovol-menu-moonraker.cfg#L649) | <code>name: Move E:{&#x27;%+06.1f&#x27; % menu.input}</code> | Set the LCD label: <code>Move E:{&#x27;%+06.1f&#x27; % the value selected on the LCD}</code>. |
+| [650](../../../config/options/lcd/sovol-menu-moonraker.cfg#L650) | <code>input: 0</code> | Read the current editable LCD value: <code>0</code>. |
+| [651](../../../config/options/lcd/sovol-menu-moonraker.cfg#L651) | <code>input_min: -{printer.configfile.config.extruder.max_extrude_only_distance&#124;default(50)}</code> | Set the minimum editable value: <code>-{the raw loaded settings.extruder.max_extrude_only_distance (use 50 if absent)}</code>. |
+| [652](../../../config/options/lcd/sovol-menu-moonraker.cfg#L652) | <code>input_max: {printer.configfile.config.extruder.max_extrude_only_distance&#124;default(50)}</code> | Set the maximum editable value: <code>{the raw loaded settings.extruder.max_extrude_only_distance (use 50 if absent)}</code>. |
+| [653](../../../config/options/lcd/sovol-menu-moonraker.cfg#L653) | <code>input_step: 0.1</code> | Set the amount changed per encoder step: <code>0.1</code>. |
+| [654](../../../config/options/lcd/sovol-menu-moonraker.cfg#L654) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [655](../../../config/options/lcd/sovol-menu-moonraker.cfg#L655) | <code>{% if not (printer.extruder.can_extrude and not printer.pause_resume.is_paused and printer.print_stats.state != &quot;printing&quot;) %}</code> | Start a conditional branch: <code>not (the nozzle is hot enough to extrude and not the printer is paused and the print state  differs from  &quot;printing&quot;)</code>. Only a true branch emits its commands. |
+| [656](../../../config/options/lcd/sovol-menu-moonraker.cfg#L656) | <code>{action_raise_error(&quot;Manual movement unavailable in the current state.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [657](../../../config/options/lcd/sovol-menu-moonraker.cfg#L657) | <code>{% endif %}</code> | End this conditional block. |
+| [658](../../../config/options/lcd/sovol-menu-moonraker.cfg#L658) | <code>SAVE_GCODE_STATE NAME=__move__axis</code> | Save the current coordinate modes, offsets, E accounting, feed rate and multipliers under NAME. Does not save a printer calibration or move anything. |
+| [659](../../../config/options/lcd/sovol-menu-moonraker.cfg#L659) | <code>M83</code> | Use relative filament distances for subsequent E moves. |
+| [660](../../../config/options/lcd/sovol-menu-moonraker.cfg#L660) | <code>G1 E{menu.input} F240</code> | command filament E=<code>{menu.input}</code> mm; in relative E mode negative retracts and positive feeds; use feed rate 4 mm/s (240 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [661](../../../config/options/lcd/sovol-menu-moonraker.cfg#L661) | <code>RESTORE_GCODE_STATE NAME=__move__axis</code> | Restore the saved coordinate modes, E accounting, offsets and feed settings. Do not move back to the saved XYZ position (MOVE defaults to 0). |
 
 <a id="menu-__main-__filament"></a>
 
@@ -1286,11 +1314,11 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [654](../../../config/options/lcd/sovol-menu-moonraker.cfg#L654) | <code>[menu __main __filament]</code> | Declare this configuration section. |
-| [655](../../../config/options/lcd/sovol-menu-moonraker.cfg#L655) | <code>type: list</code> | Select the LCD item type (disabled hides the item): <code>list</code>. |
-| [656](../../../config/options/lcd/sovol-menu-moonraker.cfg#L656) | <code>enable: {not (printer.print_stats.state == &quot;paused&quot; or printer.idle_timeout.state == &quot;Printing&quot;)}</code> | Show/enable this LCD item only when this expression is true: <code>{not (the print state  equals  &quot;paused&quot; or the idle-timeout state  equals  &quot;Printing&quot;)}</code>. |
-| [657](../../../config/options/lcd/sovol-menu-moonraker.cfg#L657) | <code>name: Filament</code> | Set the LCD label: <code>Filament</code>. |
-| [658](../../../config/options/lcd/sovol-menu-moonraker.cfg#L658) | <code>index: 9</code> | Set the item ordering: <code>9</code>. |
+| [664](../../../config/options/lcd/sovol-menu-moonraker.cfg#L664) | <code>[menu __main __filament]</code> | Declare this configuration section. |
+| [665](../../../config/options/lcd/sovol-menu-moonraker.cfg#L665) | <code>type: list</code> | Select the LCD item type (disabled hides the item): <code>list</code>. |
+| [666](../../../config/options/lcd/sovol-menu-moonraker.cfg#L666) | <code>enable: {not (printer.print_stats.state == &quot;paused&quot; or printer.idle_timeout.state == &quot;Printing&quot;)}</code> | Show/enable this LCD item only when this expression is true: <code>{not (the print state  equals  &quot;paused&quot; or the idle-timeout state  equals  &quot;Printing&quot;)}</code>. |
+| [667](../../../config/options/lcd/sovol-menu-moonraker.cfg#L667) | <code>name: Filament</code> | Set the LCD label: <code>Filament</code>. |
+| [668](../../../config/options/lcd/sovol-menu-moonraker.cfg#L668) | <code>index: 9</code> | Set the item ordering: <code>9</code>. |
 
 <a id="menu-__main-__filament-__load"></a>
 
@@ -1302,14 +1330,14 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [660](../../../config/options/lcd/sovol-menu-moonraker.cfg#L660) | <code>[menu __main __filament __load]</code> | Declare this configuration section. |
-| [661](../../../config/options/lcd/sovol-menu-moonraker.cfg#L661) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [662](../../../config/options/lcd/sovol-menu-moonraker.cfg#L662) | <code>name: Load Filament</code> | Set the LCD label: <code>Load Filament</code>. |
-| [663](../../../config/options/lcd/sovol-menu-moonraker.cfg#L663) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [664](../../../config/options/lcd/sovol-menu-moonraker.cfg#L664) | <code>{menu.exit()}</code> | Exit the LCD menu. |
-| [665](../../../config/options/lcd/sovol-menu-moonraker.cfg#L665) | <code>SAVE_GCODE_STATE NAME=__filament__load</code> | Save the current coordinate modes, offsets, E accounting, feed rate and multipliers under NAME. Does not save a printer calibration or move anything. |
-| [666](../../../config/options/lcd/sovol-menu-moonraker.cfg#L666) | <code>LOAD_FILAMENT</code> | Run [LOAD_FILAMENT](../../macros/filament.cfg.md#gcode_macro-load_filament), which is evaluated separately when reached. Use its default arguments. |
-| [667](../../../config/options/lcd/sovol-menu-moonraker.cfg#L667) | <code>RESTORE_GCODE_STATE NAME=__filament__load</code> | Restore the saved coordinate modes, E accounting, offsets and feed settings. Do not move back to the saved XYZ position (MOVE defaults to 0). |
+| [670](../../../config/options/lcd/sovol-menu-moonraker.cfg#L670) | <code>[menu __main __filament __load]</code> | Declare this configuration section. |
+| [671](../../../config/options/lcd/sovol-menu-moonraker.cfg#L671) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [672](../../../config/options/lcd/sovol-menu-moonraker.cfg#L672) | <code>name: Load Filament</code> | Set the LCD label: <code>Load Filament</code>. |
+| [673](../../../config/options/lcd/sovol-menu-moonraker.cfg#L673) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [674](../../../config/options/lcd/sovol-menu-moonraker.cfg#L674) | <code>{menu.exit()}</code> | Exit the LCD menu. |
+| [675](../../../config/options/lcd/sovol-menu-moonraker.cfg#L675) | <code>SAVE_GCODE_STATE NAME=__filament__load</code> | Save the current coordinate modes, offsets, E accounting, feed rate and multipliers under NAME. Does not save a printer calibration or move anything. |
+| [676](../../../config/options/lcd/sovol-menu-moonraker.cfg#L676) | <code>LOAD_FILAMENT</code> | Run [LOAD_FILAMENT](../../macros/filament.cfg.md#gcode_macro-load_filament), which is evaluated separately when reached. Use its default arguments. |
+| [677](../../../config/options/lcd/sovol-menu-moonraker.cfg#L677) | <code>RESTORE_GCODE_STATE NAME=__filament__load</code> | Restore the saved coordinate modes, E accounting, offsets and feed settings. Do not move back to the saved XYZ position (MOVE defaults to 0). |
 
 <a id="menu-__main-__filament-__unload"></a>
 
@@ -1321,14 +1349,14 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [669](../../../config/options/lcd/sovol-menu-moonraker.cfg#L669) | <code>[menu __main __filament __unload]</code> | Declare this configuration section. |
-| [670](../../../config/options/lcd/sovol-menu-moonraker.cfg#L670) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [671](../../../config/options/lcd/sovol-menu-moonraker.cfg#L671) | <code>name: Unload Filament</code> | Set the LCD label: <code>Unload Filament</code>. |
-| [672](../../../config/options/lcd/sovol-menu-moonraker.cfg#L672) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [673](../../../config/options/lcd/sovol-menu-moonraker.cfg#L673) | <code>{menu.exit()}</code> | Exit the LCD menu. |
-| [674](../../../config/options/lcd/sovol-menu-moonraker.cfg#L674) | <code>SAVE_GCODE_STATE NAME=__filament__load</code> | Save the current coordinate modes, offsets, E accounting, feed rate and multipliers under NAME. Does not save a printer calibration or move anything. |
-| [675](../../../config/options/lcd/sovol-menu-moonraker.cfg#L675) | <code>UNLOAD_FILAMENT</code> | Run [UNLOAD_FILAMENT](../../macros/filament.cfg.md#gcode_macro-unload_filament), which is evaluated separately when reached. Use its default arguments. |
-| [676](../../../config/options/lcd/sovol-menu-moonraker.cfg#L676) | <code>RESTORE_GCODE_STATE NAME=__filament__load</code> | Restore the saved coordinate modes, E accounting, offsets and feed settings. Do not move back to the saved XYZ position (MOVE defaults to 0). |
+| [679](../../../config/options/lcd/sovol-menu-moonraker.cfg#L679) | <code>[menu __main __filament __unload]</code> | Declare this configuration section. |
+| [680](../../../config/options/lcd/sovol-menu-moonraker.cfg#L680) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [681](../../../config/options/lcd/sovol-menu-moonraker.cfg#L681) | <code>name: Unload Filament</code> | Set the LCD label: <code>Unload Filament</code>. |
+| [682](../../../config/options/lcd/sovol-menu-moonraker.cfg#L682) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [683](../../../config/options/lcd/sovol-menu-moonraker.cfg#L683) | <code>{menu.exit()}</code> | Exit the LCD menu. |
+| [684](../../../config/options/lcd/sovol-menu-moonraker.cfg#L684) | <code>SAVE_GCODE_STATE NAME=__filament__load</code> | Save the current coordinate modes, offsets, E accounting, feed rate and multipliers under NAME. Does not save a printer calibration or move anything. |
+| [685](../../../config/options/lcd/sovol-menu-moonraker.cfg#L685) | <code>UNLOAD_FILAMENT</code> | Run [UNLOAD_FILAMENT](../../macros/filament.cfg.md#gcode_macro-unload_filament), which is evaluated separately when reached. Use its default arguments. |
+| [686](../../../config/options/lcd/sovol-menu-moonraker.cfg#L686) | <code>RESTORE_GCODE_STATE NAME=__filament__load</code> | Restore the saved coordinate modes, E accounting, offsets and feed settings. Do not move back to the saved XYZ position (MOVE defaults to 0). |
 
 <a id="menu-__main-__setup"></a>
 
@@ -1338,11 +1366,11 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [679](../../../config/options/lcd/sovol-menu-moonraker.cfg#L679) | <code>[menu __main __setup]</code> | Declare this configuration section. |
-| [680](../../../config/options/lcd/sovol-menu-moonraker.cfg#L680) | <code>type: list</code> | Select the LCD item type (disabled hides the item): <code>list</code>. |
-| [681](../../../config/options/lcd/sovol-menu-moonraker.cfg#L681) | <code>enable: {not (printer.print_stats.state == &quot;paused&quot; or printer.idle_timeout.state == &quot;Printing&quot;)}</code> | Show/enable this LCD item only when this expression is true: <code>{not (the print state  equals  &quot;paused&quot; or the idle-timeout state  equals  &quot;Printing&quot;)}</code>. |
-| [682](../../../config/options/lcd/sovol-menu-moonraker.cfg#L682) | <code>name: Advanced</code> | Set the LCD label: <code>Advanced</code>. |
-| [683](../../../config/options/lcd/sovol-menu-moonraker.cfg#L683) | <code>index: 10</code> | Set the item ordering: <code>10</code>. |
+| [689](../../../config/options/lcd/sovol-menu-moonraker.cfg#L689) | <code>[menu __main __setup]</code> | Declare this configuration section. |
+| [690](../../../config/options/lcd/sovol-menu-moonraker.cfg#L690) | <code>type: list</code> | Select the LCD item type (disabled hides the item): <code>list</code>. |
+| [691](../../../config/options/lcd/sovol-menu-moonraker.cfg#L691) | <code>enable: {not (printer.print_stats.state == &quot;paused&quot; or printer.idle_timeout.state == &quot;Printing&quot;)}</code> | Show/enable this LCD item only when this expression is true: <code>{not (the print state  equals  &quot;paused&quot; or the idle-timeout state  equals  &quot;Printing&quot;)}</code>. |
+| [692](../../../config/options/lcd/sovol-menu-moonraker.cfg#L692) | <code>name: Advanced</code> | Set the LCD label: <code>Advanced</code>. |
+| [693](../../../config/options/lcd/sovol-menu-moonraker.cfg#L693) | <code>index: 10</code> | Set the item ordering: <code>10</code>. |
 
 <a id="menu-__main-__setup-__tuning"></a>
 
@@ -1352,8 +1380,8 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [687](../../../config/options/lcd/sovol-menu-moonraker.cfg#L687) | <code>[menu __main __setup __tuning]</code> | Declare this configuration section. |
-| [688](../../../config/options/lcd/sovol-menu-moonraker.cfg#L688) | <code>type: disabled</code> | Select the LCD item type (disabled hides the item): <code>disabled</code>. |
+| [697](../../../config/options/lcd/sovol-menu-moonraker.cfg#L697) | <code>[menu __main __setup __tuning]</code> | Declare this configuration section. |
+| [698](../../../config/options/lcd/sovol-menu-moonraker.cfg#L698) | <code>type: disabled</code> | Select the LCD item type (disabled hides the item): <code>disabled</code>. |
 
 <a id="menu-__main-__setup-__calib"></a>
 
@@ -1363,9 +1391,9 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [690](../../../config/options/lcd/sovol-menu-moonraker.cfg#L690) | <code>[menu __main __setup __calib]</code> | Declare this configuration section. |
-| [691](../../../config/options/lcd/sovol-menu-moonraker.cfg#L691) | <code>type: list</code> | Select the LCD item type (disabled hides the item): <code>list</code>. |
-| [692](../../../config/options/lcd/sovol-menu-moonraker.cfg#L692) | <code>name: Calibration</code> | Set the LCD label: <code>Calibration</code>. |
+| [700](../../../config/options/lcd/sovol-menu-moonraker.cfg#L700) | <code>[menu __main __setup __calib]</code> | Declare this configuration section. |
+| [701](../../../config/options/lcd/sovol-menu-moonraker.cfg#L701) | <code>type: list</code> | Select the LCD item type (disabled hides the item): <code>list</code>. |
+| [702](../../../config/options/lcd/sovol-menu-moonraker.cfg#L702) | <code>name: Calibration</code> | Set the LCD label: <code>Calibration</code>. |
 
 <a id="menu-__main-__setup-__calib-__bedprobe"></a>
 
@@ -1375,8 +1403,8 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [694](../../../config/options/lcd/sovol-menu-moonraker.cfg#L694) | <code>[menu __main __setup __calib __bedprobe]</code> | Declare this configuration section. |
-| [695](../../../config/options/lcd/sovol-menu-moonraker.cfg#L695) | <code>type: disabled</code> | Select the LCD item type (disabled hides the item): <code>disabled</code>. |
+| [704](../../../config/options/lcd/sovol-menu-moonraker.cfg#L704) | <code>[menu __main __setup __calib __bedprobe]</code> | Declare this configuration section. |
+| [705](../../../config/options/lcd/sovol-menu-moonraker.cfg#L705) | <code>type: disabled</code> | Select the LCD item type (disabled hides the item): <code>disabled</code>. |
 
 <a id="menu-__main-__setup-__calib-__autocalib"></a>
 
@@ -1388,12 +1416,12 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [697](../../../config/options/lcd/sovol-menu-moonraker.cfg#L697) | <code>[menu __main __setup __calib __autocalib]</code> | Declare this configuration section. |
-| [698](../../../config/options/lcd/sovol-menu-moonraker.cfg#L698) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [699](../../../config/options/lcd/sovol-menu-moonraker.cfg#L699) | <code>name: Auto-calibration</code> | Set the LCD label: <code>Auto-calibration</code>. |
-| [700](../../../config/options/lcd/sovol-menu-moonraker.cfg#L700) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [701](../../../config/options/lcd/sovol-menu-moonraker.cfg#L701) | <code>AUTO_CALIBRATE</code> | Run [AUTO_CALIBRATE](../../macros/calibration.cfg.md#gcode_macro-auto_calibrate), which is evaluated separately when reached. Use its default arguments. |
-| [702](../../../config/options/lcd/sovol-menu-moonraker.cfg#L702) | <code>{menu.exit()}</code> | Exit the LCD menu. |
+| [707](../../../config/options/lcd/sovol-menu-moonraker.cfg#L707) | <code>[menu __main __setup __calib __autocalib]</code> | Declare this configuration section. |
+| [708](../../../config/options/lcd/sovol-menu-moonraker.cfg#L708) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [709](../../../config/options/lcd/sovol-menu-moonraker.cfg#L709) | <code>name: Auto-calibration</code> | Set the LCD label: <code>Auto-calibration</code>. |
+| [710](../../../config/options/lcd/sovol-menu-moonraker.cfg#L710) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [711](../../../config/options/lcd/sovol-menu-moonraker.cfg#L711) | <code>AUTO_CALIBRATE</code> | Run [AUTO_CALIBRATE](../../macros/calibration.cfg.md#gcode_macro-auto_calibrate), which is evaluated separately when reached. Use its default arguments. |
+| [712](../../../config/options/lcd/sovol-menu-moonraker.cfg#L712) | <code>{menu.exit()}</code> | Exit the LCD menu. |
 
 <a id="menu-__main-__setup-__calib-__belt_test"></a>
 
@@ -1405,12 +1433,12 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [704](../../../config/options/lcd/sovol-menu-moonraker.cfg#L704) | <code>[menu __main __setup __calib __belt_test]</code> | Declare this configuration section. |
-| [705](../../../config/options/lcd/sovol-menu-moonraker.cfg#L705) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [706](../../../config/options/lcd/sovol-menu-moonraker.cfg#L706) | <code>name: Belt resonance</code> | Set the LCD label: <code>Belt resonance</code>. |
-| [707](../../../config/options/lcd/sovol-menu-moonraker.cfg#L707) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [708](../../../config/options/lcd/sovol-menu-moonraker.cfg#L708) | <code>BELT_RESONANCES</code> | Run [BELT_RESONANCES](../../macros/calibration.cfg.md#gcode_macro-belt_resonances), which is evaluated separately when reached. Use its default arguments. |
-| [709](../../../config/options/lcd/sovol-menu-moonraker.cfg#L709) | <code>{menu.exit()}</code> | Exit the LCD menu. |
+| [714](../../../config/options/lcd/sovol-menu-moonraker.cfg#L714) | <code>[menu __main __setup __calib __belt_test]</code> | Declare this configuration section. |
+| [715](../../../config/options/lcd/sovol-menu-moonraker.cfg#L715) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [716](../../../config/options/lcd/sovol-menu-moonraker.cfg#L716) | <code>name: Belt resonance</code> | Set the LCD label: <code>Belt resonance</code>. |
+| [717](../../../config/options/lcd/sovol-menu-moonraker.cfg#L717) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [718](../../../config/options/lcd/sovol-menu-moonraker.cfg#L718) | <code>BELT_RESONANCES</code> | Run [BELT_RESONANCES](../../macros/calibration.cfg.md#gcode_macro-belt_resonances), which is evaluated separately when reached. Use its default arguments. |
+| [719](../../../config/options/lcd/sovol-menu-moonraker.cfg#L719) | <code>{menu.exit()}</code> | Exit the LCD menu. |
 
 <a id="menu-__main-__setup-__calib-__multi_pid"></a>
 
@@ -1422,12 +1450,12 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [711](../../../config/options/lcd/sovol-menu-moonraker.cfg#L711) | <code>[menu __main __setup __calib __multi_pid]</code> | Declare this configuration section. |
-| [712](../../../config/options/lcd/sovol-menu-moonraker.cfg#L712) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [713](../../../config/options/lcd/sovol-menu-moonraker.cfg#L713) | <code>name: Multi PID Calibrate</code> | Set the LCD label: <code>Multi PID Calibrate</code>. |
-| [714](../../../config/options/lcd/sovol-menu-moonraker.cfg#L714) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [715](../../../config/options/lcd/sovol-menu-moonraker.cfg#L715) | <code>MULTI_PID_CALIBRATE</code> | Run [MULTI_PID_CALIBRATE](../../macros/custom-macros.cfg.md#gcode_macro-multi_pid_calibrate), which is evaluated separately when reached. Use its default arguments. |
-| [716](../../../config/options/lcd/sovol-menu-moonraker.cfg#L716) | <code>{menu.exit()}</code> | Exit the LCD menu. |
+| [721](../../../config/options/lcd/sovol-menu-moonraker.cfg#L721) | <code>[menu __main __setup __calib __multi_pid]</code> | Declare this configuration section. |
+| [722](../../../config/options/lcd/sovol-menu-moonraker.cfg#L722) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [723](../../../config/options/lcd/sovol-menu-moonraker.cfg#L723) | <code>name: Multi PID Calibrate</code> | Set the LCD label: <code>Multi PID Calibrate</code>. |
+| [724](../../../config/options/lcd/sovol-menu-moonraker.cfg#L724) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [725](../../../config/options/lcd/sovol-menu-moonraker.cfg#L725) | <code>MULTI_PID_CALIBRATE</code> | Run [MULTI_PID_CALIBRATE](../../macros/custom-macros.cfg.md#gcode_macro-multi_pid_calibrate), which is evaluated separately when reached. Use its default arguments. |
+| [726](../../../config/options/lcd/sovol-menu-moonraker.cfg#L726) | <code>{menu.exit()}</code> | Exit the LCD menu. |
 
 <a id="gcode_macro-_eddy_frequency_lcd"></a>
 
@@ -1437,13 +1465,13 @@ Stores the LCD Eddy frequency-calibration Z increment and scroll cursor. Its emp
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [721](../../../config/options/lcd/sovol-menu-moonraker.cfg#L721) | <code>[gcode_macro _EDDY_FREQUENCY_LCD]</code> | Declare this callable macro. |
-| [722](../../../config/options/lcd/sovol-menu-moonraker.cfg#L722) | <code>description: Stores the LCD frequency-calibration Z increment and scroll position</code> | Set the help text: <code>Stores the LCD frequency-calibration Z increment and scroll position</code>. |
-| [723](../../../config/options/lcd/sovol-menu-moonraker.cfg#L723) | <code>variable_step_index: 0</code> | Initialize <code>step_index</code> (step index) to <code>0</code> at restart; later calls may change it. |
-| [724](../../../config/options/lcd/sovol-menu-moonraker.cfg#L724) | <code>variable_z_step: 0.01</code> | Initialize <code>z_step</code> (z step) to <code>0.01</code> at restart; later calls may change it. |
-| [725](../../../config/options/lcd/sovol-menu-moonraker.cfg#L725) | <code>variable_z_cursor: 0</code> | Initialize <code>z_cursor</code> (z cursor) to <code>0</code> at restart; later calls may change it. |
-| [726](../../../config/options/lcd/sovol-menu-moonraker.cfg#L726) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [727](../../../config/options/lcd/sovol-menu-moonraker.cfg#L727) | <code>{% set _ = 0 %}</code> | Calculate local <code>_</code> from <code>0</code>. It lasts for this evaluation only. |
+| [731](../../../config/options/lcd/sovol-menu-moonraker.cfg#L731) | <code>[gcode_macro _EDDY_FREQUENCY_LCD]</code> | Declare this callable macro. |
+| [732](../../../config/options/lcd/sovol-menu-moonraker.cfg#L732) | <code>description: Stores the LCD frequency-calibration Z increment and scroll position</code> | Set the help text: <code>Stores the LCD frequency-calibration Z increment and scroll position</code>. |
+| [733](../../../config/options/lcd/sovol-menu-moonraker.cfg#L733) | <code>variable_step_index: 0</code> | Initialize <code>step_index</code> (step index) to <code>0</code> at restart; later calls may change it. |
+| [734](../../../config/options/lcd/sovol-menu-moonraker.cfg#L734) | <code>variable_z_step: 0.01</code> | Initialize <code>z_step</code> (z step) to <code>0.01</code> at restart; later calls may change it. |
+| [735](../../../config/options/lcd/sovol-menu-moonraker.cfg#L735) | <code>variable_z_cursor: 0</code> | Initialize <code>z_cursor</code> (z cursor) to <code>0</code> at restart; later calls may change it. |
+| [736](../../../config/options/lcd/sovol-menu-moonraker.cfg#L736) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [737](../../../config/options/lcd/sovol-menu-moonraker.cfg#L737) | <code>{% set _ = 0 %}</code> | Calculate local <code>_</code> from <code>0</code>. It lasts for this evaluation only. |
 
 <a id="menu-__main-__setup-__calib-__eddy"></a>
 
@@ -1453,10 +1481,10 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [729](../../../config/options/lcd/sovol-menu-moonraker.cfg#L729) | <code>[menu __main __setup __calib __eddy]</code> | Declare this configuration section. |
-| [730](../../../config/options/lcd/sovol-menu-moonraker.cfg#L730) | <code>type: list</code> | Select the LCD item type (disabled hides the item): <code>list</code>. |
-| [731](../../../config/options/lcd/sovol-menu-moonraker.cfg#L731) | <code>enable: {&#x27;probe_eddy_current eddy&#x27; in printer}</code> | Show/enable this LCD item only when this expression is true: <code>{&#x27;probe_eddy_current eddy&#x27; in printer}</code>. |
-| [732](../../../config/options/lcd/sovol-menu-moonraker.cfg#L732) | <code>name: Eddy</code> | Set the LCD label: <code>Eddy</code>. |
+| [739](../../../config/options/lcd/sovol-menu-moonraker.cfg#L739) | <code>[menu __main __setup __calib __eddy]</code> | Declare this configuration section. |
+| [740](../../../config/options/lcd/sovol-menu-moonraker.cfg#L740) | <code>type: list</code> | Select the LCD item type (disabled hides the item): <code>list</code>. |
+| [741](../../../config/options/lcd/sovol-menu-moonraker.cfg#L741) | <code>enable: {&#x27;probe_eddy_current eddy&#x27; in printer}</code> | Show/enable this LCD item only when this expression is true: <code>{&#x27;probe_eddy_current eddy&#x27; in printer}</code>. |
+| [742](../../../config/options/lcd/sovol-menu-moonraker.cfg#L742) | <code>name: Eddy</code> | Set the LCD label: <code>Eddy</code>. |
 
 <a id="menu-__main-__setup-__calib-__eddy-__frequency"></a>
 
@@ -1466,9 +1494,9 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [734](../../../config/options/lcd/sovol-menu-moonraker.cfg#L734) | <code>[menu __main __setup __calib __eddy __frequency]</code> | Declare this configuration section. |
-| [735](../../../config/options/lcd/sovol-menu-moonraker.cfg#L735) | <code>type: list</code> | Select the LCD item type (disabled hides the item): <code>list</code>. |
-| [736](../../../config/options/lcd/sovol-menu-moonraker.cfg#L736) | <code>name: Frequency calibration</code> | Set the LCD label: <code>Frequency calibration</code>. |
+| [744](../../../config/options/lcd/sovol-menu-moonraker.cfg#L744) | <code>[menu __main __setup __calib __eddy __frequency]</code> | Declare this configuration section. |
+| [745](../../../config/options/lcd/sovol-menu-moonraker.cfg#L745) | <code>type: list</code> | Select the LCD item type (disabled hides the item): <code>list</code>. |
+| [746](../../../config/options/lcd/sovol-menu-moonraker.cfg#L746) | <code>name: Frequency calibration</code> | Set the LCD label: <code>Frequency calibration</code>. |
 
 <a id="menu-__main-__setup-__calib-__eddy-__frequency-__start"></a>
 
@@ -1478,12 +1506,12 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [738](../../../config/options/lcd/sovol-menu-moonraker.cfg#L738) | <code>[menu __main __setup __calib __eddy __frequency __start]</code> | Declare this configuration section. |
-| [739](../../../config/options/lcd/sovol-menu-moonraker.cfg#L739) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [740](../../../config/options/lcd/sovol-menu-moonraker.cfg#L740) | <code>enable: {not printer.manual_probe.is_active}</code> | Show/enable this LCD item only when this expression is true: <code>{not printer.manual_probe.is_active}</code>. |
-| [741](../../../config/options/lcd/sovol-menu-moonraker.cfg#L741) | <code>name: Start paper test</code> | Set the LCD label: <code>Start paper test</code>. |
-| [742](../../../config/options/lcd/sovol-menu-moonraker.cfg#L742) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [743](../../../config/options/lcd/sovol-menu-moonraker.cfg#L743) | <code>PROBE_EDDY_CURRENT_CALIBRATE CHIP=eddy</code> | Start native Eddy frequency-to-height calibration for CHIP. Follow the manual calibration procedure; results need SAVE_CONFIG to persist. |
+| [748](../../../config/options/lcd/sovol-menu-moonraker.cfg#L748) | <code>[menu __main __setup __calib __eddy __frequency __start]</code> | Declare this configuration section. |
+| [749](../../../config/options/lcd/sovol-menu-moonraker.cfg#L749) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [750](../../../config/options/lcd/sovol-menu-moonraker.cfg#L750) | <code>enable: {not printer.manual_probe.is_active}</code> | Show/enable this LCD item only when this expression is true: <code>{not printer.manual_probe.is_active}</code>. |
+| [751](../../../config/options/lcd/sovol-menu-moonraker.cfg#L751) | <code>name: Start paper test</code> | Set the LCD label: <code>Start paper test</code>. |
+| [752](../../../config/options/lcd/sovol-menu-moonraker.cfg#L752) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [753](../../../config/options/lcd/sovol-menu-moonraker.cfg#L753) | <code>PROBE_EDDY_CURRENT_CALIBRATE CHIP=eddy</code> | Start native Eddy frequency-to-height calibration for CHIP. Follow the manual calibration procedure; results need SAVE_CONFIG to persist. |
 
 <a id="menu-__main-__setup-__calib-__eddy-__frequency-__test_z"></a>
 
@@ -1495,20 +1523,20 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [745](../../../config/options/lcd/sovol-menu-moonraker.cfg#L745) | <code>[menu __main __setup __calib __eddy __frequency __test_z]</code> | Declare this configuration section. |
-| [746](../../../config/options/lcd/sovol-menu-moonraker.cfg#L746) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
-| [747](../../../config/options/lcd/sovol-menu-moonraker.cfg#L747) | <code>enable: {printer.manual_probe.is_active}</code> | Show/enable this LCD item only when this expression is true: <code>{printer.manual_probe.is_active}</code>. |
-| [748](../../../config/options/lcd/sovol-menu-moonraker.cfg#L748) | <code>name: Z increment: {[&#x27;0.01&#x27;,&#x27;0.05&#x27;,&#x27;0.10&#x27;,&#x27;0.50&#x27;][menu.input&#124;int]}</code> | Set the LCD label: <code>Z increment: {[&#x27;0.01&#x27;,&#x27;0.05&#x27;,&#x27;0.10&#x27;,&#x27;0.50&#x27;][the value selected on the LCD as an integer]}</code>. |
-| [749](../../../config/options/lcd/sovol-menu-moonraker.cfg#L749) | <code>input: {printer[&#x27;gcode_macro _EDDY_FREQUENCY_LCD&#x27;].step_index}</code> | Read the current editable LCD value: <code>{the stored state of _EDDY_FREQUENCY_LCD.step_index}</code>. |
-| [750](../../../config/options/lcd/sovol-menu-moonraker.cfg#L750) | <code>input_min: 0</code> | Set the minimum editable value: <code>0</code>. |
-| [751](../../../config/options/lcd/sovol-menu-moonraker.cfg#L751) | <code>input_max: 3</code> | Set the maximum editable value: <code>3</code>. |
-| [752](../../../config/options/lcd/sovol-menu-moonraker.cfg#L752) | <code>input_step: 1</code> | Set the amount changed per encoder step: <code>1</code>. |
-| [753](../../../config/options/lcd/sovol-menu-moonraker.cfg#L753) | <code>realtime: True</code> | Choose whether editing immediately applies changes: <code>True</code>. |
-| [754](../../../config/options/lcd/sovol-menu-moonraker.cfg#L754) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [755](../../../config/options/lcd/sovol-menu-moonraker.cfg#L755) | <code>{% if menu.event == &#x27;change&#x27; %}</code> | Start a conditional branch: <code>menu.event  equals  &#x27;change&#x27;</code>. Only a true branch emits its commands. |
-| [756](../../../config/options/lcd/sovol-menu-moonraker.cfg#L756) | <code>SET_GCODE_VARIABLE MACRO=_EDDY_FREQUENCY_LCD VARIABLE=step_index VALUE={menu.input&#124;int}</code> | Store <code>{menu.input&#124;int}</code> in the named macro's <code>step_index</code> variable for later calls. This changes runtime state, not the config file. |
-| [757](../../../config/options/lcd/sovol-menu-moonraker.cfg#L757) | <code>SET_GCODE_VARIABLE MACRO=_EDDY_FREQUENCY_LCD VARIABLE=z_step VALUE={[&#x27;0.01&#x27;,&#x27;0.05&#x27;,&#x27;0.10&#x27;,&#x27;0.50&#x27;][menu.input&#124;int]}</code> | Store <code>{[&#x27;0.01&#x27;,&#x27;0.05&#x27;,&#x27;0.10&#x27;,&#x27;0.50&#x27;][menu.input&#124;int]}</code> in the named macro's <code>z_step</code> variable for later calls. This changes runtime state, not the config file. |
-| [758](../../../config/options/lcd/sovol-menu-moonraker.cfg#L758) | <code>{% endif %}</code> | End this conditional block. |
+| [755](../../../config/options/lcd/sovol-menu-moonraker.cfg#L755) | <code>[menu __main __setup __calib __eddy __frequency __test_z]</code> | Declare this configuration section. |
+| [756](../../../config/options/lcd/sovol-menu-moonraker.cfg#L756) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
+| [757](../../../config/options/lcd/sovol-menu-moonraker.cfg#L757) | <code>enable: {printer.manual_probe.is_active}</code> | Show/enable this LCD item only when this expression is true: <code>{printer.manual_probe.is_active}</code>. |
+| [758](../../../config/options/lcd/sovol-menu-moonraker.cfg#L758) | <code>name: Z increment: {[&#x27;0.01&#x27;,&#x27;0.05&#x27;,&#x27;0.10&#x27;,&#x27;0.50&#x27;][menu.input&#124;int]}</code> | Set the LCD label: <code>Z increment: {[&#x27;0.01&#x27;,&#x27;0.05&#x27;,&#x27;0.10&#x27;,&#x27;0.50&#x27;][the value selected on the LCD as an integer]}</code>. |
+| [759](../../../config/options/lcd/sovol-menu-moonraker.cfg#L759) | <code>input: {printer[&#x27;gcode_macro _EDDY_FREQUENCY_LCD&#x27;].step_index}</code> | Read the current editable LCD value: <code>{the stored state of _EDDY_FREQUENCY_LCD.step_index}</code>. |
+| [760](../../../config/options/lcd/sovol-menu-moonraker.cfg#L760) | <code>input_min: 0</code> | Set the minimum editable value: <code>0</code>. |
+| [761](../../../config/options/lcd/sovol-menu-moonraker.cfg#L761) | <code>input_max: 3</code> | Set the maximum editable value: <code>3</code>. |
+| [762](../../../config/options/lcd/sovol-menu-moonraker.cfg#L762) | <code>input_step: 1</code> | Set the amount changed per encoder step: <code>1</code>. |
+| [763](../../../config/options/lcd/sovol-menu-moonraker.cfg#L763) | <code>realtime: True</code> | Choose whether editing immediately applies changes: <code>True</code>. |
+| [764](../../../config/options/lcd/sovol-menu-moonraker.cfg#L764) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [765](../../../config/options/lcd/sovol-menu-moonraker.cfg#L765) | <code>{% if menu.event == &#x27;change&#x27; %}</code> | Start a conditional branch: <code>menu.event  equals  &#x27;change&#x27;</code>. Only a true branch emits its commands. |
+| [766](../../../config/options/lcd/sovol-menu-moonraker.cfg#L766) | <code>SET_GCODE_VARIABLE MACRO=_EDDY_FREQUENCY_LCD VARIABLE=step_index VALUE={menu.input&#124;int}</code> | Store <code>{menu.input&#124;int}</code> in the named macro's <code>step_index</code> variable for later calls. This changes runtime state, not the config file. |
+| [767](../../../config/options/lcd/sovol-menu-moonraker.cfg#L767) | <code>SET_GCODE_VARIABLE MACRO=_EDDY_FREQUENCY_LCD VARIABLE=z_step VALUE={[&#x27;0.01&#x27;,&#x27;0.05&#x27;,&#x27;0.10&#x27;,&#x27;0.50&#x27;][menu.input&#124;int]}</code> | Store <code>{[&#x27;0.01&#x27;,&#x27;0.05&#x27;,&#x27;0.10&#x27;,&#x27;0.50&#x27;][menu.input&#124;int]}</code> in the named macro's <code>z_step</code> variable for later calls. This changes runtime state, not the config file. |
+| [768](../../../config/options/lcd/sovol-menu-moonraker.cfg#L768) | <code>{% endif %}</code> | End this conditional block. |
 
 <a id="menu-__main-__setup-__calib-__eddy-__frequency-__move_z"></a>
 
@@ -1520,22 +1548,22 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [760](../../../config/options/lcd/sovol-menu-moonraker.cfg#L760) | <code>[menu __main __setup __calib __eddy __frequency __move_z]</code> | Declare this configuration section. |
-| [761](../../../config/options/lcd/sovol-menu-moonraker.cfg#L761) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
-| [762](../../../config/options/lcd/sovol-menu-moonraker.cfg#L762) | <code>enable: {printer.manual_probe.is_active}</code> | Show/enable this LCD item only when this expression is true: <code>{printer.manual_probe.is_active}</code>. |
-| [763](../../../config/options/lcd/sovol-menu-moonraker.cfg#L763) | <code>name: Move Z: {&#x27;%06.3f&#x27; % printer.manual_probe.z_position}</code> | Set the LCD label: <code>Move Z: {&#x27;%06.3f&#x27; % printer.manual_probe.z_position}</code>. |
-| [764](../../../config/options/lcd/sovol-menu-moonraker.cfg#L764) | <code>input: {printer[&#x27;gcode_macro _EDDY_FREQUENCY_LCD&#x27;].z_cursor}</code> | Read the current editable LCD value: <code>{the stored state of _EDDY_FREQUENCY_LCD.z_cursor}</code>. |
-| [765](../../../config/options/lcd/sovol-menu-moonraker.cfg#L765) | <code>input_min: {printer[&#x27;gcode_macro _EDDY_FREQUENCY_LCD&#x27;].z_cursor - 50}</code> | Set the minimum editable value: <code>{the stored state of _EDDY_FREQUENCY_LCD.z_cursor - 50}</code>. |
-| [766](../../../config/options/lcd/sovol-menu-moonraker.cfg#L766) | <code>input_max: {printer[&#x27;gcode_macro _EDDY_FREQUENCY_LCD&#x27;].z_cursor + 50}</code> | Set the maximum editable value: <code>{the stored state of _EDDY_FREQUENCY_LCD.z_cursor + 50}</code>. |
-| [767](../../../config/options/lcd/sovol-menu-moonraker.cfg#L767) | <code>input_step: 1</code> | Set the amount changed per encoder step: <code>1</code>. |
-| [768](../../../config/options/lcd/sovol-menu-moonraker.cfg#L768) | <code>realtime: True</code> | Choose whether editing immediately applies changes: <code>True</code>. |
-| [769](../../../config/options/lcd/sovol-menu-moonraker.cfg#L769) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [770](../../../config/options/lcd/sovol-menu-moonraker.cfg#L770) | <code>{% set state = printer[&#x27;gcode_macro _EDDY_FREQUENCY_LCD&#x27;] %}</code> | Calculate local <code>state</code> from <code>the stored state of _EDDY_FREQUENCY_LCD</code>. It lasts for this evaluation only. |
-| [771](../../../config/options/lcd/sovol-menu-moonraker.cfg#L771) | <code>{% set ticks = (menu.input - state.z_cursor)&#124;int %}</code> | Calculate local <code>ticks</code> from <code>(the value selected on the LCD - state.z_cursor) as an integer</code>. It lasts for this evaluation only. |
-| [772](../../../config/options/lcd/sovol-menu-moonraker.cfg#L772) | <code>{% if menu.event == &#x27;change&#x27; and ticks != 0 %}</code> | Start a conditional branch: <code>menu.event  equals  &#x27;change&#x27; and ticks  differs from  0</code>. Only a true branch emits its commands. |
-| [773](../../../config/options/lcd/sovol-menu-moonraker.cfg#L773) | <code>TESTZ Z={&#x27;%.3f&#x27; % (ticks * state.z_step)}</code> | Move Z within an active native manual-probe session. In the Eddy LCD workflow, the separate Move Z item converts encoder ticks into signed moves using the increment selected in the adjacent Z increment item. |
-| [774](../../../config/options/lcd/sovol-menu-moonraker.cfg#L774) | <code>SET_GCODE_VARIABLE MACRO=_EDDY_FREQUENCY_LCD VARIABLE=z_cursor VALUE={menu.input&#124;int}</code> | Store <code>{menu.input&#124;int}</code> in the named macro's <code>z_cursor</code> variable for later calls. This changes runtime state, not the config file. |
-| [775](../../../config/options/lcd/sovol-menu-moonraker.cfg#L775) | <code>{% endif %}</code> | End this conditional block. |
+| [770](../../../config/options/lcd/sovol-menu-moonraker.cfg#L770) | <code>[menu __main __setup __calib __eddy __frequency __move_z]</code> | Declare this configuration section. |
+| [771](../../../config/options/lcd/sovol-menu-moonraker.cfg#L771) | <code>type: input</code> | Select the LCD item type (disabled hides the item): <code>input</code>. |
+| [772](../../../config/options/lcd/sovol-menu-moonraker.cfg#L772) | <code>enable: {printer.manual_probe.is_active}</code> | Show/enable this LCD item only when this expression is true: <code>{printer.manual_probe.is_active}</code>. |
+| [773](../../../config/options/lcd/sovol-menu-moonraker.cfg#L773) | <code>name: Move Z: {&#x27;%06.3f&#x27; % printer.manual_probe.z_position}</code> | Set the LCD label: <code>Move Z: {&#x27;%06.3f&#x27; % printer.manual_probe.z_position}</code>. |
+| [774](../../../config/options/lcd/sovol-menu-moonraker.cfg#L774) | <code>input: {printer[&#x27;gcode_macro _EDDY_FREQUENCY_LCD&#x27;].z_cursor}</code> | Read the current editable LCD value: <code>{the stored state of _EDDY_FREQUENCY_LCD.z_cursor}</code>. |
+| [775](../../../config/options/lcd/sovol-menu-moonraker.cfg#L775) | <code>input_min: {printer[&#x27;gcode_macro _EDDY_FREQUENCY_LCD&#x27;].z_cursor - 50}</code> | Set the minimum editable value: <code>{the stored state of _EDDY_FREQUENCY_LCD.z_cursor - 50}</code>. |
+| [776](../../../config/options/lcd/sovol-menu-moonraker.cfg#L776) | <code>input_max: {printer[&#x27;gcode_macro _EDDY_FREQUENCY_LCD&#x27;].z_cursor + 50}</code> | Set the maximum editable value: <code>{the stored state of _EDDY_FREQUENCY_LCD.z_cursor + 50}</code>. |
+| [777](../../../config/options/lcd/sovol-menu-moonraker.cfg#L777) | <code>input_step: 1</code> | Set the amount changed per encoder step: <code>1</code>. |
+| [778](../../../config/options/lcd/sovol-menu-moonraker.cfg#L778) | <code>realtime: True</code> | Choose whether editing immediately applies changes: <code>True</code>. |
+| [779](../../../config/options/lcd/sovol-menu-moonraker.cfg#L779) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [780](../../../config/options/lcd/sovol-menu-moonraker.cfg#L780) | <code>{% set state = printer[&#x27;gcode_macro _EDDY_FREQUENCY_LCD&#x27;] %}</code> | Calculate local <code>state</code> from <code>the stored state of _EDDY_FREQUENCY_LCD</code>. It lasts for this evaluation only. |
+| [781](../../../config/options/lcd/sovol-menu-moonraker.cfg#L781) | <code>{% set ticks = (menu.input - state.z_cursor)&#124;int %}</code> | Calculate local <code>ticks</code> from <code>(the value selected on the LCD - state.z_cursor) as an integer</code>. It lasts for this evaluation only. |
+| [782](../../../config/options/lcd/sovol-menu-moonraker.cfg#L782) | <code>{% if menu.event == &#x27;change&#x27; and ticks != 0 %}</code> | Start a conditional branch: <code>menu.event  equals  &#x27;change&#x27; and ticks  differs from  0</code>. Only a true branch emits its commands. |
+| [783](../../../config/options/lcd/sovol-menu-moonraker.cfg#L783) | <code>TESTZ Z={&#x27;%.3f&#x27; % (ticks * state.z_step)}</code> | Move Z within an active native manual-probe session. In the Eddy LCD workflow, the separate Move Z item converts encoder ticks into signed moves using the increment selected in the adjacent Z increment item. |
+| [784](../../../config/options/lcd/sovol-menu-moonraker.cfg#L784) | <code>SET_GCODE_VARIABLE MACRO=_EDDY_FREQUENCY_LCD VARIABLE=z_cursor VALUE={menu.input&#124;int}</code> | Store <code>{menu.input&#124;int}</code> in the named macro's <code>z_cursor</code> variable for later calls. This changes runtime state, not the config file. |
+| [785](../../../config/options/lcd/sovol-menu-moonraker.cfg#L785) | <code>{% endif %}</code> | End this conditional block. |
 
 <a id="menu-__main-__setup-__calib-__eddy-__frequency-__accept"></a>
 
@@ -1545,12 +1573,12 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [777](../../../config/options/lcd/sovol-menu-moonraker.cfg#L777) | <code>[menu __main __setup __calib __eddy __frequency __accept]</code> | Declare this configuration section. |
-| [778](../../../config/options/lcd/sovol-menu-moonraker.cfg#L778) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [779](../../../config/options/lcd/sovol-menu-moonraker.cfg#L779) | <code>enable: {printer.manual_probe.is_active}</code> | Show/enable this LCD item only when this expression is true: <code>{printer.manual_probe.is_active}</code>. |
-| [780](../../../config/options/lcd/sovol-menu-moonraker.cfg#L780) | <code>name: Accept</code> | Set the LCD label: <code>Accept</code>. |
-| [781](../../../config/options/lcd/sovol-menu-moonraker.cfg#L781) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [782](../../../config/options/lcd/sovol-menu-moonraker.cfg#L782) | <code>ACCEPT</code> | Accept the current Z position and finish the active native manual-probe step. During Eddy frequency calibration, Klipper then runs its automatic frequency-to-height measurements; SAVE_CONFIG remains separate. |
+| [787](../../../config/options/lcd/sovol-menu-moonraker.cfg#L787) | <code>[menu __main __setup __calib __eddy __frequency __accept]</code> | Declare this configuration section. |
+| [788](../../../config/options/lcd/sovol-menu-moonraker.cfg#L788) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [789](../../../config/options/lcd/sovol-menu-moonraker.cfg#L789) | <code>enable: {printer.manual_probe.is_active}</code> | Show/enable this LCD item only when this expression is true: <code>{printer.manual_probe.is_active}</code>. |
+| [790](../../../config/options/lcd/sovol-menu-moonraker.cfg#L790) | <code>name: Accept</code> | Set the LCD label: <code>Accept</code>. |
+| [791](../../../config/options/lcd/sovol-menu-moonraker.cfg#L791) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [792](../../../config/options/lcd/sovol-menu-moonraker.cfg#L792) | <code>ACCEPT</code> | Accept the current Z position and finish the active native manual-probe step. During Eddy frequency calibration, Klipper then runs its automatic frequency-to-height measurements; SAVE_CONFIG remains separate. |
 
 <a id="menu-__main-__setup-__calib-__eddy-__frequency-__abort"></a>
 
@@ -1560,12 +1588,12 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [784](../../../config/options/lcd/sovol-menu-moonraker.cfg#L784) | <code>[menu __main __setup __calib __eddy __frequency __abort]</code> | Declare this configuration section. |
-| [785](../../../config/options/lcd/sovol-menu-moonraker.cfg#L785) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [786](../../../config/options/lcd/sovol-menu-moonraker.cfg#L786) | <code>enable: {printer.manual_probe.is_active}</code> | Show/enable this LCD item only when this expression is true: <code>{printer.manual_probe.is_active}</code>. |
-| [787](../../../config/options/lcd/sovol-menu-moonraker.cfg#L787) | <code>name: Abort</code> | Set the LCD label: <code>Abort</code>. |
-| [788](../../../config/options/lcd/sovol-menu-moonraker.cfg#L788) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [789](../../../config/options/lcd/sovol-menu-moonraker.cfg#L789) | <code>ABORT</code> | Cancel the active native manual-probe session without accepting its current Z position. |
+| [794](../../../config/options/lcd/sovol-menu-moonraker.cfg#L794) | <code>[menu __main __setup __calib __eddy __frequency __abort]</code> | Declare this configuration section. |
+| [795](../../../config/options/lcd/sovol-menu-moonraker.cfg#L795) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [796](../../../config/options/lcd/sovol-menu-moonraker.cfg#L796) | <code>enable: {printer.manual_probe.is_active}</code> | Show/enable this LCD item only when this expression is true: <code>{printer.manual_probe.is_active}</code>. |
+| [797](../../../config/options/lcd/sovol-menu-moonraker.cfg#L797) | <code>name: Abort</code> | Set the LCD label: <code>Abort</code>. |
+| [798](../../../config/options/lcd/sovol-menu-moonraker.cfg#L798) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [799](../../../config/options/lcd/sovol-menu-moonraker.cfg#L799) | <code>ABORT</code> | Cancel the active native manual-probe session without accepting its current Z position. |
 
 <a id="menu-__main-__setup-__calib-__eddy-__tap_guess"></a>
 
@@ -1575,11 +1603,11 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [791](../../../config/options/lcd/sovol-menu-moonraker.cfg#L791) | <code>[menu __main __setup __calib __eddy __tap_guess]</code> | Declare this configuration section. |
-| [792](../../../config/options/lcd/sovol-menu-moonraker.cfg#L792) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [793](../../../config/options/lcd/sovol-menu-moonraker.cfg#L793) | <code>name: Tap guess</code> | Set the LCD label: <code>Tap guess</code>. |
-| [794](../../../config/options/lcd/sovol-menu-moonraker.cfg#L794) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [795](../../../config/options/lcd/sovol-menu-moonraker.cfg#L795) | <code>PROBE_EDDY_CURRENT_TAP_CALIBRATE TAP=guess</code> | Run the native Eddy tap-threshold calibration tool with TAP=guess, refine, or verify. Requires a manually prepared clean/cool nozzle near bed center, 3-10mm above the bed. Guess estimates an initial threshold, refine tunes it, and verify checks repeatability. Save accepted calibration separately with SAVE_CONFIG; results are machine-specific. |
+| [801](../../../config/options/lcd/sovol-menu-moonraker.cfg#L801) | <code>[menu __main __setup __calib __eddy __tap_guess]</code> | Declare this configuration section. |
+| [802](../../../config/options/lcd/sovol-menu-moonraker.cfg#L802) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [803](../../../config/options/lcd/sovol-menu-moonraker.cfg#L803) | <code>name: Tap guess</code> | Set the LCD label: <code>Tap guess</code>. |
+| [804](../../../config/options/lcd/sovol-menu-moonraker.cfg#L804) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [805](../../../config/options/lcd/sovol-menu-moonraker.cfg#L805) | <code>PROBE_EDDY_CURRENT_TAP_CALIBRATE TAP=guess</code> | Run the native Eddy tap-threshold calibration tool with TAP=guess, refine, or verify. Requires a manually prepared clean/cool nozzle near bed center, 3-10mm above the bed. Guess estimates an initial threshold, refine tunes it, and verify checks repeatability. Save accepted calibration separately with SAVE_CONFIG; results are machine-specific. |
 
 <a id="menu-__main-__setup-__calib-__eddy-__tap_refine"></a>
 
@@ -1589,11 +1617,11 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [797](../../../config/options/lcd/sovol-menu-moonraker.cfg#L797) | <code>[menu __main __setup __calib __eddy __tap_refine]</code> | Declare this configuration section. |
-| [798](../../../config/options/lcd/sovol-menu-moonraker.cfg#L798) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [799](../../../config/options/lcd/sovol-menu-moonraker.cfg#L799) | <code>name: Tap refine</code> | Set the LCD label: <code>Tap refine</code>. |
-| [800](../../../config/options/lcd/sovol-menu-moonraker.cfg#L800) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [801](../../../config/options/lcd/sovol-menu-moonraker.cfg#L801) | <code>PROBE_EDDY_CURRENT_TAP_CALIBRATE TAP=refine</code> | Run the native Eddy tap-threshold calibration tool with TAP=guess, refine, or verify. Requires a manually prepared clean/cool nozzle near bed center, 3-10mm above the bed. Guess estimates an initial threshold, refine tunes it, and verify checks repeatability. Save accepted calibration separately with SAVE_CONFIG; results are machine-specific. |
+| [807](../../../config/options/lcd/sovol-menu-moonraker.cfg#L807) | <code>[menu __main __setup __calib __eddy __tap_refine]</code> | Declare this configuration section. |
+| [808](../../../config/options/lcd/sovol-menu-moonraker.cfg#L808) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [809](../../../config/options/lcd/sovol-menu-moonraker.cfg#L809) | <code>name: Tap refine</code> | Set the LCD label: <code>Tap refine</code>. |
+| [810](../../../config/options/lcd/sovol-menu-moonraker.cfg#L810) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [811](../../../config/options/lcd/sovol-menu-moonraker.cfg#L811) | <code>PROBE_EDDY_CURRENT_TAP_CALIBRATE TAP=refine</code> | Run the native Eddy tap-threshold calibration tool with TAP=guess, refine, or verify. Requires a manually prepared clean/cool nozzle near bed center, 3-10mm above the bed. Guess estimates an initial threshold, refine tunes it, and verify checks repeatability. Save accepted calibration separately with SAVE_CONFIG; results are machine-specific. |
 
 <a id="menu-__main-__setup-__calib-__eddy-__tap_verify"></a>
 
@@ -1603,11 +1631,11 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [803](../../../config/options/lcd/sovol-menu-moonraker.cfg#L803) | <code>[menu __main __setup __calib __eddy __tap_verify]</code> | Declare this configuration section. |
-| [804](../../../config/options/lcd/sovol-menu-moonraker.cfg#L804) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [805](../../../config/options/lcd/sovol-menu-moonraker.cfg#L805) | <code>name: Tap verify</code> | Set the LCD label: <code>Tap verify</code>. |
-| [806](../../../config/options/lcd/sovol-menu-moonraker.cfg#L806) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [807](../../../config/options/lcd/sovol-menu-moonraker.cfg#L807) | <code>PROBE_EDDY_CURRENT_TAP_CALIBRATE TAP=verify</code> | Run the native Eddy tap-threshold calibration tool with TAP=guess, refine, or verify. Requires a manually prepared clean/cool nozzle near bed center, 3-10mm above the bed. Guess estimates an initial threshold, refine tunes it, and verify checks repeatability. Save accepted calibration separately with SAVE_CONFIG; results are machine-specific. |
+| [813](../../../config/options/lcd/sovol-menu-moonraker.cfg#L813) | <code>[menu __main __setup __calib __eddy __tap_verify]</code> | Declare this configuration section. |
+| [814](../../../config/options/lcd/sovol-menu-moonraker.cfg#L814) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [815](../../../config/options/lcd/sovol-menu-moonraker.cfg#L815) | <code>name: Tap verify</code> | Set the LCD label: <code>Tap verify</code>. |
+| [816](../../../config/options/lcd/sovol-menu-moonraker.cfg#L816) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [817](../../../config/options/lcd/sovol-menu-moonraker.cfg#L817) | <code>PROBE_EDDY_CURRENT_TAP_CALIBRATE TAP=verify</code> | Run the native Eddy tap-threshold calibration tool with TAP=guess, refine, or verify. Requires a manually prepared clean/cool nozzle near bed center, 3-10mm above the bed. Guess estimates an initial threshold, refine tunes it, and verify checks repeatability. Save accepted calibration separately with SAVE_CONFIG; results are machine-specific. |
 
 <a id="menu-__main-__setup-__restart"></a>
 
@@ -1617,9 +1645,9 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [810](../../../config/options/lcd/sovol-menu-moonraker.cfg#L810) | <code>[menu __main __setup __restart]</code> | Declare this configuration section. |
-| [811](../../../config/options/lcd/sovol-menu-moonraker.cfg#L811) | <code>type: list</code> | Select the LCD item type (disabled hides the item): <code>list</code>. |
-| [812](../../../config/options/lcd/sovol-menu-moonraker.cfg#L812) | <code>name: Restart &amp; Shutdown</code> | Set the LCD label: <code>Restart &amp; Shutdown</code>. |
+| [820](../../../config/options/lcd/sovol-menu-moonraker.cfg#L820) | <code>[menu __main __setup __restart]</code> | Declare this configuration section. |
+| [821](../../../config/options/lcd/sovol-menu-moonraker.cfg#L821) | <code>type: list</code> | Select the LCD item type (disabled hides the item): <code>list</code>. |
+| [822](../../../config/options/lcd/sovol-menu-moonraker.cfg#L822) | <code>name: Restart &amp; Shutdown</code> | Set the LCD label: <code>Restart &amp; Shutdown</code>. |
 
 <a id="menu-__main-__setup-__restart-__host_shutdown"></a>
 
@@ -1629,12 +1657,12 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [815](../../../config/options/lcd/sovol-menu-moonraker.cfg#L815) | <code>[menu __main __setup __restart __host_shutdown]</code> | Declare this configuration section. |
-| [816](../../../config/options/lcd/sovol-menu-moonraker.cfg#L816) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [817](../../../config/options/lcd/sovol-menu-moonraker.cfg#L817) | <code>enable: {not printer.idle_timeout.state == &quot;Printing&quot;}</code> | Show/enable this LCD item only when this expression is true: <code>{not the idle-timeout state  equals  &quot;Printing&quot;}</code>. |
-| [818](../../../config/options/lcd/sovol-menu-moonraker.cfg#L818) | <code>name: Shutdown host</code> | Set the LCD label: <code>Shutdown host</code>. |
-| [819](../../../config/options/lcd/sovol-menu-moonraker.cfg#L819) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [820](../../../config/options/lcd/sovol-menu-moonraker.cfg#L820) | <code>{action_call_remote_method(&quot;shutdown_machine&quot;)}</code> | Ask the connected service (normally Moonraker) to run the named remote operation during template evaluation. |
+| [825](../../../config/options/lcd/sovol-menu-moonraker.cfg#L825) | <code>[menu __main __setup __restart __host_shutdown]</code> | Declare this configuration section. |
+| [826](../../../config/options/lcd/sovol-menu-moonraker.cfg#L826) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [827](../../../config/options/lcd/sovol-menu-moonraker.cfg#L827) | <code>enable: {not printer.idle_timeout.state == &quot;Printing&quot;}</code> | Show/enable this LCD item only when this expression is true: <code>{not the idle-timeout state  equals  &quot;Printing&quot;}</code>. |
+| [828](../../../config/options/lcd/sovol-menu-moonraker.cfg#L828) | <code>name: Shutdown host</code> | Set the LCD label: <code>Shutdown host</code>. |
+| [829](../../../config/options/lcd/sovol-menu-moonraker.cfg#L829) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [830](../../../config/options/lcd/sovol-menu-moonraker.cfg#L830) | <code>{action_call_remote_method(&quot;shutdown_machine&quot;)}</code> | Ask the connected service (normally Moonraker) to run the named remote operation during template evaluation. |
 
 <a id="menu-__main-__info"></a>
 
@@ -1644,10 +1672,10 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [822](../../../config/options/lcd/sovol-menu-moonraker.cfg#L822) | <code>[menu __main __info]</code> | Declare this configuration section. |
-| [823](../../../config/options/lcd/sovol-menu-moonraker.cfg#L823) | <code>type: list</code> | Select the LCD item type (disabled hides the item): <code>list</code>. |
-| [824](../../../config/options/lcd/sovol-menu-moonraker.cfg#L824) | <code>enable: {not (printer.print_stats.state == &quot;paused&quot; or printer.idle_timeout.state == &quot;Printing&quot;)}</code> | Show/enable this LCD item only when this expression is true: <code>{not (the print state  equals  &quot;paused&quot; or the idle-timeout state  equals  &quot;Printing&quot;)}</code>. |
-| [825](../../../config/options/lcd/sovol-menu-moonraker.cfg#L825) | <code>name: Information</code> | Set the LCD label: <code>Information</code>. |
+| [832](../../../config/options/lcd/sovol-menu-moonraker.cfg#L832) | <code>[menu __main __info]</code> | Declare this configuration section. |
+| [833](../../../config/options/lcd/sovol-menu-moonraker.cfg#L833) | <code>type: list</code> | Select the LCD item type (disabled hides the item): <code>list</code>. |
+| [834](../../../config/options/lcd/sovol-menu-moonraker.cfg#L834) | <code>enable: {not (printer.print_stats.state == &quot;paused&quot; or printer.idle_timeout.state == &quot;Printing&quot;)}</code> | Show/enable this LCD item only when this expression is true: <code>{not (the print state  equals  &quot;paused&quot; or the idle-timeout state  equals  &quot;Printing&quot;)}</code>. |
+| [835](../../../config/options/lcd/sovol-menu-moonraker.cfg#L835) | <code>name: Information</code> | Set the LCD label: <code>Information</code>. |
 
 <a id="menu-__main-__info-__version_name"></a>
 
@@ -1657,10 +1685,10 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [827](../../../config/options/lcd/sovol-menu-moonraker.cfg#L827) | <code>[menu __main __info __version_name]</code> | Declare this configuration section. |
-| [828](../../../config/options/lcd/sovol-menu-moonraker.cfg#L828) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [829](../../../config/options/lcd/sovol-menu-moonraker.cfg#L829) | <code>name: SV08 Mainline Klipper</code> | Set the LCD label: <code>SV08 Mainline Klipper</code>. |
-| [830](../../../config/options/lcd/sovol-menu-moonraker.cfg#L830) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [837](../../../config/options/lcd/sovol-menu-moonraker.cfg#L837) | <code>[menu __main __info __version_name]</code> | Declare this configuration section. |
+| [838](../../../config/options/lcd/sovol-menu-moonraker.cfg#L838) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [839](../../../config/options/lcd/sovol-menu-moonraker.cfg#L839) | <code>name: SV08 Mainline Klipper</code> | Set the LCD label: <code>SV08 Mainline Klipper</code>. |
+| [840](../../../config/options/lcd/sovol-menu-moonraker.cfg#L840) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
 
 <a id="menu-__main-__info-__menu_version"></a>
 
@@ -1670,10 +1698,10 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [832](../../../config/options/lcd/sovol-menu-moonraker.cfg#L832) | <code>[menu __main __info __menu_version]</code> | Declare this configuration section. |
-| [833](../../../config/options/lcd/sovol-menu-moonraker.cfg#L833) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [834](../../../config/options/lcd/sovol-menu-moonraker.cfg#L834) | <code>name: Menu cfg: v0.1b</code> | Set the LCD label: <code>Menu cfg: v0.1b</code>. |
-| [835](../../../config/options/lcd/sovol-menu-moonraker.cfg#L835) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [842](../../../config/options/lcd/sovol-menu-moonraker.cfg#L842) | <code>[menu __main __info __menu_version]</code> | Declare this configuration section. |
+| [843](../../../config/options/lcd/sovol-menu-moonraker.cfg#L843) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [844](../../../config/options/lcd/sovol-menu-moonraker.cfg#L844) | <code>name: Menu cfg: v0.1b</code> | Set the LCD label: <code>Menu cfg: v0.1b</code>. |
+| [845](../../../config/options/lcd/sovol-menu-moonraker.cfg#L845) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
 
 <a id="menu-__main-__info-__hostname"></a>
 
@@ -1683,10 +1711,10 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [837](../../../config/options/lcd/sovol-menu-moonraker.cfg#L837) | <code>[menu __main __info __hostname]</code> | Declare this configuration section. |
-| [838](../../../config/options/lcd/sovol-menu-moonraker.cfg#L838) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [839](../../../config/options/lcd/sovol-menu-moonraker.cfg#L839) | <code>name: Host: {printer.network_status.hostname}</code> | Set the LCD label: <code>Host: {printer.network_status.hostname}</code>. |
-| [840](../../../config/options/lcd/sovol-menu-moonraker.cfg#L840) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [847](../../../config/options/lcd/sovol-menu-moonraker.cfg#L847) | <code>[menu __main __info __hostname]</code> | Declare this configuration section. |
+| [848](../../../config/options/lcd/sovol-menu-moonraker.cfg#L848) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [849](../../../config/options/lcd/sovol-menu-moonraker.cfg#L849) | <code>name: Host: {printer.network_status.hostname}</code> | Set the LCD label: <code>Host: {printer.network_status.hostname}</code>. |
+| [850](../../../config/options/lcd/sovol-menu-moonraker.cfg#L850) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
 
 <a id="menu-__main-__info-__klipper_version"></a>
 
@@ -1696,10 +1724,10 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [842](../../../config/options/lcd/sovol-menu-moonraker.cfg#L842) | <code>[menu __main __info __klipper_version]</code> | Declare this configuration section. |
-| [843](../../../config/options/lcd/sovol-menu-moonraker.cfg#L843) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [844](../../../config/options/lcd/sovol-menu-moonraker.cfg#L844) | <code>name: Klipper: {printer.network_status.klipper_version}</code> | Set the LCD label: <code>Klipper: {printer.network_status.klipper_version}</code>. |
-| [845](../../../config/options/lcd/sovol-menu-moonraker.cfg#L845) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [852](../../../config/options/lcd/sovol-menu-moonraker.cfg#L852) | <code>[menu __main __info __klipper_version]</code> | Declare this configuration section. |
+| [853](../../../config/options/lcd/sovol-menu-moonraker.cfg#L853) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [854](../../../config/options/lcd/sovol-menu-moonraker.cfg#L854) | <code>name: Klipper: {printer.network_status.klipper_version}</code> | Set the LCD label: <code>Klipper: {printer.network_status.klipper_version}</code>. |
+| [855](../../../config/options/lcd/sovol-menu-moonraker.cfg#L855) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
 
 <a id="menu-__main-__info-__mcu_version"></a>
 
@@ -1709,10 +1737,10 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [847](../../../config/options/lcd/sovol-menu-moonraker.cfg#L847) | <code>[menu __main __info __mcu_version]</code> | Declare this configuration section. |
-| [848](../../../config/options/lcd/sovol-menu-moonraker.cfg#L848) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [849](../../../config/options/lcd/sovol-menu-moonraker.cfg#L849) | <code>name: MCU: {printer.network_status.mcu_version}</code> | Set the LCD label: <code>MCU: {printer.network_status.mcu_version}</code>. |
-| [850](../../../config/options/lcd/sovol-menu-moonraker.cfg#L850) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [857](../../../config/options/lcd/sovol-menu-moonraker.cfg#L857) | <code>[menu __main __info __mcu_version]</code> | Declare this configuration section. |
+| [858](../../../config/options/lcd/sovol-menu-moonraker.cfg#L858) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [859](../../../config/options/lcd/sovol-menu-moonraker.cfg#L859) | <code>name: MCU: {printer.network_status.mcu_version}</code> | Set the LCD label: <code>MCU: {printer.network_status.mcu_version}</code>. |
+| [860](../../../config/options/lcd/sovol-menu-moonraker.cfg#L860) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
 
 <a id="menu-__main-__info-__extra_mcu_version"></a>
 
@@ -1722,10 +1750,10 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [852](../../../config/options/lcd/sovol-menu-moonraker.cfg#L852) | <code>[menu __main __info __extra_mcu_version]</code> | Declare this configuration section. |
-| [853](../../../config/options/lcd/sovol-menu-moonraker.cfg#L853) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [854](../../../config/options/lcd/sovol-menu-moonraker.cfg#L854) | <code>name: Extra MCU: {printer.network_status.extra_mcu_version}</code> | Set the LCD label: <code>Extra MCU: {printer.network_status.extra_mcu_version}</code>. |
-| [855](../../../config/options/lcd/sovol-menu-moonraker.cfg#L855) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [862](../../../config/options/lcd/sovol-menu-moonraker.cfg#L862) | <code>[menu __main __info __extra_mcu_version]</code> | Declare this configuration section. |
+| [863](../../../config/options/lcd/sovol-menu-moonraker.cfg#L863) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [864](../../../config/options/lcd/sovol-menu-moonraker.cfg#L864) | <code>name: Extra MCU: {printer.network_status.extra_mcu_version}</code> | Set the LCD label: <code>Extra MCU: {printer.network_status.extra_mcu_version}</code>. |
+| [865](../../../config/options/lcd/sovol-menu-moonraker.cfg#L865) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
 
 <a id="menu-__main-__network"></a>
 
@@ -1735,9 +1763,9 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [859](../../../config/options/lcd/sovol-menu-moonraker.cfg#L859) | <code>[menu __main __network]</code> | Declare this configuration section. |
-| [860](../../../config/options/lcd/sovol-menu-moonraker.cfg#L860) | <code>type: list</code> | Select the LCD item type (disabled hides the item): <code>list</code>. |
-| [861](../../../config/options/lcd/sovol-menu-moonraker.cfg#L861) | <code>name: Network</code> | Set the LCD label: <code>Network</code>. |
+| [869](../../../config/options/lcd/sovol-menu-moonraker.cfg#L869) | <code>[menu __main __network]</code> | Declare this configuration section. |
+| [870](../../../config/options/lcd/sovol-menu-moonraker.cfg#L870) | <code>type: list</code> | Select the LCD item type (disabled hides the item): <code>list</code>. |
+| [871](../../../config/options/lcd/sovol-menu-moonraker.cfg#L871) | <code>name: Network</code> | Set the LCD label: <code>Network</code>. |
 
 <a id="menu-__main-__network-__status"></a>
 
@@ -1747,10 +1775,10 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [863](../../../config/options/lcd/sovol-menu-moonraker.cfg#L863) | <code>[menu __main __network __status]</code> | Declare this configuration section. |
-| [864](../../../config/options/lcd/sovol-menu-moonraker.cfg#L864) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [865](../../../config/options/lcd/sovol-menu-moonraker.cfg#L865) | <code>name: {&#x27;Updating...&#x27; if printer.network_status.refreshing else (&#x27;Moonraker: OK&#x27; if printer.network_status.moonraker_ok else &#x27;Moonraker: stale&#x27;)}</code> | Set the LCD label: <code>{&#x27;Updating...&#x27; if printer.network_status.refreshing else (&#x27;Moonraker: OK&#x27; if printer.network_status.moonraker_ok else &#x27;Moonraker: stale&#x27;)}</code>. |
-| [866](../../../config/options/lcd/sovol-menu-moonraker.cfg#L866) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [873](../../../config/options/lcd/sovol-menu-moonraker.cfg#L873) | <code>[menu __main __network __status]</code> | Declare this configuration section. |
+| [874](../../../config/options/lcd/sovol-menu-moonraker.cfg#L874) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [875](../../../config/options/lcd/sovol-menu-moonraker.cfg#L875) | <code>name: {&#x27;Updating...&#x27; if printer.network_status.refreshing else (&#x27;Moonraker: OK&#x27; if printer.network_status.moonraker_ok else &#x27;Moonraker: stale&#x27;)}</code> | Set the LCD label: <code>{&#x27;Updating...&#x27; if printer.network_status.refreshing else (&#x27;Moonraker: OK&#x27; if printer.network_status.moonraker_ok else &#x27;Moonraker: stale&#x27;)}</code>. |
+| [876](../../../config/options/lcd/sovol-menu-moonraker.cfg#L876) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
 
 <a id="menu-__main-__network-__hostname"></a>
 
@@ -1760,10 +1788,10 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [868](../../../config/options/lcd/sovol-menu-moonraker.cfg#L868) | <code>[menu __main __network __hostname]</code> | Declare this configuration section. |
-| [869](../../../config/options/lcd/sovol-menu-moonraker.cfg#L869) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [870](../../../config/options/lcd/sovol-menu-moonraker.cfg#L870) | <code>name: Host: {printer.network_status.hostname}</code> | Set the LCD label: <code>Host: {printer.network_status.hostname}</code>. |
-| [871](../../../config/options/lcd/sovol-menu-moonraker.cfg#L871) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [878](../../../config/options/lcd/sovol-menu-moonraker.cfg#L878) | <code>[menu __main __network __hostname]</code> | Declare this configuration section. |
+| [879](../../../config/options/lcd/sovol-menu-moonraker.cfg#L879) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [880](../../../config/options/lcd/sovol-menu-moonraker.cfg#L880) | <code>name: Host: {printer.network_status.hostname}</code> | Set the LCD label: <code>Host: {printer.network_status.hostname}</code>. |
+| [881](../../../config/options/lcd/sovol-menu-moonraker.cfg#L881) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
 
 <a id="menu-__main-__network-__mdns"></a>
 
@@ -1773,10 +1801,10 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [873](../../../config/options/lcd/sovol-menu-moonraker.cfg#L873) | <code>[menu __main __network __mdns]</code> | Declare this configuration section. |
-| [874](../../../config/options/lcd/sovol-menu-moonraker.cfg#L874) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [875](../../../config/options/lcd/sovol-menu-moonraker.cfg#L875) | <code>name: mDNS: {printer.network_status.mdns}</code> | Set the LCD label: <code>mDNS: {printer.network_status.mdns}</code>. |
-| [876](../../../config/options/lcd/sovol-menu-moonraker.cfg#L876) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [883](../../../config/options/lcd/sovol-menu-moonraker.cfg#L883) | <code>[menu __main __network __mdns]</code> | Declare this configuration section. |
+| [884](../../../config/options/lcd/sovol-menu-moonraker.cfg#L884) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [885](../../../config/options/lcd/sovol-menu-moonraker.cfg#L885) | <code>name: mDNS: {printer.network_status.mdns}</code> | Set the LCD label: <code>mDNS: {printer.network_status.mdns}</code>. |
+| [886](../../../config/options/lcd/sovol-menu-moonraker.cfg#L886) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
 
 <a id="menu-__main-__network-__active"></a>
 
@@ -1786,10 +1814,10 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [878](../../../config/options/lcd/sovol-menu-moonraker.cfg#L878) | <code>[menu __main __network __active]</code> | Declare this configuration section. |
-| [879](../../../config/options/lcd/sovol-menu-moonraker.cfg#L879) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [880](../../../config/options/lcd/sovol-menu-moonraker.cfg#L880) | <code>name: Active: {printer.network_status.active_interface} {printer.network_status.active_ip}</code> | Set the LCD label: <code>Active: {printer.network_status.active_interface} {printer.network_status.active_ip}</code>. |
-| [881](../../../config/options/lcd/sovol-menu-moonraker.cfg#L881) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [888](../../../config/options/lcd/sovol-menu-moonraker.cfg#L888) | <code>[menu __main __network __active]</code> | Declare this configuration section. |
+| [889](../../../config/options/lcd/sovol-menu-moonraker.cfg#L889) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [890](../../../config/options/lcd/sovol-menu-moonraker.cfg#L890) | <code>name: Active: {printer.network_status.active_interface} {printer.network_status.active_ip}</code> | Set the LCD label: <code>Active: {printer.network_status.active_interface} {printer.network_status.active_ip}</code>. |
+| [891](../../../config/options/lcd/sovol-menu-moonraker.cfg#L891) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
 
 <a id="menu-__main-__network-__ethip"></a>
 
@@ -1799,10 +1827,10 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [883](../../../config/options/lcd/sovol-menu-moonraker.cfg#L883) | <code>[menu __main __network __ethip]</code> | Declare this configuration section. |
-| [884](../../../config/options/lcd/sovol-menu-moonraker.cfg#L884) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [885](../../../config/options/lcd/sovol-menu-moonraker.cfg#L885) | <code>name: Eth IP: {printer.network_status.ethip}</code> | Set the LCD label: <code>Eth IP: {printer.network_status.ethip}</code>. |
-| [886](../../../config/options/lcd/sovol-menu-moonraker.cfg#L886) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [893](../../../config/options/lcd/sovol-menu-moonraker.cfg#L893) | <code>[menu __main __network __ethip]</code> | Declare this configuration section. |
+| [894](../../../config/options/lcd/sovol-menu-moonraker.cfg#L894) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [895](../../../config/options/lcd/sovol-menu-moonraker.cfg#L895) | <code>name: Eth IP: {printer.network_status.ethip}</code> | Set the LCD label: <code>Eth IP: {printer.network_status.ethip}</code>. |
+| [896](../../../config/options/lcd/sovol-menu-moonraker.cfg#L896) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
 
 <a id="menu-__main-__network-__ethmac"></a>
 
@@ -1812,10 +1840,10 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [888](../../../config/options/lcd/sovol-menu-moonraker.cfg#L888) | <code>[menu __main __network __ethmac]</code> | Declare this configuration section. |
-| [889](../../../config/options/lcd/sovol-menu-moonraker.cfg#L889) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [890](../../../config/options/lcd/sovol-menu-moonraker.cfg#L890) | <code>name: Eth MAC: {printer.network_status.ethmac}</code> | Set the LCD label: <code>Eth MAC: {printer.network_status.ethmac}</code>. |
-| [891](../../../config/options/lcd/sovol-menu-moonraker.cfg#L891) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [898](../../../config/options/lcd/sovol-menu-moonraker.cfg#L898) | <code>[menu __main __network __ethmac]</code> | Declare this configuration section. |
+| [899](../../../config/options/lcd/sovol-menu-moonraker.cfg#L899) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [900](../../../config/options/lcd/sovol-menu-moonraker.cfg#L900) | <code>name: Eth MAC: {printer.network_status.ethmac}</code> | Set the LCD label: <code>Eth MAC: {printer.network_status.ethmac}</code>. |
+| [901](../../../config/options/lcd/sovol-menu-moonraker.cfg#L901) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
 
 <a id="menu-__main-__network-__wifissid"></a>
 
@@ -1825,10 +1853,10 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [893](../../../config/options/lcd/sovol-menu-moonraker.cfg#L893) | <code>[menu __main __network __wifissid]</code> | Declare this configuration section. |
-| [894](../../../config/options/lcd/sovol-menu-moonraker.cfg#L894) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [895](../../../config/options/lcd/sovol-menu-moonraker.cfg#L895) | <code>name: WiFi SSID: {printer.network_status.wifissid}</code> | Set the LCD label: <code>WiFi SSID: {printer.network_status.wifissid}</code>. |
-| [896](../../../config/options/lcd/sovol-menu-moonraker.cfg#L896) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [903](../../../config/options/lcd/sovol-menu-moonraker.cfg#L903) | <code>[menu __main __network __wifissid]</code> | Declare this configuration section. |
+| [904](../../../config/options/lcd/sovol-menu-moonraker.cfg#L904) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [905](../../../config/options/lcd/sovol-menu-moonraker.cfg#L905) | <code>name: WiFi SSID: {printer.network_status.wifissid}</code> | Set the LCD label: <code>WiFi SSID: {printer.network_status.wifissid}</code>. |
+| [906](../../../config/options/lcd/sovol-menu-moonraker.cfg#L906) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
 
 <a id="menu-__main-__network-__wifiip"></a>
 
@@ -1838,10 +1866,10 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [898](../../../config/options/lcd/sovol-menu-moonraker.cfg#L898) | <code>[menu __main __network __wifiip]</code> | Declare this configuration section. |
-| [899](../../../config/options/lcd/sovol-menu-moonraker.cfg#L899) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [900](../../../config/options/lcd/sovol-menu-moonraker.cfg#L900) | <code>name: WiFi IP: {printer.network_status.wifiip}</code> | Set the LCD label: <code>WiFi IP: {printer.network_status.wifiip}</code>. |
-| [901](../../../config/options/lcd/sovol-menu-moonraker.cfg#L901) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [908](../../../config/options/lcd/sovol-menu-moonraker.cfg#L908) | <code>[menu __main __network __wifiip]</code> | Declare this configuration section. |
+| [909](../../../config/options/lcd/sovol-menu-moonraker.cfg#L909) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [910](../../../config/options/lcd/sovol-menu-moonraker.cfg#L910) | <code>name: WiFi IP: {printer.network_status.wifiip}</code> | Set the LCD label: <code>WiFi IP: {printer.network_status.wifiip}</code>. |
+| [911](../../../config/options/lcd/sovol-menu-moonraker.cfg#L911) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
 
 <a id="menu-__main-__network-__wifimac"></a>
 
@@ -1851,10 +1879,10 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [903](../../../config/options/lcd/sovol-menu-moonraker.cfg#L903) | <code>[menu __main __network __wifimac]</code> | Declare this configuration section. |
-| [904](../../../config/options/lcd/sovol-menu-moonraker.cfg#L904) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [905](../../../config/options/lcd/sovol-menu-moonraker.cfg#L905) | <code>name: WiFi MAC: {printer.network_status.wifimac}</code> | Set the LCD label: <code>WiFi MAC: {printer.network_status.wifimac}</code>. |
-| [906](../../../config/options/lcd/sovol-menu-moonraker.cfg#L906) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [913](../../../config/options/lcd/sovol-menu-moonraker.cfg#L913) | <code>[menu __main __network __wifimac]</code> | Declare this configuration section. |
+| [914](../../../config/options/lcd/sovol-menu-moonraker.cfg#L914) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [915](../../../config/options/lcd/sovol-menu-moonraker.cfg#L915) | <code>name: WiFi MAC: {printer.network_status.wifimac}</code> | Set the LCD label: <code>WiFi MAC: {printer.network_status.wifimac}</code>. |
+| [916](../../../config/options/lcd/sovol-menu-moonraker.cfg#L916) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
 
 <a id="menu-__main-__network-__moonraker"></a>
 
@@ -1864,10 +1892,10 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [908](../../../config/options/lcd/sovol-menu-moonraker.cfg#L908) | <code>[menu __main __network __moonraker]</code> | Declare this configuration section. |
-| [909](../../../config/options/lcd/sovol-menu-moonraker.cfg#L909) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [910](../../../config/options/lcd/sovol-menu-moonraker.cfg#L910) | <code>name: Moonraker: {printer.network_status.moonraker_version}</code> | Set the LCD label: <code>Moonraker: {printer.network_status.moonraker_version}</code>. |
-| [911](../../../config/options/lcd/sovol-menu-moonraker.cfg#L911) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [918](../../../config/options/lcd/sovol-menu-moonraker.cfg#L918) | <code>[menu __main __network __moonraker]</code> | Declare this configuration section. |
+| [919](../../../config/options/lcd/sovol-menu-moonraker.cfg#L919) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [920](../../../config/options/lcd/sovol-menu-moonraker.cfg#L920) | <code>name: Moonraker: {printer.network_status.moonraker_version}</code> | Set the LCD label: <code>Moonraker: {printer.network_status.moonraker_version}</code>. |
+| [921](../../../config/options/lcd/sovol-menu-moonraker.cfg#L921) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
 
 <a id="menu-__main-__network-__refresh"></a>
 
@@ -1877,11 +1905,11 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [913](../../../config/options/lcd/sovol-menu-moonraker.cfg#L913) | <code>[menu __main __network __refresh]</code> | Declare this configuration section. |
-| [914](../../../config/options/lcd/sovol-menu-moonraker.cfg#L914) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
-| [915](../../../config/options/lcd/sovol-menu-moonraker.cfg#L915) | <code>name: Refresh network</code> | Set the LCD label: <code>Refresh network</code>. |
-| [916](../../../config/options/lcd/sovol-menu-moonraker.cfg#L916) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [917](../../../config/options/lcd/sovol-menu-moonraker.cfg#L917) | <code>NETWORK_STATUS_REFRESH</code> | Ask the project's network_status extension to refresh network information. The extension implementation is external to these config files; this command alone does not prove its network behavior. |
+| [923](../../../config/options/lcd/sovol-menu-moonraker.cfg#L923) | <code>[menu __main __network __refresh]</code> | Declare this configuration section. |
+| [924](../../../config/options/lcd/sovol-menu-moonraker.cfg#L924) | <code>type: command</code> | Select the LCD item type (disabled hides the item): <code>command</code>. |
+| [925](../../../config/options/lcd/sovol-menu-moonraker.cfg#L925) | <code>name: Refresh network</code> | Set the LCD label: <code>Refresh network</code>. |
+| [926](../../../config/options/lcd/sovol-menu-moonraker.cfg#L926) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [927](../../../config/options/lcd/sovol-menu-moonraker.cfg#L927) | <code>NETWORK_STATUS_REFRESH</code> | Ask the project's network_status extension to refresh network information. The extension implementation is external to these config files; this command alone does not prove its network behavior. |
 
 <a id="menu-__main-__octoprint"></a>
 
@@ -1891,8 +1919,8 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [921](../../../config/options/lcd/sovol-menu-moonraker.cfg#L921) | <code>[menu __main __octoprint]</code> | Declare this configuration section. |
-| [922](../../../config/options/lcd/sovol-menu-moonraker.cfg#L922) | <code>type: disabled</code> | Select the LCD item type (disabled hides the item): <code>disabled</code>. |
+| [931](../../../config/options/lcd/sovol-menu-moonraker.cfg#L931) | <code>[menu __main __octoprint]</code> | Declare this configuration section. |
+| [932](../../../config/options/lcd/sovol-menu-moonraker.cfg#L932) | <code>type: disabled</code> | Select the LCD item type (disabled hides the item): <code>disabled</code>. |
 
 <a id="menu-__main-__temp"></a>
 
@@ -1902,8 +1930,8 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [924](../../../config/options/lcd/sovol-menu-moonraker.cfg#L924) | <code>[menu __main __temp]</code> | Declare this configuration section. |
-| [925](../../../config/options/lcd/sovol-menu-moonraker.cfg#L925) | <code>type: disabled</code> | Select the LCD item type (disabled hides the item): <code>disabled</code>. |
+| [934](../../../config/options/lcd/sovol-menu-moonraker.cfg#L934) | <code>[menu __main __temp]</code> | Declare this configuration section. |
+| [935](../../../config/options/lcd/sovol-menu-moonraker.cfg#L935) | <code>type: disabled</code> | Select the LCD item type (disabled hides the item): <code>disabled</code>. |
 
 <a id="menu-__main-__filament-__hotend0_target"></a>
 
@@ -1913,8 +1941,8 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [927](../../../config/options/lcd/sovol-menu-moonraker.cfg#L927) | <code>[menu __main __filament __hotend0_target]</code> | Declare this configuration section. |
-| [928](../../../config/options/lcd/sovol-menu-moonraker.cfg#L928) | <code>type: disabled</code> | Select the LCD item type (disabled hides the item): <code>disabled</code>. |
+| [937](../../../config/options/lcd/sovol-menu-moonraker.cfg#L937) | <code>[menu __main __filament __hotend0_target]</code> | Declare this configuration section. |
+| [938](../../../config/options/lcd/sovol-menu-moonraker.cfg#L938) | <code>type: disabled</code> | Select the LCD item type (disabled hides the item): <code>disabled</code>. |
 
 <a id="menu-__main-__filament-__loadf"></a>
 
@@ -1924,8 +1952,8 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [930](../../../config/options/lcd/sovol-menu-moonraker.cfg#L930) | <code>[menu __main __filament __loadf]</code> | Declare this configuration section. |
-| [931](../../../config/options/lcd/sovol-menu-moonraker.cfg#L931) | <code>type: disabled</code> | Select the LCD item type (disabled hides the item): <code>disabled</code>. |
+| [940](../../../config/options/lcd/sovol-menu-moonraker.cfg#L940) | <code>[menu __main __filament __loadf]</code> | Declare this configuration section. |
+| [941](../../../config/options/lcd/sovol-menu-moonraker.cfg#L941) | <code>type: disabled</code> | Select the LCD item type (disabled hides the item): <code>disabled</code>. |
 
 <a id="menu-__main-__filament-__loads"></a>
 
@@ -1935,8 +1963,8 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [933](../../../config/options/lcd/sovol-menu-moonraker.cfg#L933) | <code>[menu __main __filament __loads]</code> | Declare this configuration section. |
-| [934](../../../config/options/lcd/sovol-menu-moonraker.cfg#L934) | <code>type: disabled</code> | Select the LCD item type (disabled hides the item): <code>disabled</code>. |
+| [943](../../../config/options/lcd/sovol-menu-moonraker.cfg#L943) | <code>[menu __main __filament __loads]</code> | Declare this configuration section. |
+| [944](../../../config/options/lcd/sovol-menu-moonraker.cfg#L944) | <code>type: disabled</code> | Select the LCD item type (disabled hides the item): <code>disabled</code>. |
 
 <a id="menu-__main-__filament-__unloadf"></a>
 
@@ -1946,8 +1974,8 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [936](../../../config/options/lcd/sovol-menu-moonraker.cfg#L936) | <code>[menu __main __filament __unloadf]</code> | Declare this configuration section. |
-| [937](../../../config/options/lcd/sovol-menu-moonraker.cfg#L937) | <code>type: disabled</code> | Select the LCD item type (disabled hides the item): <code>disabled</code>. |
+| [946](../../../config/options/lcd/sovol-menu-moonraker.cfg#L946) | <code>[menu __main __filament __unloadf]</code> | Declare this configuration section. |
+| [947](../../../config/options/lcd/sovol-menu-moonraker.cfg#L947) | <code>type: disabled</code> | Select the LCD item type (disabled hides the item): <code>disabled</code>. |
 
 <a id="menu-__main-__filament-__unloads"></a>
 
@@ -1957,8 +1985,8 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [939](../../../config/options/lcd/sovol-menu-moonraker.cfg#L939) | <code>[menu __main __filament __unloads]</code> | Declare this configuration section. |
-| [940](../../../config/options/lcd/sovol-menu-moonraker.cfg#L940) | <code>type: disabled</code> | Select the LCD item type (disabled hides the item): <code>disabled</code>. |
+| [949](../../../config/options/lcd/sovol-menu-moonraker.cfg#L949) | <code>[menu __main __filament __unloads]</code> | Declare this configuration section. |
+| [950](../../../config/options/lcd/sovol-menu-moonraker.cfg#L950) | <code>type: disabled</code> | Select the LCD item type (disabled hides the item): <code>disabled</code>. |
 
 <a id="menu-__main-__filament-__feed"></a>
 
@@ -1968,5 +1996,5 @@ LCD item: its type and enable expression below determine whether it is visible a
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [942](../../../config/options/lcd/sovol-menu-moonraker.cfg#L942) | <code>[menu __main __filament __feed]</code> | Declare this configuration section. |
-| [943](../../../config/options/lcd/sovol-menu-moonraker.cfg#L943) | <code>type: disabled</code> | Select the LCD item type (disabled hides the item): <code>disabled</code>. |
+| [952](../../../config/options/lcd/sovol-menu-moonraker.cfg#L952) | <code>[menu __main __filament __feed]</code> | Declare this configuration section. |
+| [953](../../../config/options/lcd/sovol-menu-moonraker.cfg#L953) | <code>type: disabled</code> | Select the LCD item type (disabled hides the item): <code>disabled</code>. |

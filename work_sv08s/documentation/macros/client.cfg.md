@@ -5,11 +5,13 @@ Active in a configured printer entry-point include tree.
 
 [Source file](../../config/macros/client.cfg) · [All files](../README.md) · [Reading guide](../READING_GUIDE.md)
 
-Source text SHA256 (LF-normalized): `370573fb97435d0c94c08deb99304e8658215a567434e658e9a4be15f4214970`.
+Source text SHA256 (LF-normalized): `2a520ab9e3061f541a1da2e3c64e5cea1a5dfb56cb14a7a09bd38c20daa67c81`.
 
 ## Macro and action index
 
 - [gcode_macro _CLIENT_VARIABLE](#gcode_macro-_client_variable)
+- [gcode_macro _THERMAL_GUARD_CHECK](#gcode_macro-_thermal_guard_check)
+- [gcode_macro _SV_THERMAL_PAUSE](#gcode_macro-_sv_thermal_pause)
 - [gcode_macro _SV_PAUSE_SETUP](#gcode_macro-_sv_pause_setup)
 - [gcode_macro _SV_RESUME_CHECK](#gcode_macro-_sv_resume_check)
 - [gcode_macro _SV_CANCEL_CLEANUP](#gcode_macro-_sv_cancel_cleanup)
@@ -53,173 +55,245 @@ Supplies Mainsail's supported parking, pause retraction, sensor, timeout and hoo
 | [19](../../config/macros/client.cfg#L19) | <code>variable_user_cancel_macro: &#x27;_SV_CANCEL_CLEANUP&#x27;</code> | Initialize <code>user_cancel_macro</code> (helper called after Mainsail switches heaters off) to <code>&#x27;_SV_CANCEL_CLEANUP&#x27;</code> at restart; later calls may change it. |
 | [20](../../config/macros/client.cfg#L20) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
 
+<a id="gcode_macro-_thermal_guard_check"></a>
+
+## gcode_macro _THERMAL_GUARD_CHECK
+
+Block heating and recovery while Thermal Guard requires inspection.
+
+| Source line | Code | Plain explanation |
+| --- | --- | --- |
+| [22](../../config/macros/client.cfg#L22) | <code>[gcode_macro _THERMAL_GUARD_CHECK]</code> | Declare this callable macro. |
+| [23](../../config/macros/client.cfg#L23) | <code>description: Block heating and recovery while Thermal Guard requires inspection</code> | Set the help text: <code>Block heating and recovery while Thermal Guard requires inspection</code>. |
+| [24](../../config/macros/client.cfg#L24) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [25](../../config/macros/client.cfg#L25) | <code>{% if &#x27;thermal_guard&#x27; in printer and printer.thermal_guard.recovery_required %}</code> | Reject this action if the optional plugin has latched a fault. The guard permits ordinary operation when the plugin is absent. |
+| [26](../../config/macros/client.cfg#L26) | <code>{action_raise_error(&quot;Thermal fault. Heaters off. Inspect before recovery or cancel.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [27](../../config/macros/client.cfg#L27) | <code>{% endif %}</code> | End this conditional block. |
+
+<a id="gcode_macro-_sv_thermal_pause"></a>
+
+## gcode_macro _SV_THERMAL_PAUSE
+
+Complete a Thermal Guard hold without parking or retracting.
+
+**Calls and state references:** [RESUME](../mainsail.cfg.md#gcode_macro-resume), [_CLIENT_VARIABLE](client.cfg.md#gcode_macro-_client_variable), [_HYPERLAPSE_LOOP](../timelapse.cfg.md#delayed_gcode-_hyperlapse_loop), [_LCD_STATUS_ERROR](../options/lcd/macros.cfg.md#gcode_macro-_lcd_status_error), [_WAIT_TIMELAPSE_RENDER](../timelapse.cfg.md#delayed_gcode-_wait_timelapse_render), [_WAIT_TIMELAPSE_TAKE_FRAME](../timelapse.cfg.md#delayed_gcode-_wait_timelapse_take_frame). Conditional references are not necessarily executed.
+
+| Source line | Code | Plain explanation |
+| --- | --- | --- |
+| [29](../../config/macros/client.cfg#L29) | <code>[gcode_macro _SV_THERMAL_PAUSE]</code> | Declare this callable macro. |
+| [30](../../config/macros/client.cfg#L30) | <code>description: Complete a Thermal Guard hold without parking or retracting</code> | Set the help text: <code>Complete a Thermal Guard hold without parking or retracting</code>. |
+| [31](../../config/macros/client.cfg#L31) | <code>variable_thermal_hold: False</code> | Initialize <code>thermal_hold</code> (keep standby heating disabled for the protected pause until a new ordinary pause) to <code>False</code> at restart; later calls may change it. |
+| [32](../../config/macros/client.cfg#L32) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [33](../../config/macros/client.cfg#L33) | <code>{% if &#x27;thermal_guard&#x27; not in printer or not printer.thermal_guard.recovery_required %}</code> | Select the branch when there is no latched Thermal Guard fault, including when the optional plugin is absent. |
+| [34](../../config/macros/client.cfg#L34) | <code>{action_raise_error(&quot;No active thermal fault.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [35](../../config/macros/client.cfg#L35) | <code>{% endif %}</code> | End this conditional block. |
+| [36](../../config/macros/client.cfg#L36) | <code>TURN_OFF_HEATERS</code> | Set all heater targets to zero. Actual temperatures fall gradually; motors and fans are not disabled by this command. |
+| [37](../../config/macros/client.cfg#L37) | <code>SET_GCODE_VARIABLE MACRO=_SV_THERMAL_PAUSE VARIABLE=thermal_hold VALUE=True</code> | Store <code>True</code> in the named macro's <code>thermal_hold</code> variable for later calls. This changes runtime state, not the config file. |
+| [38](../../config/macros/client.cfg#L38) | <code># These delayed callbacks can otherwise issue the native resume alias.</code> | Comment only; Klipper does not execute this line. |
+| [39](../../config/macros/client.cfg#L39) | <code>UPDATE_DELAYED_GCODE ID=_WAIT_TIMELAPSE_TAKE_FRAME DURATION=0</code> | Cancel the named delayed callback. |
+| [40](../../config/macros/client.cfg#L40) | <code>UPDATE_DELAYED_GCODE ID=_WAIT_TIMELAPSE_RENDER DURATION=0</code> | Cancel the named delayed callback. |
+| [41](../../config/macros/client.cfg#L41) | <code>UPDATE_DELAYED_GCODE ID=_HYPERLAPSE_LOOP DURATION=0</code> | Cancel the named delayed callback. |
+| [42](../../config/macros/client.cfg#L42) | <code>{% if printer.print_stats.state in (&#x27;printing&#x27;, &#x27;paused&#x27;) or printer.pause_resume.is_paused %}</code> | Start a conditional branch: <code>the print state in (&#x27;printing&#x27;, &#x27;paused&#x27;) or the printer is paused</code>. Only a true branch emits its commands. |
+| [43](../../config/macros/client.cfg#L43) | <code>{% if not printer.pause_resume.is_paused %}</code> | Start a conditional branch: <code>not the printer is paused</code>. Only a true branch emits its commands. |
+| [44](../../config/macros/client.cfg#L44) | <code>PAUSE_BASE</code> | Call the original command saved by [PAUSE](../mainsail.cfg.md#gcode_macro-pause); bypass that macro wrapper. |
+| [45](../../config/macros/client.cfg#L45) | <code>{% set saved = printer.thermal_guard.fault.target %}</code> | Retain the old target as metadata for a later supervised recovery. Neither this assignment nor entering pause requests heat. |
+| [46](../../config/macros/client.cfg#L46) | <code># No park retract occurred, so skip Mainsail&#x27;s matching prime.</code> | Comment only; Klipper does not execute this line. |
+| [47](../../config/macros/client.cfg#L47) | <code>SET_GCODE_VARIABLE MACRO=_CLIENT_VARIABLE VARIABLE=unretract VALUE=0.0</code> | Suppress the Mainsail prime because this pause made no retract. |
+| [48](../../config/macros/client.cfg#L48) | <code>{% else %}</code> | Otherwise use this branch. |
+| [49](../../config/macros/client.cfg#L49) | <code>{% set saved = printer[&#x27;gcode_macro RESUME&#x27;].last_extruder_temp.temp %}</code> | Calculate local <code>saved</code> from <code>the stored state of RESUME.last_extruder_temp.temp</code>. It lasts for this evaluation only. |
+| [50](../../config/macros/client.cfg#L50) | <code>{% endif %}</code> | End this conditional block. |
+| [51](../../config/macros/client.cfg#L51) | <code>SET_GCODE_VARIABLE MACRO=RESUME VARIABLE=last_extruder_temp VALUE=&quot;{{&#x27;restore&#x27;: False, &#x27;temp&#x27;: saved}}&quot;</code> | Store <code>&quot;{{&#x27;restore&#x27;: False, &#x27;temp&#x27;: saved}}&quot;</code> in the named macro's <code>last_extruder_temp</code> variable for later calls. This changes runtime state, not the config file. |
+| [52](../../config/macros/client.cfg#L52) | <code>{% endif %}</code> | End this conditional block. |
+| [53](../../config/macros/client.cfg#L53) | <code>_LCD_STATUS_ERROR</code> | Run [_LCD_STATUS_ERROR](../options/lcd/macros.cfg.md#gcode_macro-_lcd_status_error), which is evaluated separately when reached. Use its default arguments. |
+| [54](../../config/macros/client.cfg#L54) | <code>M117 Thermal fault - inspect</code> | Set the printer/LCD status message to the following text; an empty message clears it. |
+
 <a id="gcode_macro-_sv_pause_setup"></a>
 
 ## gcode_macro _SV_PAUSE_SETUP
 
-Mainsail calls this after saving the nozzle target and entering pause. Preserve that temperature value while disabling Mainsail's early restoration flag, so the sensor-first resume hook owns reheating, then set the LCD yellow.
+Preserve the saved target and disable early automatic restoration. Block a latched thermal fault before ordinary parking. A new ordinary pause resets the prior thermal hold marker and restores the standard 1 mm prime. Set the LCD yellow.
 
-**Calls and state references:** [RESUME](../mainsail.cfg.md#gcode_macro-resume), [_LCD_STATUS_PAUSED](../options/lcd/macros.cfg.md#gcode_macro-_lcd_status_paused). Conditional references are not necessarily executed.
+**Calls and state references:** [RESUME](../mainsail.cfg.md#gcode_macro-resume), [_CLIENT_VARIABLE](client.cfg.md#gcode_macro-_client_variable), [_LCD_STATUS_PAUSED](../options/lcd/macros.cfg.md#gcode_macro-_lcd_status_paused), [_SV_THERMAL_PAUSE](client.cfg.md#gcode_macro-_sv_thermal_pause), [_THERMAL_GUARD_CHECK](client.cfg.md#gcode_macro-_thermal_guard_check). Conditional references are not necessarily executed.
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [22](../../config/macros/client.cfg#L22) | <code>[gcode_macro _SV_PAUSE_SETUP]</code> | Declare this callable macro. |
-| [23](../../config/macros/client.cfg#L23) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [24](../../config/macros/client.cfg#L24) | <code># Preserve Mainsail&#x27;s saved target but move restoration behind its</code> | Comment only; Klipper does not execute this line. |
-| [25](../../config/macros/client.cfg#L25) | <code># filament gate and the pilot resume hook.</code> | Comment only; Klipper does not execute this line. |
-| [26](../../config/macros/client.cfg#L26) | <code>SET_GCODE_VARIABLE MACRO=RESUME VARIABLE=last_extruder_temp VALUE=&quot;{{&#x27;restore&#x27;: False, &#x27;temp&#x27;: printer[&#x27;gcode_macro RESUME&#x27;].last_extruder_temp.temp}}&quot;</code> | Store <code>&quot;{{&#x27;restore&#x27;: False, &#x27;temp&#x27;: printer[&#x27;gcode_macro RESUME&#x27;].last_extruder_temp.temp}}&quot;</code> in the named macro's <code>last_extruder_temp</code> variable for later calls. This changes runtime state, not the config file. |
-| [27](../../config/macros/client.cfg#L27) | <code>_LCD_STATUS_PAUSED</code> | Run [_LCD_STATUS_PAUSED](../options/lcd/macros.cfg.md#gcode_macro-_lcd_status_paused), which is evaluated separately when reached. Use its default arguments. |
+| [56](../../config/macros/client.cfg#L56) | <code>[gcode_macro _SV_PAUSE_SETUP]</code> | Declare this callable macro. |
+| [57](../../config/macros/client.cfg#L57) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [58](../../config/macros/client.cfg#L58) | <code># Preserve Mainsail&#x27;s saved target but move restoration behind its</code> | Comment only; Klipper does not execute this line. |
+| [59](../../config/macros/client.cfg#L59) | <code># filament gate and the pilot resume hook.</code> | Comment only; Klipper does not execute this line. |
+| [60](../../config/macros/client.cfg#L60) | <code>SET_GCODE_VARIABLE MACRO=RESUME VARIABLE=last_extruder_temp VALUE=&quot;{{&#x27;restore&#x27;: False, &#x27;temp&#x27;: printer[&#x27;gcode_macro RESUME&#x27;].last_extruder_temp.temp}}&quot;</code> | Store <code>&quot;{{&#x27;restore&#x27;: False, &#x27;temp&#x27;: printer[&#x27;gcode_macro RESUME&#x27;].last_extruder_temp.temp}}&quot;</code> in the named macro's <code>last_extruder_temp</code> variable for later calls. This changes runtime state, not the config file. |
+| [61](../../config/macros/client.cfg#L61) | <code>_THERMAL_GUARD_CHECK</code> | Run [_THERMAL_GUARD_CHECK](client.cfg.md#gcode_macro-_thermal_guard_check), which is evaluated separately when reached. Use its default arguments. |
+| [62](../../config/macros/client.cfg#L62) | <code>{% if printer[&#x27;gcode_macro _SV_THERMAL_PAUSE&#x27;].thermal_hold %}</code> | Start a conditional branch: <code>the stored state of _SV_THERMAL_PAUSE.thermal_hold</code>. Only a true branch emits its commands. |
+| [63](../../config/macros/client.cfg#L63) | <code>SET_GCODE_VARIABLE MACRO=_SV_THERMAL_PAUSE VARIABLE=thermal_hold VALUE=False</code> | Store <code>False</code> in the named macro's <code>thermal_hold</code> variable for later calls. This changes runtime state, not the config file. |
+| [64](../../config/macros/client.cfg#L64) | <code>SET_GCODE_VARIABLE MACRO=_CLIENT_VARIABLE VARIABLE=unretract VALUE=1.0</code> | Store <code>1.0</code> in the named macro's <code>unretract</code> variable for later calls. This changes runtime state, not the config file. |
+| [65](../../config/macros/client.cfg#L65) | <code>{% endif %}</code> | End this conditional block. |
+| [66](../../config/macros/client.cfg#L66) | <code>_LCD_STATUS_PAUSED</code> | Run [_LCD_STATUS_PAUSED](../options/lcd/macros.cfg.md#gcode_macro-_lcd_status_paused), which is evaluated separately when reached. Use its default arguments. |
 
 <a id="gcode_macro-_sv_resume_check"></a>
 
 ## gcode_macro _SV_RESUME_CHECK
 
-Mainsail resume hook: reject missing pause, lost homing, absent filament or an unconfirmed Load Filament operation before heating. During M600 recovery, validate and wait for the filament-change snapshot; otherwise use Mainsail's saved pre-pause target. This prevents a repeated PAUSE at the loading temperature from lowering the recovery target. After M600, enable E, add 2mm and reset change state; Mainsail then adds its ordinary 1mm for a total 3mm prime. A successful check sets the LCD blue before return motion.
+Check pause, homing, filament and load status. Check Thermal Guard immediately before and after waiting for the saved nozzle target. A filament change uses its original target and adds 2 mm before the ordinary Mainsail prime. A protective pause skips the ordinary prime when no retract occurred. Set the LCD blue after the checks pass.
 
-**Calls and state references:** [RESUME](../mainsail.cfg.md#gcode_macro-resume), [_CLIENT_EXTRUDE](../mainsail.cfg.md#gcode_macro-_client_extrude), [_FILAMENT_CHANGE](filament.cfg.md#gcode_macro-_filament_change), [_FILAMENT_LOAD](filament.cfg.md#gcode_macro-_filament_load), [_LCD_STATUS_PRINTING](../options/lcd/macros.cfg.md#gcode_macro-_lcd_status_printing), [_RESET_FILAMENT_CHANGE](filament.cfg.md#gcode_macro-_reset_filament_change). Conditional references are not necessarily executed.
+**Calls and state references:** [RESUME](../mainsail.cfg.md#gcode_macro-resume), [_CLIENT_EXTRUDE](../mainsail.cfg.md#gcode_macro-_client_extrude), [_FILAMENT_CHANGE](filament.cfg.md#gcode_macro-_filament_change), [_FILAMENT_LOAD](filament.cfg.md#gcode_macro-_filament_load), [_LCD_STATUS_PRINTING](../options/lcd/macros.cfg.md#gcode_macro-_lcd_status_printing), [_RESET_FILAMENT_CHANGE](filament.cfg.md#gcode_macro-_reset_filament_change), [_THERMAL_GUARD_CHECK](client.cfg.md#gcode_macro-_thermal_guard_check). Conditional references are not necessarily executed.
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [29](../../config/macros/client.cfg#L29) | <code>[gcode_macro _SV_RESUME_CHECK]</code> | Declare this callable macro. |
-| [30](../../config/macros/client.cfg#L30) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [31](../../config/macros/client.cfg#L31) | <code>{% if not printer.pause_resume.is_paused %}</code> | Start a conditional branch: <code>not the printer is paused</code>. Only a true branch emits its commands. |
-| [32](../../config/macros/client.cfg#L32) | <code>{action_raise_error(&quot;There is no paused print to resume.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [33](../../config/macros/client.cfg#L33) | <code>{% endif %}</code> | End this conditional block. |
-| [34](../../config/macros/client.cfg#L34) | <code>{% if &#x27;xyz&#x27; not in printer.toolhead.homed_axes %}</code> | Start a conditional branch: <code>&#x27;xyz&#x27; not in the set of homed axes</code>. Only a true branch emits its commands. |
-| [35](../../config/macros/client.cfg#L35) | <code>{action_raise_error(&quot;Resume unavailable: position was lost. Cancel the print.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [36](../../config/macros/client.cfg#L36) | <code>{% endif %}</code> | End this conditional block. |
-| [37](../../config/macros/client.cfg#L37) | <code>{% set sensor = printer[&#x27;filament_switch_sensor filament_sensor&#x27;] %}</code> | Calculate local <code>sensor</code> from <code>printer[&#x27;filament_switch_sensor filament_sensor&#x27;]</code>. It lasts for this evaluation only. |
-| [38](../../config/macros/client.cfg#L38) | <code>{% if sensor.enabled and not sensor.filament_detected %}</code> | If filament monitoring is enabled but no filament is detected, enter the error branch. A deliberately disabled sensor does not block this resume or confirmation check. |
-| [39](../../config/macros/client.cfg#L39) | <code>{action_raise_error(&quot;Resume blocked: load filament and confirm it before resuming.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [40](../../config/macros/client.cfg#L40) | <code>{% endif %}</code> | End this conditional block. |
-| [41](../../config/macros/client.cfg#L41) | <code>{% if printer[&#x27;gcode_macro _FILAMENT_LOAD&#x27;].active %}</code> | Start a conditional branch: <code>the stored state of _FILAMENT_LOAD.active</code>. Only a true branch emits its commands. |
-| [42](../../config/macros/client.cfg#L42) | <code>{action_raise_error(&quot;Resume blocked: confirm or cancel the active Load Filament operation.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [43](../../config/macros/client.cfg#L43) | <code>{% endif %}</code> | End this conditional block. |
-| [44](../../config/macros/client.cfg#L44) | <code>{% set change = printer[&#x27;gcode_macro _FILAMENT_CHANGE&#x27;] %}</code> | Calculate local <code>change</code> from <code>the stored state of _FILAMENT_CHANGE</code>. It lasts for this evaluation only. |
-| [45](../../config/macros/client.cfg#L45) | <code>{% set resume_temperature = change.resume_target&#124;float if change.active</code> | Begin a multi-line template expression: <code>set resume_temperature = change.resume_target as a decimal if change.active</code>. Its continuation lines complete the same expression before any commands execute. |
-| [46](../../config/macros/client.cfg#L46) | <code>else printer[&#x27;gcode_macro RESUME&#x27;].last_extruder_temp.temp&#124;float %}</code> | Continue the expression or value started above: <code>else the stored state of RESUME.last_extruder_temp.temp as a decimal %}</code>. This is not a separate G-code command. |
-| [47](../../config/macros/client.cfg#L47) | <code>{% if resume_temperature &lt; printer.configfile.settings.extruder.min_extrude_temp %}</code> | Start a conditional branch: <code>resume_temperature &lt; the loaded settings (including defaults).extruder.min_extrude_temp</code>. Only a true branch emits its commands. |
-| [48](../../config/macros/client.cfg#L48) | <code>{action_raise_error(&quot;Resume unavailable: the saved nozzle target is below extrusion temperature.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [49](../../config/macros/client.cfg#L49) | <code>{% endif %}</code> | End this conditional block. |
-| [50](../../config/macros/client.cfg#L50) | <code>M109 S{resume_temperature}</code> | Set the nozzle target using <code>{resume_temperature}</code> °C; zero turns its heater off. Wait for the requested temperature. |
-| [51](../../config/macros/client.cfg#L51) | <code>{% if change.active %}</code> | Start a conditional branch: <code>change.active</code>. Only a true branch emits its commands. |
-| [52](../../config/macros/client.cfg#L52) | <code>SET_STEPPER_ENABLE STEPPER=extruder ENABLE=1</code> | Enable holding/drive power for the selected motor. |
-| [53](../../config/macros/client.cfg#L53) | <code># Mainsail adds its normal 1mm after this hook: 2 + 1 = 3mm.</code> | Comment only; Klipper does not execute this line. |
-| [54](../../config/macros/client.cfg#L54) | <code>_CLIENT_EXTRUDE LENGTH=2 SPEED=2.5</code> | Run [_CLIENT_EXTRUDE](../mainsail.cfg.md#gcode_macro-_client_extrude), which is evaluated separately when reached. Forward <code>LENGTH=2 SPEED=2.5</code>. |
-| [55](../../config/macros/client.cfg#L55) | <code>_RESET_FILAMENT_CHANGE</code> | Run [_RESET_FILAMENT_CHANGE](filament.cfg.md#gcode_macro-_reset_filament_change), which is evaluated separately when reached. Use its default arguments. |
-| [56](../../config/macros/client.cfg#L56) | <code>{% endif %}</code> | End this conditional block. |
-| [57](../../config/macros/client.cfg#L57) | <code>_LCD_STATUS_PRINTING</code> | Run [_LCD_STATUS_PRINTING](../options/lcd/macros.cfg.md#gcode_macro-_lcd_status_printing), which is evaluated separately when reached. Use its default arguments. |
+| [68](../../config/macros/client.cfg#L68) | <code>[gcode_macro _SV_RESUME_CHECK]</code> | Declare this callable macro. |
+| [69](../../config/macros/client.cfg#L69) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [70](../../config/macros/client.cfg#L70) | <code>{% if not printer.pause_resume.is_paused %}</code> | Start a conditional branch: <code>not the printer is paused</code>. Only a true branch emits its commands. |
+| [71](../../config/macros/client.cfg#L71) | <code>{action_raise_error(&quot;There is no paused print to resume.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [72](../../config/macros/client.cfg#L72) | <code>{% endif %}</code> | End this conditional block. |
+| [73](../../config/macros/client.cfg#L73) | <code>{% if &#x27;xyz&#x27; not in printer.toolhead.homed_axes %}</code> | Start a conditional branch: <code>&#x27;xyz&#x27; not in the set of homed axes</code>. Only a true branch emits its commands. |
+| [74](../../config/macros/client.cfg#L74) | <code>{action_raise_error(&quot;Resume unavailable: position was lost. Cancel the print.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [75](../../config/macros/client.cfg#L75) | <code>{% endif %}</code> | End this conditional block. |
+| [76](../../config/macros/client.cfg#L76) | <code>{% set sensor = printer[&#x27;filament_switch_sensor filament_sensor&#x27;] %}</code> | Calculate local <code>sensor</code> from <code>printer[&#x27;filament_switch_sensor filament_sensor&#x27;]</code>. It lasts for this evaluation only. |
+| [77](../../config/macros/client.cfg#L77) | <code>{% if sensor.enabled and not sensor.filament_detected %}</code> | If filament monitoring is enabled but no filament is detected, enter the error branch. A deliberately disabled sensor does not block this resume or confirmation check. |
+| [78](../../config/macros/client.cfg#L78) | <code>{action_raise_error(&quot;Resume blocked: load filament and confirm it before resuming.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [79](../../config/macros/client.cfg#L79) | <code>{% endif %}</code> | End this conditional block. |
+| [80](../../config/macros/client.cfg#L80) | <code>{% if printer[&#x27;gcode_macro _FILAMENT_LOAD&#x27;].active %}</code> | Start a conditional branch: <code>the stored state of _FILAMENT_LOAD.active</code>. Only a true branch emits its commands. |
+| [81](../../config/macros/client.cfg#L81) | <code>{action_raise_error(&quot;Resume blocked: confirm or cancel the active Load Filament operation.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [82](../../config/macros/client.cfg#L82) | <code>{% endif %}</code> | End this conditional block. |
+| [83](../../config/macros/client.cfg#L83) | <code>{% set change = printer[&#x27;gcode_macro _FILAMENT_CHANGE&#x27;] %}</code> | Calculate local <code>change</code> from <code>the stored state of _FILAMENT_CHANGE</code>. It lasts for this evaluation only. |
+| [84](../../config/macros/client.cfg#L84) | <code>{% set resume_temperature = change.resume_target&#124;float if change.active</code> | Begin a multi-line template expression: <code>set resume_temperature = change.resume_target as a decimal if change.active</code>. Its continuation lines complete the same expression before any commands execute. |
+| [85](../../config/macros/client.cfg#L85) | <code>else printer[&#x27;gcode_macro RESUME&#x27;].last_extruder_temp.temp&#124;float %}</code> | Continue the expression or value started above: <code>else the stored state of RESUME.last_extruder_temp.temp as a decimal %}</code>. This is not a separate G-code command. |
+| [86](../../config/macros/client.cfg#L86) | <code>{% if resume_temperature &lt; printer.configfile.settings.extruder.min_extrude_temp %}</code> | Start a conditional branch: <code>resume_temperature &lt; the loaded settings (including defaults).extruder.min_extrude_temp</code>. Only a true branch emits its commands. |
+| [87](../../config/macros/client.cfg#L87) | <code>{action_raise_error(&quot;Resume unavailable: the saved nozzle target is below extrusion temperature.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [88](../../config/macros/client.cfg#L88) | <code>{% endif %}</code> | End this conditional block. |
+| [89](../../config/macros/client.cfg#L89) | <code>_THERMAL_GUARD_CHECK</code> | Run [_THERMAL_GUARD_CHECK](client.cfg.md#gcode_macro-_thermal_guard_check), which is evaluated separately when reached. Use its default arguments. |
+| [90](../../config/macros/client.cfg#L90) | <code>M109 S{resume_temperature}</code> | Set the nozzle target using <code>{resume_temperature}</code> °C; zero turns its heater off. Wait for the requested temperature. |
+| [91](../../config/macros/client.cfg#L91) | <code>_THERMAL_GUARD_CHECK</code> | Run [_THERMAL_GUARD_CHECK](client.cfg.md#gcode_macro-_thermal_guard_check), which is evaluated separately when reached. Use its default arguments. |
+| [92](../../config/macros/client.cfg#L92) | <code>{% if change.active %}</code> | Start a conditional branch: <code>change.active</code>. Only a true branch emits its commands. |
+| [93](../../config/macros/client.cfg#L93) | <code>SET_STEPPER_ENABLE STEPPER=extruder ENABLE=1</code> | Enable holding/drive power for the selected motor. |
+| [94](../../config/macros/client.cfg#L94) | <code># Mainsail adds its normal 1mm after this hook: 2 + 1 = 3mm.</code> | Comment only; Klipper does not execute this line. |
+| [95](../../config/macros/client.cfg#L95) | <code>_CLIENT_EXTRUDE LENGTH=2 SPEED=2.5</code> | Run [_CLIENT_EXTRUDE](../mainsail.cfg.md#gcode_macro-_client_extrude), which is evaluated separately when reached. Forward <code>LENGTH=2 SPEED=2.5</code>. |
+| [96](../../config/macros/client.cfg#L96) | <code>_RESET_FILAMENT_CHANGE</code> | Run [_RESET_FILAMENT_CHANGE](filament.cfg.md#gcode_macro-_reset_filament_change), which is evaluated separately when reached. Use its default arguments. |
+| [97](../../config/macros/client.cfg#L97) | <code>{% endif %}</code> | End this conditional block. |
+| [98](../../config/macros/client.cfg#L98) | <code>_LCD_STATUS_PRINTING</code> | Run [_LCD_STATUS_PRINTING](../options/lcd/macros.cfg.md#gcode_macro-_lcd_status_printing), which is evaluated separately when reached. Use its default arguments. |
 
 <a id="gcode_macro-_sv_cancel_cleanup"></a>
 
 ## gcode_macro _SV_CANCEL_CLEANUP
 
-Mainsail calls this after disabling its generic retract and switching heater targets off. It disables filament runout event handling for subsequent idle motion, sets the LCD red, waits for queued motion, performs the same guarded 15mm hot retract as END_PRINT unless M600 already unloaded, parks if homed, stops part/exhaust fans, clears mesh and filament-change state, then disables motors. Virtual-SD errors route through cancellation and therefore also set red when Klipper can still execute macros.
+Disable runout events, set the LCD red and wait for queued motion. During a latched thermal fault skip both retract and parking. Otherwise retract 15 mm when hot unless M600 already unloaded, and park if homed. Stop part and exhaust fans, clear mesh and filament state, then disable motors. This hook leaves any thermal latch in place.
 
 **Calls and state references:** [_ALL_FAN_OFF](sovol-macros.cfg.md#gcode_macro-_all_fan_off), [_CLIENT_RETRACT](../mainsail.cfg.md#gcode_macro-_client_retract), [_END_PRINT_PARK](client.cfg.md#gcode_macro-_end_print_park), [_FILAMENT_CHANGE](filament.cfg.md#gcode_macro-_filament_change), [_LCD_STATUS_ERROR](../options/lcd/macros.cfg.md#gcode_macro-_lcd_status_error), [_RESET_FILAMENT_CHANGE](filament.cfg.md#gcode_macro-_reset_filament_change). Conditional references are not necessarily executed.
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [59](../../config/macros/client.cfg#L59) | <code>[gcode_macro _SV_CANCEL_CLEANUP]</code> | Declare this callable macro. |
-| [60](../../config/macros/client.cfg#L60) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [61](../../config/macros/client.cfg#L61) | <code>SET_FILAMENT_SENSOR SENSOR=filament_sensor ENABLE=0</code> | Enable or disable event handling for the named filament sensor. Detection status continues updating while disabled; this project disables events while idle and enables them only for a validated print lifecycle. |
-| [62](../../config/macros/client.cfg#L62) | <code>_LCD_STATUS_ERROR</code> | Run [_LCD_STATUS_ERROR](../options/lcd/macros.cfg.md#gcode_macro-_lcd_status_error), which is evaluated separately when reached. Use its default arguments. |
-| [63](../../config/macros/client.cfg#L63) | <code>M400</code> | Wait until queued movement has completed before continuing. |
-| [64](../../config/macros/client.cfg#L64) | <code>{% if not printer[&#x27;gcode_macro _FILAMENT_CHANGE&#x27;].active %}</code> | Select this branch when an M600 unload has not already completed, avoiding an additional end-of-print retract after unloading. |
-| [65](../../config/macros/client.cfg#L65) | <code>_CLIENT_RETRACT LENGTH=15 SPEED=45</code> | Run [_CLIENT_RETRACT](../mainsail.cfg.md#gcode_macro-_client_retract), which is evaluated separately when reached. Forward <code>LENGTH=15 SPEED=45</code>. |
-| [66](../../config/macros/client.cfg#L66) | <code>{% endif %}</code> | End this conditional block. |
-| [67](../../config/macros/client.cfg#L67) | <code>_END_PRINT_PARK</code> | Run [_END_PRINT_PARK](client.cfg.md#gcode_macro-_end_print_park), which is evaluated separately when reached. Use its default arguments. |
-| [68](../../config/macros/client.cfg#L68) | <code>_ALL_FAN_OFF</code> | Run [_ALL_FAN_OFF](sovol-macros.cfg.md#gcode_macro-_all_fan_off), which is evaluated separately when reached. Use its default arguments. |
-| [69](../../config/macros/client.cfg#L69) | <code>BED_MESH_CLEAR</code> | Remove the currently applied bed mesh from movement compensation; do not erase saved profiles. |
-| [70](../../config/macros/client.cfg#L70) | <code>_RESET_FILAMENT_CHANGE</code> | Run [_RESET_FILAMENT_CHANGE](filament.cfg.md#gcode_macro-_reset_filament_change), which is evaluated separately when reached. Use its default arguments. |
-| [71](../../config/macros/client.cfg#L71) | <code>M84</code> | Disable all stepper motors, including the extruder; XYZ position can no longer be trusted as homed. |
+| [100](../../config/macros/client.cfg#L100) | <code>[gcode_macro _SV_CANCEL_CLEANUP]</code> | Declare this callable macro. |
+| [101](../../config/macros/client.cfg#L101) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [102](../../config/macros/client.cfg#L102) | <code>SET_FILAMENT_SENSOR SENSOR=filament_sensor ENABLE=0</code> | Enable or disable event handling for the named filament sensor. Detection status continues updating while disabled; this project disables events while idle and enables them only for a validated print lifecycle. |
+| [103](../../config/macros/client.cfg#L103) | <code>_LCD_STATUS_ERROR</code> | Run [_LCD_STATUS_ERROR](../options/lcd/macros.cfg.md#gcode_macro-_lcd_status_error), which is evaluated separately when reached. Use its default arguments. |
+| [104](../../config/macros/client.cfg#L104) | <code>M400</code> | Wait until queued movement has completed before continuing. |
+| [105](../../config/macros/client.cfg#L105) | <code>{% if &#x27;thermal_guard&#x27; not in printer or not printer.thermal_guard.recovery_required %}</code> | Select the branch when there is no latched Thermal Guard fault, including when the optional plugin is absent. |
+| [106](../../config/macros/client.cfg#L106) | <code>{% if not printer[&#x27;gcode_macro _FILAMENT_CHANGE&#x27;].active %}</code> | Select this branch when an M600 unload has not already completed, avoiding an additional end-of-print retract after unloading. |
+| [107](../../config/macros/client.cfg#L107) | <code>_CLIENT_RETRACT LENGTH=15 SPEED=45</code> | Run [_CLIENT_RETRACT](../mainsail.cfg.md#gcode_macro-_client_retract), which is evaluated separately when reached. Forward <code>LENGTH=15 SPEED=45</code>. |
+| [108](../../config/macros/client.cfg#L108) | <code>{% endif %}</code> | End this conditional block. |
+| [109](../../config/macros/client.cfg#L109) | <code>_END_PRINT_PARK</code> | Run [_END_PRINT_PARK](client.cfg.md#gcode_macro-_end_print_park), which is evaluated separately when reached. Use its default arguments. |
+| [110](../../config/macros/client.cfg#L110) | <code>{% endif %}</code> | End this conditional block. |
+| [111](../../config/macros/client.cfg#L111) | <code>_ALL_FAN_OFF</code> | Run [_ALL_FAN_OFF](sovol-macros.cfg.md#gcode_macro-_all_fan_off), which is evaluated separately when reached. Use its default arguments. |
+| [112](../../config/macros/client.cfg#L112) | <code>BED_MESH_CLEAR</code> | Remove the currently applied bed mesh from movement compensation; do not erase saved profiles. |
+| [113](../../config/macros/client.cfg#L113) | <code>_RESET_FILAMENT_CHANGE</code> | Run [_RESET_FILAMENT_CHANGE](filament.cfg.md#gcode_macro-_reset_filament_change), which is evaluated separately when reached. Use its default arguments. |
+| [114](../../config/macros/client.cfg#L114) | <code>M84</code> | Disable all stepper motors, including the extruder; XYZ position can no longer be trusted as homed. |
 
 <a id="gcode_macro-_idle_timeout"></a>
 
 ## gcode_macro _IDLE_TIMEOUT
 
-After the extended pause timeout, keep the bed target and all motors energized, reduce only the nozzle target to 175C, and report standby status. The pause hook retained the pre-pause nozzle target, and the sensor-first resume hook waits for it before prime and return motion. When not paused, shut down all heaters and motors normally. The timeout duration is configured elsewhere, not in this macro.
+A thermal fault keeps all heater targets at zero. A thermal pause continues to skip standby reheating after inspection. Preserve motor hold while paused. Ordinary pauses use a 175 °C nozzle standby and keep the bed target. A normal idle timeout turns heaters and motors off.
+
+**Calls and state references:** [_SV_THERMAL_PAUSE](client.cfg.md#gcode_macro-_sv_thermal_pause). Conditional references are not necessarily executed.
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [73](../../config/macros/client.cfg#L73) | <code>[gcode_macro _IDLE_TIMEOUT]</code> | Declare this callable macro. |
-| [74](../../config/macros/client.cfg#L74) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [75](../../config/macros/client.cfg#L75) | <code>{% if printer.pause_resume.is_paused %}</code> | Start a conditional branch: <code>the printer is paused</code>. Only a true branch emits its commands. |
-| [76](../../config/macros/client.cfg#L76) | <code># Preserve the bed and trusted XYZ position during an extended pause.</code> | Comment only; Klipper does not execute this line. |
-| [77](../../config/macros/client.cfg#L77) | <code># The pause hook preserved the print target; the resume hook restores</code> | Comment only; Klipper does not execute this line. |
-| [78](../../config/macros/client.cfg#L78) | <code># it with M109 after filament and load-confirmation checks.</code> | Comment only; Klipper does not execute this line. |
-| [79](../../config/macros/client.cfg#L79) | <code>M104 S175</code> | Set the nozzle target using <code>175</code> °C; zero turns its heater off. Continue without waiting for temperature. |
-| [80](../../config/macros/client.cfg#L80) | <code>RESPOND TYPE=echo MSG=&quot;Pause standby: bed and motors remain on; nozzle target reduced to 175C.&quot;</code> | Send the specified message or UI action to the console/client. TYPE selects normal, error or command output. |
-| [81](../../config/macros/client.cfg#L81) | <code>{% else %}</code> | Otherwise use this branch. |
-| [82](../../config/macros/client.cfg#L82) | <code>TURN_OFF_HEATERS</code> | Set all heater targets to zero. Actual temperatures fall gradually; motors and fans are not disabled by this command. |
-| [83](../../config/macros/client.cfg#L83) | <code>M84</code> | Disable all stepper motors, including the extruder; XYZ position can no longer be trusted as homed. |
-| [84](../../config/macros/client.cfg#L84) | <code>{% endif %}</code> | End this conditional block. |
+| [116](../../config/macros/client.cfg#L116) | <code>[gcode_macro _IDLE_TIMEOUT]</code> | Declare this callable macro. |
+| [117](../../config/macros/client.cfg#L117) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [118](../../config/macros/client.cfg#L118) | <code>{% if (&#x27;thermal_guard&#x27; in printer and printer.thermal_guard.recovery_required)</code> | Begin a multi-line template expression: <code>if (&#x27;thermal_guard&#x27; in printer and printer.thermal_guard.recovery_required)</code>. Its continuation lines complete the same expression before any commands execute. |
+| [119](../../config/macros/client.cfg#L119) | <code>or (printer.pause_resume.is_paused and printer[&#x27;gcode_macro _SV_THERMAL_PAUSE&#x27;].thermal_hold) %}</code> | Continue the expression or value started above: <code>or (the printer is paused and the stored state of _SV_THERMAL_PAUSE.thermal_hold) %}</code>. This is not a separate G-code command. |
+| [120](../../config/macros/client.cfg#L120) | <code>TURN_OFF_HEATERS</code> | Set all heater targets to zero. Actual temperatures fall gradually; motors and fans are not disabled by this command. |
+| [121](../../config/macros/client.cfg#L121) | <code>{% if not printer.pause_resume.is_paused %}</code> | Start a conditional branch: <code>not the printer is paused</code>. Only a true branch emits its commands. |
+| [122](../../config/macros/client.cfg#L122) | <code>M84</code> | Disable all stepper motors, including the extruder; XYZ position can no longer be trusted as homed. |
+| [123](../../config/macros/client.cfg#L123) | <code>{% endif %}</code> | End this conditional block. |
+| [124](../../config/macros/client.cfg#L124) | <code>M117 Thermal fault - heaters off</code> | Set the printer/LCD status message to the following text; an empty message clears it. |
+| [125](../../config/macros/client.cfg#L125) | <code>{% elif printer.pause_resume.is_paused %}</code> | Otherwise test: <code>the printer is paused</code>. Only a true branch emits its commands. |
+| [126](../../config/macros/client.cfg#L126) | <code># Preserve the bed and trusted XYZ position during an extended pause.</code> | Comment only; Klipper does not execute this line. |
+| [127](../../config/macros/client.cfg#L127) | <code># The pause hook preserved the print target; the resume hook restores</code> | Comment only; Klipper does not execute this line. |
+| [128](../../config/macros/client.cfg#L128) | <code># it with M109 after filament and load-confirmation checks.</code> | Comment only; Klipper does not execute this line. |
+| [129](../../config/macros/client.cfg#L129) | <code>M104 S175</code> | Set the nozzle target using <code>175</code> °C; zero turns its heater off. Continue without waiting for temperature. |
+| [130](../../config/macros/client.cfg#L130) | <code>RESPOND TYPE=echo MSG=&quot;Pause standby: bed and motors remain on; nozzle target reduced to 175C.&quot;</code> | Send the specified message or UI action to the console/client. TYPE selects normal, error or command output. |
+| [131](../../config/macros/client.cfg#L131) | <code>{% else %}</code> | Otherwise use this branch. |
+| [132](../../config/macros/client.cfg#L132) | <code>TURN_OFF_HEATERS</code> | Set all heater targets to zero. Actual temperatures fall gradually; motors and fans are not disabled by this command. |
+| [133](../../config/macros/client.cfg#L133) | <code>M84</code> | Disable all stepper motors, including the extruder; XYZ position can no longer be trusted as homed. |
+| [134](../../config/macros/client.cfg#L134) | <code>{% endif %}</code> | End this conditional block. |
 
 <a id="gcode_macro-m600"></a>
 
 ## gcode_macro M600
 
-Rejects repeated changes and unhomed use. Before changing the heater target, snapshots the original print target from Mainsail when already paused or directly from the extruder for a manual unpaused call. Suppresses the ordinary pause retract when it owns the pause, pauses/parks if needed, heats, then unloads and releases E. The filament sensor automatically calls it after its runout pause; the operator then uses Load Filament before RESUME.
+Check homing, change state and the thermal latch before saving a temperature or pausing. Save the pre-change target, suppress the normal retract, pause if needed, heat to the loading temperature and unload. Native runout may already have paused.
 
-**Calls and state references:** [PAUSE](../mainsail.cfg.md#gcode_macro-pause), [RESUME](../mainsail.cfg.md#gcode_macro-resume), [_CLIENT_VARIABLE](client.cfg.md#gcode_macro-_client_variable), [_FILAMENT_CHANGE](filament.cfg.md#gcode_macro-_filament_change), [_FILAMENT_CHANGE_UNLOAD](filament.cfg.md#gcode_macro-_filament_change_unload), [_FILAMENT_HEAT](filament.cfg.md#gcode_macro-_filament_heat). Conditional references are not necessarily executed.
+**Calls and state references:** [PAUSE](../mainsail.cfg.md#gcode_macro-pause), [RESUME](../mainsail.cfg.md#gcode_macro-resume), [_CLIENT_VARIABLE](client.cfg.md#gcode_macro-_client_variable), [_FILAMENT_CHANGE](filament.cfg.md#gcode_macro-_filament_change), [_FILAMENT_CHANGE_UNLOAD](filament.cfg.md#gcode_macro-_filament_change_unload), [_FILAMENT_HEAT](filament.cfg.md#gcode_macro-_filament_heat), [_THERMAL_GUARD_CHECK](client.cfg.md#gcode_macro-_thermal_guard_check). Conditional references are not necessarily executed.
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [86](../../config/macros/client.cfg#L86) | <code>[gcode_macro M600]</code> | Declare this callable macro. |
-| [87](../../config/macros/client.cfg#L87) | <code>description: Pause, unload hot and release E for manual feeding and purging</code> | Set the help text: <code>Pause, unload hot and release E for manual feeding and purging</code>. |
-| [88](../../config/macros/client.cfg#L88) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [89](../../config/macros/client.cfg#L89) | <code>{% if printer[&#x27;gcode_macro _FILAMENT_CHANGE&#x27;].active %}</code> | Select the filament-change branch only after the M600 unload helper has recorded completion. |
-| [90](../../config/macros/client.cfg#L90) | <code>{action_raise_error(&quot;Filament change already active; manually load and purge, then RESUME.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [91](../../config/macros/client.cfg#L91) | <code>{% endif %}</code> | End this conditional block. |
-| [92](../../config/macros/client.cfg#L92) | <code>{% if &#x27;xyz&#x27; not in printer.toolhead.homed_axes %}</code> | Start a conditional branch: <code>&#x27;xyz&#x27; not in the set of homed axes</code>. Only a true branch emits its commands. |
-| [93](../../config/macros/client.cfg#L93) | <code>{action_raise_error(&quot;M600 requires homed axes.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [94](../../config/macros/client.cfg#L94) | <code>{% endif %}</code> | End this conditional block. |
-| [95](../../config/macros/client.cfg#L95) | <code>{% set resume_target = printer[&#x27;gcode_macro RESUME&#x27;].last_extruder_temp.temp&#124;float</code> | Begin a multi-line template expression: <code>set resume_target = the stored state of RESUME.last_extruder_temp.temp as a decimal</code>. Its continuation lines complete the same expression before any commands execute. |
-| [96](../../config/macros/client.cfg#L96) | <code>if printer.pause_resume.is_paused</code> | Continue the expression or value started above: <code>if the printer is paused</code>. This is not a separate G-code command. |
-| [97](../../config/macros/client.cfg#L97) | <code>else printer.extruder.target&#124;float %}</code> | Continue the expression or value started above: <code>else the nozzle temperature target as a decimal %}</code>. This is not a separate G-code command. |
-| [98](../../config/macros/client.cfg#L98) | <code>SET_GCODE_VARIABLE MACRO=_FILAMENT_CHANGE VARIABLE=resume_target VALUE={resume_target}</code> | Store <code>{resume_target}</code> in the named macro's <code>resume_target</code> variable for later calls. This changes runtime state, not the config file. |
-| [99](../../config/macros/client.cfg#L99) | <code># Suppress the ordinary park retract; unload owns the full 53mm.</code> | Comment only; Klipper does not execute this line. |
-| [100](../../config/macros/client.cfg#L100) | <code>SET_GCODE_VARIABLE MACRO=_CLIENT_VARIABLE VARIABLE=retract VALUE=0.0</code> | Store <code>0.0</code> in the named macro's <code>retract</code> variable for later calls. This changes runtime state, not the config file. |
-| [101](../../config/macros/client.cfg#L101) | <code>{% if not printer.pause_resume.is_paused %}</code> | Start a conditional branch: <code>not the printer is paused</code>. Only a true branch emits its commands. |
-| [102](../../config/macros/client.cfg#L102) | <code>PAUSE {rawparams}</code> | Run [PAUSE](../mainsail.cfg.md#gcode_macro-pause), which is evaluated separately when reached. Forward <code>{rawparams}</code>. |
-| [103](../../config/macros/client.cfg#L103) | <code>{% endif %}</code> | End this conditional block. |
-| [104](../../config/macros/client.cfg#L104) | <code>_FILAMENT_HEAT</code> | Run [_FILAMENT_HEAT](filament.cfg.md#gcode_macro-_filament_heat), which is evaluated separately when reached. Use its default arguments. |
-| [105](../../config/macros/client.cfg#L105) | <code>_FILAMENT_CHANGE_UNLOAD</code> | Run [_FILAMENT_CHANGE_UNLOAD](filament.cfg.md#gcode_macro-_filament_change_unload), which is evaluated separately when reached. Use its default arguments. |
+| [136](../../config/macros/client.cfg#L136) | <code>[gcode_macro M600]</code> | Declare this callable macro. |
+| [137](../../config/macros/client.cfg#L137) | <code>description: Pause, unload hot and release E for manual feeding and purging</code> | Set the help text: <code>Pause, unload hot and release E for manual feeding and purging</code>. |
+| [138](../../config/macros/client.cfg#L138) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [139](../../config/macros/client.cfg#L139) | <code>{% if printer[&#x27;gcode_macro _FILAMENT_CHANGE&#x27;].active %}</code> | Select the filament-change branch only after the M600 unload helper has recorded completion. |
+| [140](../../config/macros/client.cfg#L140) | <code>{action_raise_error(&quot;Filament change already active; manually load and purge, then RESUME.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [141](../../config/macros/client.cfg#L141) | <code>{% endif %}</code> | End this conditional block. |
+| [142](../../config/macros/client.cfg#L142) | <code>{% if &#x27;xyz&#x27; not in printer.toolhead.homed_axes %}</code> | Start a conditional branch: <code>&#x27;xyz&#x27; not in the set of homed axes</code>. Only a true branch emits its commands. |
+| [143](../../config/macros/client.cfg#L143) | <code>{action_raise_error(&quot;M600 requires homed axes.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [144](../../config/macros/client.cfg#L144) | <code>{% endif %}</code> | End this conditional block. |
+| [145](../../config/macros/client.cfg#L145) | <code>{% set resume_target = printer[&#x27;gcode_macro RESUME&#x27;].last_extruder_temp.temp&#124;float</code> | Begin a multi-line template expression: <code>set resume_target = the stored state of RESUME.last_extruder_temp.temp as a decimal</code>. Its continuation lines complete the same expression before any commands execute. |
+| [146](../../config/macros/client.cfg#L146) | <code>if printer.pause_resume.is_paused</code> | Continue the expression or value started above: <code>if the printer is paused</code>. This is not a separate G-code command. |
+| [147](../../config/macros/client.cfg#L147) | <code>else printer.extruder.target&#124;float %}</code> | Continue the expression or value started above: <code>else the nozzle temperature target as a decimal %}</code>. This is not a separate G-code command. |
+| [148](../../config/macros/client.cfg#L148) | <code>_THERMAL_GUARD_CHECK</code> | Run [_THERMAL_GUARD_CHECK](client.cfg.md#gcode_macro-_thermal_guard_check), which is evaluated separately when reached. Use its default arguments. |
+| [149](../../config/macros/client.cfg#L149) | <code>SET_GCODE_VARIABLE MACRO=_FILAMENT_CHANGE VARIABLE=resume_target VALUE={resume_target}</code> | Store <code>{resume_target}</code> in the named macro's <code>resume_target</code> variable for later calls. This changes runtime state, not the config file. |
+| [150](../../config/macros/client.cfg#L150) | <code># Suppress the ordinary park retract; unload owns the full 53mm.</code> | Comment only; Klipper does not execute this line. |
+| [151](../../config/macros/client.cfg#L151) | <code>SET_GCODE_VARIABLE MACRO=_CLIENT_VARIABLE VARIABLE=retract VALUE=0.0</code> | Store <code>0.0</code> in the named macro's <code>retract</code> variable for later calls. This changes runtime state, not the config file. |
+| [152](../../config/macros/client.cfg#L152) | <code>{% if not printer.pause_resume.is_paused %}</code> | Start a conditional branch: <code>not the printer is paused</code>. Only a true branch emits its commands. |
+| [153](../../config/macros/client.cfg#L153) | <code>PAUSE {rawparams}</code> | Run [PAUSE](../mainsail.cfg.md#gcode_macro-pause), which is evaluated separately when reached. Forward <code>{rawparams}</code>. |
+| [154](../../config/macros/client.cfg#L154) | <code>{% endif %}</code> | End this conditional block. |
+| [155](../../config/macros/client.cfg#L155) | <code>_FILAMENT_HEAT</code> | Run [_FILAMENT_HEAT](filament.cfg.md#gcode_macro-_filament_heat), which is evaluated separately when reached. Use its default arguments. |
+| [156](../../config/macros/client.cfg#L156) | <code>_FILAMENT_CHANGE_UNLOAD</code> | Run [_FILAMENT_CHANGE_UNLOAD](filament.cfg.md#gcode_macro-_filament_change_unload), which is evaluated separately when reached. Use its default arguments. |
 
 <a id="gcode_macro-end_print"></a>
 
 ## gcode_macro END_PRINT
 
-Disables filament runout event handling before terminal motion. When not already unloaded by M600, it retracts 15mm if hot, parks when homed, shuts down heaters/fans, clears print-related states and disables motors. It restores normal speed and extrusion multipliers, then runs the exhaust at full speed and schedules it to stop after 600 seconds without blocking the green LCD completion state or completion message.
+Check the thermal latch before normal end-of-print motion. Disables filament runout event handling before terminal motion. When not already unloaded by M600, it retracts 15mm if hot, parks when homed, shuts down heaters/fans, clears print-related states and disables motors. It restores normal speed and extrusion multipliers, then runs the exhaust at full speed and schedules it to stop after 600 seconds without blocking the green LCD completion state or completion message.
 
-**Calls and state references:** [SET_PAUSE_AT_LAYER](../mainsail.cfg.md#gcode_macro-set_pause_at_layer), [SET_PAUSE_NEXT_LAYER](../mainsail.cfg.md#gcode_macro-set_pause_next_layer), [_ALL_FAN_OFF](sovol-macros.cfg.md#gcode_macro-_all_fan_off), [_CLIENT_RETRACT](../mainsail.cfg.md#gcode_macro-_client_retract), [_END_PRINT_EXHAUST_OFF](client.cfg.md#delayed_gcode-_end_print_exhaust_off), [_END_PRINT_PARK](client.cfg.md#gcode_macro-_end_print_park), [_FILAMENT_CHANGE](filament.cfg.md#gcode_macro-_filament_change), [_LCD_STATUS_COMPLETE](../options/lcd/macros.cfg.md#gcode_macro-_lcd_status_complete), [_RESET_FILAMENT_CHANGE](filament.cfg.md#gcode_macro-_reset_filament_change). Conditional references are not necessarily executed.
+**Calls and state references:** [SET_PAUSE_AT_LAYER](../mainsail.cfg.md#gcode_macro-set_pause_at_layer), [SET_PAUSE_NEXT_LAYER](../mainsail.cfg.md#gcode_macro-set_pause_next_layer), [_ALL_FAN_OFF](sovol-macros.cfg.md#gcode_macro-_all_fan_off), [_CLIENT_RETRACT](../mainsail.cfg.md#gcode_macro-_client_retract), [_END_PRINT_EXHAUST_OFF](client.cfg.md#delayed_gcode-_end_print_exhaust_off), [_END_PRINT_PARK](client.cfg.md#gcode_macro-_end_print_park), [_FILAMENT_CHANGE](filament.cfg.md#gcode_macro-_filament_change), [_LCD_STATUS_COMPLETE](../options/lcd/macros.cfg.md#gcode_macro-_lcd_status_complete), [_RESET_FILAMENT_CHANGE](filament.cfg.md#gcode_macro-_reset_filament_change), [_THERMAL_GUARD_CHECK](client.cfg.md#gcode_macro-_thermal_guard_check). Conditional references are not necessarily executed.
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [107](../../config/macros/client.cfg#L107) | <code>[gcode_macro END_PRINT]</code> | Declare this callable macro. |
-| [108](../../config/macros/client.cfg#L108) | <code>description: Retract, park, shut down, and run the exhaust for 10 minutes</code> | Set the help text: <code>Retract, park, shut down, and run the exhaust for 10 minutes</code>. |
-| [109](../../config/macros/client.cfg#L109) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [110](../../config/macros/client.cfg#L110) | <code>SET_FILAMENT_SENSOR SENSOR=filament_sensor ENABLE=0</code> | Enable or disable event handling for the named filament sensor. Detection status continues updating while disabled; this project disables events while idle and enables them only for a validated print lifecycle. |
-| [111](../../config/macros/client.cfg#L111) | <code>M400</code> | Wait until queued movement has completed before continuing. |
-| [112](../../config/macros/client.cfg#L112) | <code>{% if not printer[&#x27;gcode_macro _FILAMENT_CHANGE&#x27;].active %}</code> | Select this branch when an M600 unload has not already completed, avoiding an additional end-of-print retract after unloading. |
-| [113](../../config/macros/client.cfg#L113) | <code>_CLIENT_RETRACT LENGTH=15 SPEED=45</code> | Run [_CLIENT_RETRACT](../mainsail.cfg.md#gcode_macro-_client_retract), which is evaluated separately when reached. Forward <code>LENGTH=15 SPEED=45</code>. |
-| [114](../../config/macros/client.cfg#L114) | <code>{% endif %}</code> | End this conditional block. |
-| [115](../../config/macros/client.cfg#L115) | <code>_END_PRINT_PARK</code> | Run [_END_PRINT_PARK](client.cfg.md#gcode_macro-_end_print_park), which is evaluated separately when reached. Use its default arguments. |
-| [116](../../config/macros/client.cfg#L116) | <code>TURN_OFF_HEATERS</code> | Set all heater targets to zero. Actual temperatures fall gradually; motors and fans are not disabled by this command. |
-| [117](../../config/macros/client.cfg#L117) | <code>_ALL_FAN_OFF</code> | Run [_ALL_FAN_OFF](sovol-macros.cfg.md#gcode_macro-_all_fan_off), which is evaluated separately when reached. Use its default arguments. |
-| [118](../../config/macros/client.cfg#L118) | <code>BED_MESH_CLEAR</code> | Remove the currently applied bed mesh from movement compensation; do not erase saved profiles. |
-| [119](../../config/macros/client.cfg#L119) | <code>CLEAR_PAUSE</code> | Clear Klipper's paused state; it does not restore position or resume extrusion. |
-| [120](../../config/macros/client.cfg#L120) | <code>_RESET_FILAMENT_CHANGE</code> | Run [_RESET_FILAMENT_CHANGE](filament.cfg.md#gcode_macro-_reset_filament_change), which is evaluated separately when reached. Use its default arguments. |
-| [121](../../config/macros/client.cfg#L121) | <code>SET_PAUSE_NEXT_LAYER ENABLE=0</code> | Run [SET_PAUSE_NEXT_LAYER](../mainsail.cfg.md#gcode_macro-set_pause_next_layer), which is evaluated separately when reached. Forward <code>ENABLE=0</code>. |
-| [122](../../config/macros/client.cfg#L122) | <code>SET_PAUSE_AT_LAYER ENABLE=0 LAYER=0</code> | Run [SET_PAUSE_AT_LAYER](../mainsail.cfg.md#gcode_macro-set_pause_at_layer), which is evaluated separately when reached. Forward <code>ENABLE=0 LAYER=0</code>. |
-| [123](../../config/macros/client.cfg#L123) | <code>SET_IDLE_TIMEOUT TIMEOUT={printer.configfile.settings.idle_timeout.timeout}</code> | Set the inactivity timeout to TIMEOUT seconds for this session; the configured idle handler decides what happens when it expires. |
-| [124](../../config/macros/client.cfg#L124) | <code>M84</code> | Disable all stepper motors, including the extruder; XYZ position can no longer be trusted as homed. |
-| [125](../../config/macros/client.cfg#L125) | <code>M220 S100</code> | Set the movement feed-rate multiplier to S percent; 100 restores normal speed. |
-| [126](../../config/macros/client.cfg#L126) | <code>M221 S100</code> | Set the extrusion multiplier to S percent; 100 restores normal filament flow. |
-| [127](../../config/macros/client.cfg#L127) | <code>SET_FAN_SPEED FAN=exhaust_fan SPEED=1</code> | Set the named generic fan to SPEED on a 0..1 scale; zero is off and one is full duty. |
-| [128](../../config/macros/client.cfg#L128) | <code>UPDATE_DELAYED_GCODE ID=_END_PRINT_EXHAUST_OFF DURATION=600</code> | Schedule the named delayed callback after the DURATION value in seconds; scheduling is not an immediate call. |
-| [129](../../config/macros/client.cfg#L129) | <code>_LCD_STATUS_COMPLETE</code> | Run [_LCD_STATUS_COMPLETE](../options/lcd/macros.cfg.md#gcode_macro-_lcd_status_complete), which is evaluated separately when reached. Use its default arguments. |
-| [130](../../config/macros/client.cfg#L130) | <code>M117 Print complete</code> | Set the printer/LCD status message to the following text; an empty message clears it. |
+| [158](../../config/macros/client.cfg#L158) | <code>[gcode_macro END_PRINT]</code> | Declare this callable macro. |
+| [159](../../config/macros/client.cfg#L159) | <code>description: Retract, park, shut down, and run the exhaust for 10 minutes</code> | Set the help text: <code>Retract, park, shut down, and run the exhaust for 10 minutes</code>. |
+| [160](../../config/macros/client.cfg#L160) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [161](../../config/macros/client.cfg#L161) | <code>_THERMAL_GUARD_CHECK</code> | Run [_THERMAL_GUARD_CHECK](client.cfg.md#gcode_macro-_thermal_guard_check), which is evaluated separately when reached. Use its default arguments. |
+| [162](../../config/macros/client.cfg#L162) | <code>SET_FILAMENT_SENSOR SENSOR=filament_sensor ENABLE=0</code> | Enable or disable event handling for the named filament sensor. Detection status continues updating while disabled; this project disables events while idle and enables them only for a validated print lifecycle. |
+| [163](../../config/macros/client.cfg#L163) | <code>M400</code> | Wait until queued movement has completed before continuing. |
+| [164](../../config/macros/client.cfg#L164) | <code>{% if not printer[&#x27;gcode_macro _FILAMENT_CHANGE&#x27;].active %}</code> | Select this branch when an M600 unload has not already completed, avoiding an additional end-of-print retract after unloading. |
+| [165](../../config/macros/client.cfg#L165) | <code>_CLIENT_RETRACT LENGTH=15 SPEED=45</code> | Run [_CLIENT_RETRACT](../mainsail.cfg.md#gcode_macro-_client_retract), which is evaluated separately when reached. Forward <code>LENGTH=15 SPEED=45</code>. |
+| [166](../../config/macros/client.cfg#L166) | <code>{% endif %}</code> | End this conditional block. |
+| [167](../../config/macros/client.cfg#L167) | <code>_END_PRINT_PARK</code> | Run [_END_PRINT_PARK](client.cfg.md#gcode_macro-_end_print_park), which is evaluated separately when reached. Use its default arguments. |
+| [168](../../config/macros/client.cfg#L168) | <code>TURN_OFF_HEATERS</code> | Set all heater targets to zero. Actual temperatures fall gradually; motors and fans are not disabled by this command. |
+| [169](../../config/macros/client.cfg#L169) | <code>_ALL_FAN_OFF</code> | Run [_ALL_FAN_OFF](sovol-macros.cfg.md#gcode_macro-_all_fan_off), which is evaluated separately when reached. Use its default arguments. |
+| [170](../../config/macros/client.cfg#L170) | <code>BED_MESH_CLEAR</code> | Remove the currently applied bed mesh from movement compensation; do not erase saved profiles. |
+| [171](../../config/macros/client.cfg#L171) | <code>CLEAR_PAUSE</code> | Clear Klipper's paused state; it does not restore position or resume extrusion. |
+| [172](../../config/macros/client.cfg#L172) | <code>_RESET_FILAMENT_CHANGE</code> | Run [_RESET_FILAMENT_CHANGE](filament.cfg.md#gcode_macro-_reset_filament_change), which is evaluated separately when reached. Use its default arguments. |
+| [173](../../config/macros/client.cfg#L173) | <code>SET_PAUSE_NEXT_LAYER ENABLE=0</code> | Run [SET_PAUSE_NEXT_LAYER](../mainsail.cfg.md#gcode_macro-set_pause_next_layer), which is evaluated separately when reached. Forward <code>ENABLE=0</code>. |
+| [174](../../config/macros/client.cfg#L174) | <code>SET_PAUSE_AT_LAYER ENABLE=0 LAYER=0</code> | Run [SET_PAUSE_AT_LAYER](../mainsail.cfg.md#gcode_macro-set_pause_at_layer), which is evaluated separately when reached. Forward <code>ENABLE=0 LAYER=0</code>. |
+| [175](../../config/macros/client.cfg#L175) | <code>SET_IDLE_TIMEOUT TIMEOUT={printer.configfile.settings.idle_timeout.timeout}</code> | Set the inactivity timeout to TIMEOUT seconds for this session; the configured idle handler decides what happens when it expires. |
+| [176](../../config/macros/client.cfg#L176) | <code>M84</code> | Disable all stepper motors, including the extruder; XYZ position can no longer be trusted as homed. |
+| [177](../../config/macros/client.cfg#L177) | <code>M220 S100</code> | Set the movement feed-rate multiplier to S percent; 100 restores normal speed. |
+| [178](../../config/macros/client.cfg#L178) | <code>M221 S100</code> | Set the extrusion multiplier to S percent; 100 restores normal filament flow. |
+| [179](../../config/macros/client.cfg#L179) | <code>SET_FAN_SPEED FAN=exhaust_fan SPEED=1</code> | Set the named generic fan to SPEED on a 0..1 scale; zero is off and one is full duty. |
+| [180](../../config/macros/client.cfg#L180) | <code>UPDATE_DELAYED_GCODE ID=_END_PRINT_EXHAUST_OFF DURATION=600</code> | Schedule the named delayed callback after the DURATION value in seconds; scheduling is not an immediate call. |
+| [181](../../config/macros/client.cfg#L181) | <code>_LCD_STATUS_COMPLETE</code> | Run [_LCD_STATUS_COMPLETE](../options/lcd/macros.cfg.md#gcode_macro-_lcd_status_complete), which is evaluated separately when reached. Use its default arguments. |
+| [182](../../config/macros/client.cfg#L182) | <code>M117 Print complete</code> | Set the printer/LCD status message to the following text; an empty message clears it. |
 
 <a id="delayed_gcode-_end_print_exhaust_off"></a>
 
@@ -229,9 +303,9 @@ Stops the exhaust fan when Klipper invokes this callback 600 seconds after END_P
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [132](../../config/macros/client.cfg#L132) | <code>[delayed_gcode _END_PRINT_EXHAUST_OFF]</code> | Declare this configuration section. |
-| [133](../../config/macros/client.cfg#L133) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [134](../../config/macros/client.cfg#L134) | <code>SET_FAN_SPEED FAN=exhaust_fan SPEED=0</code> | Set the named generic fan to SPEED on a 0..1 scale; zero is off and one is full duty. |
+| [184](../../config/macros/client.cfg#L184) | <code>[delayed_gcode _END_PRINT_EXHAUST_OFF]</code> | Declare this configuration section. |
+| [185](../../config/macros/client.cfg#L185) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [186](../../config/macros/client.cfg#L186) | <code>SET_FAN_SPEED FAN=exhaust_fan SPEED=0</code> | Set the named generic fan to SPEED on a 0..1 scale; zero is off and one is full duty. |
 
 <a id="gcode_macro-_end_print_park"></a>
 
@@ -241,12 +315,12 @@ If XYZ is homed, raise up to 25mm without exceeding the configured Z ceiling, th
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [136](../../config/macros/client.cfg#L136) | <code>[gcode_macro _END_PRINT_PARK]</code> | Declare this callable macro. |
-| [137](../../config/macros/client.cfg#L137) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [138](../../config/macros/client.cfg#L138) | <code>{% if &#x27;xyz&#x27; in printer.toolhead.homed_axes %}</code> | Start a conditional branch: <code>&#x27;xyz&#x27; in the set of homed axes</code>. Only a true branch emits its commands. |
-| [139](../../config/macros/client.cfg#L139) | <code>{% set z = [printer.gcode_move.gcode_position.z + 25,</code> | Begin a multi-line template expression: <code>set z = [the current G-code position.z + 25,</code>. Its continuation lines complete the same expression before any commands execute. |
-| [140](../../config/macros/client.cfg#L140) | <code>printer.toolhead.axis_maximum.z - printer.gcode_move.homing_origin.z]&#124;min %}</code> | Continue the expression or value started above: <code>the maximum axis positions.z - the coordinate offsets.z]&#124;min %}</code>. This is not a separate G-code command. |
-| [141](../../config/macros/client.cfg#L141) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
-| [142](../../config/macros/client.cfg#L142) | <code>G1 Z{z} F1200</code> | command Z=<code>{z}</code> mm; use feed rate 20 mm/s (1200 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [143](../../config/macros/client.cfg#L143) | <code>G1 X0 Y360 F9000</code> | command X=<code>0</code> mm; command Y=<code>360</code> mm; use feed rate 150 mm/s (9000 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [144](../../config/macros/client.cfg#L144) | <code>{% endif %}</code> | End this conditional block. |
+| [188](../../config/macros/client.cfg#L188) | <code>[gcode_macro _END_PRINT_PARK]</code> | Declare this callable macro. |
+| [189](../../config/macros/client.cfg#L189) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [190](../../config/macros/client.cfg#L190) | <code>{% if &#x27;xyz&#x27; in printer.toolhead.homed_axes %}</code> | Start a conditional branch: <code>&#x27;xyz&#x27; in the set of homed axes</code>. Only a true branch emits its commands. |
+| [191](../../config/macros/client.cfg#L191) | <code>{% set z = [printer.gcode_move.gcode_position.z + 25,</code> | Begin a multi-line template expression: <code>set z = [the current G-code position.z + 25,</code>. Its continuation lines complete the same expression before any commands execute. |
+| [192](../../config/macros/client.cfg#L192) | <code>printer.toolhead.axis_maximum.z - printer.gcode_move.homing_origin.z]&#124;min %}</code> | Continue the expression or value started above: <code>the maximum axis positions.z - the coordinate offsets.z]&#124;min %}</code>. This is not a separate G-code command. |
+| [193](../../config/macros/client.cfg#L193) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
+| [194](../../config/macros/client.cfg#L194) | <code>G1 Z{z} F1200</code> | command Z=<code>{z}</code> mm; use feed rate 20 mm/s (1200 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [195](../../config/macros/client.cfg#L195) | <code>G1 X0 Y360 F9000</code> | command X=<code>0</code> mm; command Y=<code>360</code> mm; use feed rate 150 mm/s (9000 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [196](../../config/macros/client.cfg#L196) | <code>{% endif %}</code> | End this conditional block. |
