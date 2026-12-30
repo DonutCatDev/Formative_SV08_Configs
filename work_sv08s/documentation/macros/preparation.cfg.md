@@ -5,7 +5,7 @@ Active in a configured printer entry-point include tree.
 
 [Source file](../../config/macros/preparation.cfg) · [All files](../README.md) · [Reading guide](../READING_GUIDE.md)
 
-Source text SHA256 (LF-normalized): `8bf390b8b2ff02b97cd891ce7a942ec693996b363426b6c81bca95a1d3481ff8`.
+Source text SHA256 (LF-normalized): `d3ad48ced72bc7790175e75fe39591195a09d1b96fc82fd670b82e2df0de39eb`.
 
 ## Macro and action index
 
@@ -13,6 +13,7 @@ Source text SHA256 (LF-normalized): `8bf390b8b2ff02b97cd891ce7a942ec693996b36342
 - [gcode_macro _HEAT_SOAK](#gcode_macro-_heat_soak)
 - [gcode_macro EDDY_INITIAL_SETUP](#gcode_macro-eddy_initial_setup)
 - [gcode_macro START_PRINT](#gcode_macro-start_print)
+- [gcode_macro _PRINT_PREP](#gcode_macro-_print_prep)
 - [gcode_macro _HEAT_AT_PURGE_START](#gcode_macro-_heat_at_purge_start)
 - [gcode_macro _PURGE_LINE](#gcode_macro-_purge_line)
 - [gcode_macro PREPARE_QGL](#gcode_macro-prepare_qgl)
@@ -49,7 +50,7 @@ Stores shared preparation settings. The tap-validation flag currently defaults t
 
 ## gcode_macro _HEAT_SOAK
 
-Requires a positive duration in minutes, announces the start and completion on the LCD and console, and blocks for the corresponding integer number of milliseconds. It does not set or monitor heater targets; START_PRINT calls it only after M190 reaches the requested bed temperature.
+Requires a positive duration in minutes, announces the start and completion on the LCD and console, and blocks for the corresponding integer number of milliseconds. It does not set or monitor heater targets; _PRINT_PREP calls it only after M190 reaches the requested bed temperature.
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
@@ -113,9 +114,11 @@ Bootstrap helper for an uncalibrated Eddy probe only. It refuses loaded or pendi
 
 ## gcode_macro START_PRINT
 
-Check the thermal latch before starting, after homing and soaking, and before final bed heating. Checks filament presence even while idle runout handling is disabled, checks commissioning and interprets HEATSOAK as a nonnegative duration in minutes before preparation; zero skips soaking and omission uses the configured fallback. After the preflight gates pass it enables native filament runout handling for the print. This duration-valued behavior is deployed fleet-wide: for example, HEATSOAK=30 requests a 30-minute soak, not a boolean enable that substitutes another duration. It sets the LCD orange, resets speed/flow overrides, then orchestrates home, bed heating, the requested visible soak, native QGL, Z re-home, cleaning, measured tap reference, scan mesh, final heating at the front-left purge start and purging. It sets the LCD blue only after the purge succeeds. It does not prime before cleaning/tap.
+Check Thermal Guard and pass the requested temperatures and HEATSOAK minutes to _PRINT_PREP. The soak defaults to the configured duration and zero skips it. During a print the optional print_prep_retry plugin can repeat preparation once without soaking if native tap samples disagree. Without the plugin or outside a print, TAP_REFERENCE runs once. Only a successful tap permits adaptive scanning, final heating at the purge start, a single purge and the blue printing display.
 
-**Calls and state references:** [CLEAN_NOZZLE](cleaning.cfg.md#gcode_macro-clean_nozzle), [HOME_ALL](homing.cfg.md#gcode_macro-home_all), [TAP_REFERENCE](preparation.cfg.md#gcode_macro-tap_reference), [_CHECK_TAP_READY](preparation.cfg.md#gcode_macro-_check_tap_ready), [_HEAT_AT_PURGE_START](preparation.cfg.md#gcode_macro-_heat_at_purge_start), [_HEAT_SOAK](preparation.cfg.md#gcode_macro-_heat_soak), [_LCD_STATUS_PREHEATING](../options/lcd/macros.cfg.md#gcode_macro-_lcd_status_preheating), [_LCD_STATUS_PRINTING](../options/lcd/macros.cfg.md#gcode_macro-_lcd_status_printing), [_PILOT_SETTINGS](preparation.cfg.md#gcode_macro-_pilot_settings), [_PURGE_LINE](preparation.cfg.md#gcode_macro-_purge_line), [_THERMAL_GUARD_CHECK](client.cfg.md#gcode_macro-_thermal_guard_check). Conditional references are not necessarily executed.
+**Calls and state references:** [TAP_REFERENCE](preparation.cfg.md#gcode_macro-tap_reference), [_HEAT_AT_PURGE_START](preparation.cfg.md#gcode_macro-_heat_at_purge_start), [_LCD_STATUS_PRINTING](../options/lcd/macros.cfg.md#gcode_macro-_lcd_status_printing), [_PILOT_SETTINGS](preparation.cfg.md#gcode_macro-_pilot_settings), [_PRINT_PREP](preparation.cfg.md#gcode_macro-_print_prep), [_PURGE_LINE](preparation.cfg.md#gcode_macro-_purge_line), [_THERMAL_GUARD_CHECK](client.cfg.md#gcode_macro-_thermal_guard_check). Conditional references are not necessarily executed.
+
+**Runtime-selected calls:** <code>_SV_PRINT_TAP</code>. Hook/state links above describe the known owners; external runtime values may select other commands.
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
@@ -126,50 +129,87 @@ Check the thermal latch before starting, after homing and soaking, and before fi
 | [61](../../config/macros/preparation.cfg#L61) | <code>{% set bed = params.BED_TEMP&#124;default(70)&#124;float %}</code> | Calculate local <code>bed</code> from <code>the supplied BED_TEMP argument (use 70 if absent) as a decimal</code>. It lasts for this evaluation only. |
 | [62](../../config/macros/preparation.cfg#L62) | <code>{% set nozzle = params.EXTRUDER_TEMP&#124;default(260)&#124;float %}</code> | Calculate local <code>nozzle</code> from <code>the supplied EXTRUDER_TEMP argument (use 260 if absent) as a decimal</code>. It lasts for this evaluation only. |
 | [63](../../config/macros/preparation.cfg#L63) | <code>{% set soak = params.HEATSOAK&#124;default(printer[&#x27;gcode_macro _PILOT_SETTINGS&#x27;].heat_soak_minutes)&#124;float %}</code> | Calculate local <code>soak</code> from <code>the supplied HEATSOAK argument (use the stored state of _PILOT_SETTINGS.heat_soak_minutes if absent) as a decimal</code>. It lasts for this evaluation only. |
-| [64](../../config/macros/preparation.cfg#L64) | <code>{% if soak &lt; 0 %}</code> | Start a conditional branch: <code>soak &lt; 0</code>. Only a true branch emits its commands. |
-| [65](../../config/macros/preparation.cfg#L65) | <code>{action_raise_error(&quot;HEATSOAK must be zero or a positive duration in minutes.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [66](../../config/macros/preparation.cfg#L66) | <code>{% endif %}</code> | End this conditional block. |
-| [67](../../config/macros/preparation.cfg#L67) | <code>{% set settings = printer.configfile.settings %}</code> | Calculate local <code>settings</code> from <code>the loaded settings (including defaults)</code>. It lasts for this evaluation only. |
-| [68](../../config/macros/preparation.cfg#L68) | <code>{% set sensor = printer[&#x27;filament_switch_sensor filament_sensor&#x27;] %}</code> | Calculate local <code>sensor</code> from <code>printer[&#x27;filament_switch_sensor filament_sensor&#x27;]</code>. It lasts for this evaluation only. |
-| [69](../../config/macros/preparation.cfg#L69) | <code>{% if not sensor.filament_detected %}</code> | Reject print startup whenever filament is absent, including while idle runout event handling is deliberately disabled. |
-| [70](../../config/macros/preparation.cfg#L70) | <code>{action_raise_error(&quot;START_PRINT aborted: insert filament.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [71](../../config/macros/preparation.cfg#L71) | <code>{% endif %}</code> | End this conditional block. |
-| [72](../../config/macros/preparation.cfg#L72) | <code>{% if printer.pause_resume.is_paused %}</code> | Start a conditional branch: <code>the printer is paused</code>. Only a true branch emits its commands. |
-| [73](../../config/macros/preparation.cfg#L73) | <code>{action_raise_error(&quot;Cancel the paused print before starting another.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [74](../../config/macros/preparation.cfg#L74) | <code>{% endif %}</code> | End this conditional block. |
-| [75](../../config/macros/preparation.cfg#L75) | <code>{% if not (0 &lt; bed &lt; settings.heater_bed.max_temp) or</code> | Begin a multi-line template expression: <code>if not (0 &lt; bed &lt; settings.heater_bed.max_temp) or</code>. Its continuation lines complete the same expression before any commands execute. |
-| [76](../../config/macros/preparation.cfg#L76) | <code>not (settings.extruder.min_extrude_temp &lt;= nozzle &lt; settings.extruder.max_temp) %}</code> | Continue the expression or value started above: <code>not (settings.extruder.min_extrude_temp  is at most  nozzle &lt; settings.extruder.max_temp) %}</code>. This is not a separate G-code command. |
-| [77](../../config/macros/preparation.cfg#L77) | <code>{action_raise_error(&quot;Requested printing temperature is outside the allowed range.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [78](../../config/macros/preparation.cfg#L78) | <code>{% endif %}</code> | End this conditional block. |
-| [79](../../config/macros/preparation.cfg#L79) | <code># Fail before any preparation if tap commissioning is incomplete.</code> | Comment only; Klipper does not execute this line. |
-| [80](../../config/macros/preparation.cfg#L80) | <code>_CHECK_TAP_READY</code> | Run [_CHECK_TAP_READY](preparation.cfg.md#gcode_macro-_check_tap_ready), which is evaluated separately when reached. Use its default arguments. |
-| [81](../../config/macros/preparation.cfg#L81) | <code>SET_FILAMENT_SENSOR SENSOR=filament_sensor ENABLE=1</code> | Enable or disable event handling for the named filament sensor. Detection status continues updating while disabled; this project disables events while idle and enables them only for a validated print lifecycle. |
-| [82](../../config/macros/preparation.cfg#L82) | <code>_LCD_STATUS_PREHEATING</code> | Run [_LCD_STATUS_PREHEATING](../options/lcd/macros.cfg.md#gcode_macro-_lcd_status_preheating), which is evaluated separately when reached. Use its default arguments. |
-| [83](../../config/macros/preparation.cfg#L83) | <code>CLEAR_PAUSE</code> | Clear Klipper's paused state; it does not restore position or resume extrusion. |
-| [84](../../config/macros/preparation.cfg#L84) | <code>BED_MESH_CLEAR</code> | Remove the currently applied bed mesh from movement compensation; do not erase saved profiles. |
-| [85](../../config/macros/preparation.cfg#L85) | <code>SET_GCODE_OFFSET Z=0 MOVE=0</code> | Set a virtual coordinate offset for the specified axes. MOVE=0 or omitted changes the reference without moving; MOVE=1 also applies the offset change as motion. Z=0 clears the user Z offset, not the Eddy calibration. |
-| [86](../../config/macros/preparation.cfg#L86) | <code>M220 S100</code> | Set the movement feed-rate multiplier to S percent; 100 restores normal speed. |
-| [87](../../config/macros/preparation.cfg#L87) | <code>M221 S100</code> | Set the extrusion multiplier to S percent; 100 restores normal filament flow. |
-| [88](../../config/macros/preparation.cfg#L88) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
-| [89](../../config/macros/preparation.cfg#L89) | <code>M104 S125</code> | Set the nozzle target using <code>125</code> °C; zero turns its heater off. Continue without waiting for temperature. |
-| [90](../../config/macros/preparation.cfg#L90) | <code>HOME_ALL</code> | Run [HOME_ALL](homing.cfg.md#gcode_macro-home_all), which is evaluated separately when reached. Use its default arguments. |
-| [91](../../config/macros/preparation.cfg#L91) | <code>_THERMAL_GUARD_CHECK</code> | Run [_THERMAL_GUARD_CHECK](client.cfg.md#gcode_macro-_thermal_guard_check), which is evaluated separately when reached. Use its default arguments. |
-| [92](../../config/macros/preparation.cfg#L92) | <code>M190 S{bed}</code> | Set the bed target using <code>{bed}</code> °C; zero turns its heater off. Wait for the requested temperature. |
-| [93](../../config/macros/preparation.cfg#L93) | <code>{% if soak %}</code> | Start a conditional branch: <code>soak</code>. Only a true branch emits its commands. |
-| [94](../../config/macros/preparation.cfg#L94) | <code>_HEAT_SOAK MINUTES={soak}</code> | Run [_HEAT_SOAK](preparation.cfg.md#gcode_macro-_heat_soak), which is evaluated separately when reached. Forward <code>MINUTES={soak}</code>. |
-| [95](../../config/macros/preparation.cfg#L95) | <code>{% endif %}</code> | End this conditional block. |
-| [96](../../config/macros/preparation.cfg#L96) | <code>_THERMAL_GUARD_CHECK</code> | Run [_THERMAL_GUARD_CHECK](client.cfg.md#gcode_macro-_thermal_guard_check), which is evaluated separately when reached. Use its default arguments. |
-| [97](../../config/macros/preparation.cfg#L97) | <code>QUAD_GANTRY_LEVEL</code> | Measure the configured four gantry points and adjust Z motors to level the gantry. This native call does not implicitly heat or run the project's preparation helper. |
-| [98](../../config/macros/preparation.cfg#L98) | <code>G28 Z</code> | Home <code>Z</code> using the native homing path. Here safe_z_home handles Z positioning; this is not a standalone tap command. |
-| [99](../../config/macros/preparation.cfg#L99) | <code>CLEAN_NOZZLE</code> | Run [CLEAN_NOZZLE](cleaning.cfg.md#gcode_macro-clean_nozzle), which is evaluated separately when reached. Use its default arguments. |
-| [100](../../config/macros/preparation.cfg#L100) | <code>TAP_REFERENCE</code> | Run [TAP_REFERENCE](preparation.cfg.md#gcode_macro-tap_reference), which is evaluated separately when reached. Use its default arguments. |
-| [101](../../config/macros/preparation.cfg#L101) | <code>BED_MESH_CALIBRATE METHOD=scan ADAPTIVE=1</code> | Measure a new mesh using the shown method/options. METHOD=scan measures while traversing the bed; ADAPTIVE=1 uses available object bounds, while ADAPTIVE=0 requests the configured full area. |
-| [102](../../config/macros/preparation.cfg#L102) | <code>_THERMAL_GUARD_CHECK</code> | Run [_THERMAL_GUARD_CHECK](client.cfg.md#gcode_macro-_thermal_guard_check), which is evaluated separately when reached. Use its default arguments. |
-| [103](../../config/macros/preparation.cfg#L103) | <code>M190 S{bed}</code> | Set the bed target using <code>{bed}</code> °C; zero turns its heater off. Wait for the requested temperature. |
-| [104](../../config/macros/preparation.cfg#L104) | <code>_HEAT_AT_PURGE_START TEMPERATURE={nozzle}</code> | Run [_HEAT_AT_PURGE_START](preparation.cfg.md#gcode_macro-_heat_at_purge_start), which is evaluated separately when reached. Forward <code>TEMPERATURE={nozzle}</code>. |
-| [105](../../config/macros/preparation.cfg#L105) | <code>_PURGE_LINE</code> | Run [_PURGE_LINE](preparation.cfg.md#gcode_macro-_purge_line), which is evaluated separately when reached. Use its default arguments. |
-| [106](../../config/macros/preparation.cfg#L106) | <code>_LCD_STATUS_PRINTING</code> | Run [_LCD_STATUS_PRINTING](../options/lcd/macros.cfg.md#gcode_macro-_lcd_status_printing), which is evaluated separately when reached. Use its default arguments. |
-| [107](../../config/macros/preparation.cfg#L107) | <code>M117 Printing</code> | Set the printer/LCD status message to the following text; an empty message clears it. |
+| [64](../../config/macros/preparation.cfg#L64) | <code>_PRINT_PREP BED_TEMP={bed} EXTRUDER_TEMP={nozzle} HEATSOAK={soak}</code> | Run [_PRINT_PREP](preparation.cfg.md#gcode_macro-_print_prep), which is evaluated separately when reached. Forward <code>BED_TEMP={bed} EXTRUDER_TEMP={nozzle} HEATSOAK={soak}</code>. |
+| [65](../../config/macros/preparation.cfg#L65) | <code>{% if &#x27;print_prep_retry&#x27; in printer and printer.print_stats.state == &#x27;printing&#x27; %}</code> | Use the plugin only during a print. An absent plugin leaves the ordinary single tap in place. |
+| [66](../../config/macros/preparation.cfg#L66) | <code>_SV_PRINT_TAP BED_TEMP={bed} EXTRUDER_TEMP={nozzle}</code> | The print_prep_retry plugin runs TAP_REFERENCE. Only the exact native sample spread error during an active SD print before extrusion can trigger one more _PRINT_PREP with HEATSOAK=0 and a fresh TAP_REFERENCE. All further errors propagate to the print error handler. |
+| [67](../../config/macros/preparation.cfg#L67) | <code>{% else %}</code> | Otherwise use this branch. |
+| [68](../../config/macros/preparation.cfg#L68) | <code>TAP_REFERENCE</code> | Run [TAP_REFERENCE](preparation.cfg.md#gcode_macro-tap_reference), which is evaluated separately when reached. Use its default arguments. |
+| [69](../../config/macros/preparation.cfg#L69) | <code>{% endif %}</code> | End this conditional block. |
+| [70](../../config/macros/preparation.cfg#L70) | <code>BED_MESH_CALIBRATE METHOD=scan ADAPTIVE=1</code> | Measure a new mesh using the shown method/options. METHOD=scan measures while traversing the bed; ADAPTIVE=1 uses available object bounds, while ADAPTIVE=0 requests the configured full area. |
+| [71](../../config/macros/preparation.cfg#L71) | <code>_THERMAL_GUARD_CHECK</code> | Run [_THERMAL_GUARD_CHECK](client.cfg.md#gcode_macro-_thermal_guard_check), which is evaluated separately when reached. Use its default arguments. |
+| [72](../../config/macros/preparation.cfg#L72) | <code>M190 S{bed}</code> | Set the bed target using <code>{bed}</code> °C; zero turns its heater off. Wait for the requested temperature. |
+| [73](../../config/macros/preparation.cfg#L73) | <code>_HEAT_AT_PURGE_START TEMPERATURE={nozzle}</code> | Run [_HEAT_AT_PURGE_START](preparation.cfg.md#gcode_macro-_heat_at_purge_start), which is evaluated separately when reached. Forward <code>TEMPERATURE={nozzle}</code>. |
+| [74](../../config/macros/preparation.cfg#L74) | <code>_PURGE_LINE</code> | Run [_PURGE_LINE](preparation.cfg.md#gcode_macro-_purge_line), which is evaluated separately when reached. Use its default arguments. |
+| [75](../../config/macros/preparation.cfg#L75) | <code>_LCD_STATUS_PRINTING</code> | Run [_LCD_STATUS_PRINTING](../options/lcd/macros.cfg.md#gcode_macro-_lcd_status_printing), which is evaluated separately when reached. Use its default arguments. |
+| [76](../../config/macros/preparation.cfg#L76) | <code>M117 Printing</code> | Set the printer/LCD status message to the following text; an empty message clears it. |
+
+<a id="gcode_macro-_print_prep"></a>
+
+## gcode_macro _PRINT_PREP
+
+Validate filament, pause state, temperature limits, tap commissioning and Thermal Guard before preparation. On retry also require trusted homing, QGL, clear mesh, unshifted coordinates and a retracted nozzle over the tap point. Lift to Z10 before XY travel. Enable runout handling, set the orange LCD, reset offsets and overrides, preheat to 125 C, home, wait for the requested bed temperature, soak only on the first pass, level, re-home Z and clean. The caller owns tapping and all extrusion.
+
+**Calls and state references:** [CLEAN_NOZZLE](cleaning.cfg.md#gcode_macro-clean_nozzle), [HOME_ALL](homing.cfg.md#gcode_macro-home_all), [_CHECK_TAP_READY](preparation.cfg.md#gcode_macro-_check_tap_ready), [_CHECK_TAP_STATE](preparation.cfg.md#gcode_macro-_check_tap_state), [_HEAT_SOAK](preparation.cfg.md#gcode_macro-_heat_soak), [_LCD_STATUS_PREHEATING](../options/lcd/macros.cfg.md#gcode_macro-_lcd_status_preheating), [_THERMAL_GUARD_CHECK](client.cfg.md#gcode_macro-_thermal_guard_check). Conditional references are not necessarily executed.
+
+| Source line | Code | Plain explanation |
+| --- | --- | --- |
+| [78](../../config/macros/preparation.cfg#L78) | <code>[gcode_macro _PRINT_PREP]</code> | Declare this callable macro. |
+| [79](../../config/macros/preparation.cfg#L79) | <code>description: Validate the print, home, heat the bed, level and clean before tapping</code> | Set the help text: <code>Validate the print, home, heat the bed, level and clean before tapping</code>. |
+| [80](../../config/macros/preparation.cfg#L80) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [81](../../config/macros/preparation.cfg#L81) | <code>_THERMAL_GUARD_CHECK</code> | Run [_THERMAL_GUARD_CHECK](client.cfg.md#gcode_macro-_thermal_guard_check), which is evaluated separately when reached. Use its default arguments. |
+| [82](../../config/macros/preparation.cfg#L82) | <code>{% set bed = params.BED_TEMP&#124;float %}</code> | Calculate local <code>bed</code> from <code>the supplied BED_TEMP argument as a decimal</code>. It lasts for this evaluation only. |
+| [83](../../config/macros/preparation.cfg#L83) | <code>{% set nozzle = params.EXTRUDER_TEMP&#124;float %}</code> | Calculate local <code>nozzle</code> from <code>the supplied EXTRUDER_TEMP argument as a decimal</code>. It lasts for this evaluation only. |
+| [84](../../config/macros/preparation.cfg#L84) | <code>{% set soak = params.HEATSOAK&#124;float %}</code> | Calculate local <code>soak</code> from <code>the supplied HEATSOAK argument as a decimal</code>. It lasts for this evaluation only. |
+| [85](../../config/macros/preparation.cfg#L85) | <code>{% set retry = params.RETRY&#124;default(0)&#124;int %}</code> | Calculate local <code>retry</code> from <code>the supplied RETRY argument (use 0 if absent) as an integer</code>. It lasts for this evaluation only. |
+| [86](../../config/macros/preparation.cfg#L86) | <code>{% if soak &lt; 0 %}</code> | Start a conditional branch: <code>soak &lt; 0</code>. Only a true branch emits its commands. |
+| [87](../../config/macros/preparation.cfg#L87) | <code>{action_raise_error(&quot;HEATSOAK must be zero or a positive duration in minutes.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [88](../../config/macros/preparation.cfg#L88) | <code>{% endif %}</code> | End this conditional block. |
+| [89](../../config/macros/preparation.cfg#L89) | <code>{% set settings = printer.configfile.settings %}</code> | Calculate local <code>settings</code> from <code>the loaded settings (including defaults)</code>. It lasts for this evaluation only. |
+| [90](../../config/macros/preparation.cfg#L90) | <code>{% set sensor = printer[&#x27;filament_switch_sensor filament_sensor&#x27;] %}</code> | Calculate local <code>sensor</code> from <code>printer[&#x27;filament_switch_sensor filament_sensor&#x27;]</code>. It lasts for this evaluation only. |
+| [91](../../config/macros/preparation.cfg#L91) | <code>{% if not sensor.filament_detected %}</code> | Reject print startup whenever filament is absent, including while idle runout event handling is deliberately disabled. |
+| [92](../../config/macros/preparation.cfg#L92) | <code>{action_raise_error(&quot;START_PRINT aborted: insert filament.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [93](../../config/macros/preparation.cfg#L93) | <code>{% endif %}</code> | End this conditional block. |
+| [94](../../config/macros/preparation.cfg#L94) | <code>{% if printer.pause_resume.is_paused %}</code> | Start a conditional branch: <code>the printer is paused</code>. Only a true branch emits its commands. |
+| [95](../../config/macros/preparation.cfg#L95) | <code>{action_raise_error(&quot;Cancel the paused print before starting another.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [96](../../config/macros/preparation.cfg#L96) | <code>{% endif %}</code> | End this conditional block. |
+| [97](../../config/macros/preparation.cfg#L97) | <code>{% if not (0 &lt; bed &lt; settings.heater_bed.max_temp) or</code> | Begin a multi-line template expression: <code>if not (0 &lt; bed &lt; settings.heater_bed.max_temp) or</code>. Its continuation lines complete the same expression before any commands execute. |
+| [98](../../config/macros/preparation.cfg#L98) | <code>not (settings.extruder.min_extrude_temp &lt;= nozzle &lt; settings.extruder.max_temp) %}</code> | Continue the expression or value started above: <code>not (settings.extruder.min_extrude_temp  is at most  nozzle &lt; settings.extruder.max_temp) %}</code>. This is not a separate G-code command. |
+| [99](../../config/macros/preparation.cfg#L99) | <code>{action_raise_error(&quot;Requested printing temperature is outside the allowed range.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [100](../../config/macros/preparation.cfg#L100) | <code>{% endif %}</code> | End this conditional block. |
+| [101](../../config/macros/preparation.cfg#L101) | <code># Fail before any preparation if tap commissioning is incomplete.</code> | Comment only; Klipper does not execute this line. |
+| [102](../../config/macros/preparation.cfg#L102) | <code>_CHECK_TAP_READY</code> | Run [_CHECK_TAP_READY](preparation.cfg.md#gcode_macro-_check_tap_ready), which is evaluated separately when reached. Use its default arguments. |
+| [103](../../config/macros/preparation.cfg#L103) | <code>{% if retry %}</code> | Start a conditional branch: <code>retry</code>. Only a true branch emits its commands. |
+| [104](../../config/macros/preparation.cfg#L104) | <code># Only a completed, retracted tap with trusted coordinates may travel.</code> | Comment only; Klipper does not execute this line. |
+| [105](../../config/macros/preparation.cfg#L105) | <code>_CHECK_TAP_STATE</code> | Run [_CHECK_TAP_STATE](preparation.cfg.md#gcode_macro-_check_tap_state), which is evaluated separately when reached. Use its default arguments. |
+| [106](../../config/macros/preparation.cfg#L106) | <code>{% set pos = printer.gcode_move.position %}</code> | Calculate local <code>pos</code> from <code>printer.gcode_move.position</code>. It lasts for this evaluation only. |
+| [107](../../config/macros/preparation.cfg#L107) | <code>{% if (pos.x - 175)&#124;abs &gt; 0.01 or (pos.y - 175)&#124;abs &gt; 0.01 or not (3 &lt;= pos.z &lt;= 10) %}</code> | Start a conditional branch: <code>(pos.x - 175) as a positive magnitude &gt; 0.01 or (pos.y - 175) as a positive magnitude &gt; 0.01 or not (3  is at most  pos.z  is at most  10)</code>. Only a true branch emits its commands. |
+| [108](../../config/macros/preparation.cfg#L108) | <code>{action_raise_error(&quot;Print retry requires a retracted tap at bed center.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [109](../../config/macros/preparation.cfg#L109) | <code>{% endif %}</code> | End this conditional block. |
+| [110](../../config/macros/preparation.cfg#L110) | <code>RESPOND MSG=&quot;Tap samples disagreed. Retrying preparation once without heat soak.&quot;</code> | Send the specified message or UI action to the console/client. TYPE selects normal, error or command output. |
+| [111](../../config/macros/preparation.cfg#L111) | <code>M117 Retrying prep 1/1</code> | Set the printer/LCD status message to the following text; an empty message clears it. |
+| [112](../../config/macros/preparation.cfg#L112) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
+| [113](../../config/macros/preparation.cfg#L113) | <code>G1 Z10 F1200</code> | command Z=<code>10</code> mm; use feed rate 20 mm/s (1200 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [114](../../config/macros/preparation.cfg#L114) | <code>{% else %}</code> | Otherwise use this branch. |
+| [115](../../config/macros/preparation.cfg#L115) | <code>CLEAR_PAUSE</code> | Clear Klipper's paused state; it does not restore position or resume extrusion. |
+| [116](../../config/macros/preparation.cfg#L116) | <code>{% endif %}</code> | End this conditional block. |
+| [117](../../config/macros/preparation.cfg#L117) | <code>SET_FILAMENT_SENSOR SENSOR=filament_sensor ENABLE=1</code> | Enable or disable event handling for the named filament sensor. Detection status continues updating while disabled; this project disables events while idle and enables them only for a validated print lifecycle. |
+| [118](../../config/macros/preparation.cfg#L118) | <code>_LCD_STATUS_PREHEATING</code> | Run [_LCD_STATUS_PREHEATING](../options/lcd/macros.cfg.md#gcode_macro-_lcd_status_preheating), which is evaluated separately when reached. Use its default arguments. |
+| [119](../../config/macros/preparation.cfg#L119) | <code>BED_MESH_CLEAR</code> | Remove the currently applied bed mesh from movement compensation; do not erase saved profiles. |
+| [120](../../config/macros/preparation.cfg#L120) | <code>SET_GCODE_OFFSET Z=0 MOVE=0</code> | Set a virtual coordinate offset for the specified axes. MOVE=0 or omitted changes the reference without moving; MOVE=1 also applies the offset change as motion. Z=0 clears the user Z offset, not the Eddy calibration. |
+| [121](../../config/macros/preparation.cfg#L121) | <code>M220 S100</code> | Set the movement feed-rate multiplier to S percent; 100 restores normal speed. |
+| [122](../../config/macros/preparation.cfg#L122) | <code>M221 S100</code> | Set the extrusion multiplier to S percent; 100 restores normal filament flow. |
+| [123](../../config/macros/preparation.cfg#L123) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
+| [124](../../config/macros/preparation.cfg#L124) | <code>M104 S125</code> | Set the nozzle target using <code>125</code> °C; zero turns its heater off. Continue without waiting for temperature. |
+| [125](../../config/macros/preparation.cfg#L125) | <code>HOME_ALL</code> | Run [HOME_ALL](homing.cfg.md#gcode_macro-home_all), which is evaluated separately when reached. Use its default arguments. |
+| [126](../../config/macros/preparation.cfg#L126) | <code>_THERMAL_GUARD_CHECK</code> | Run [_THERMAL_GUARD_CHECK](client.cfg.md#gcode_macro-_thermal_guard_check), which is evaluated separately when reached. Use its default arguments. |
+| [127](../../config/macros/preparation.cfg#L127) | <code>M190 S{bed}</code> | Set the bed target using <code>{bed}</code> °C; zero turns its heater off. Wait for the requested temperature. |
+| [128](../../config/macros/preparation.cfg#L128) | <code>{% if soak and not retry %}</code> | Wait for the selected duration only during the initial pass. Both passes still wait for bed temperature. |
+| [129](../../config/macros/preparation.cfg#L129) | <code>_HEAT_SOAK MINUTES={soak}</code> | Run [_HEAT_SOAK](preparation.cfg.md#gcode_macro-_heat_soak), which is evaluated separately when reached. Forward <code>MINUTES={soak}</code>. |
+| [130](../../config/macros/preparation.cfg#L130) | <code>{% endif %}</code> | End this conditional block. |
+| [131](../../config/macros/preparation.cfg#L131) | <code>_THERMAL_GUARD_CHECK</code> | Run [_THERMAL_GUARD_CHECK](client.cfg.md#gcode_macro-_thermal_guard_check), which is evaluated separately when reached. Use its default arguments. |
+| [132](../../config/macros/preparation.cfg#L132) | <code>QUAD_GANTRY_LEVEL</code> | Measure the configured four gantry points and adjust Z motors to level the gantry. This native call does not implicitly heat or run the project's preparation helper. |
+| [133](../../config/macros/preparation.cfg#L133) | <code>G28 Z</code> | Home <code>Z</code> using the native homing path. Here safe_z_home handles Z positioning; this is not a standalone tap command. |
+| [134](../../config/macros/preparation.cfg#L134) | <code>CLEAN_NOZZLE</code> | Run [CLEAN_NOZZLE](cleaning.cfg.md#gcode_macro-clean_nozzle), which is evaluated separately when reached. Use its default arguments. |
 
 <a id="gcode_macro-_heat_at_purge_start"></a>
 
@@ -181,22 +221,22 @@ Reject a latched thermal fault before executing this step. After mesh generation
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [109](../../config/macros/preparation.cfg#L109) | <code>[gcode_macro _HEAT_AT_PURGE_START]</code> | Declare this callable macro. |
-| [110](../../config/macros/preparation.cfg#L110) | <code>description: Move safely to the purge start before waiting for print temperature</code> | Set the help text: <code>Move safely to the purge start before waiting for print temperature</code>. |
-| [111](../../config/macros/preparation.cfg#L111) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [112](../../config/macros/preparation.cfg#L112) | <code>_THERMAL_GUARD_CHECK</code> | Run [_THERMAL_GUARD_CHECK](client.cfg.md#gcode_macro-_thermal_guard_check), which is evaluated separately when reached. Use its default arguments. |
-| [113](../../config/macros/preparation.cfg#L113) | <code>{% set temperature = params.TEMPERATURE&#124;default(0)&#124;float %}</code> | Calculate local <code>temperature</code> from <code>the supplied TEMPERATURE argument (use 0 if absent) as a decimal</code>. It lasts for this evaluation only. |
-| [114](../../config/macros/preparation.cfg#L114) | <code>{% set settings = printer.configfile.settings.extruder %}</code> | Calculate local <code>settings</code> from <code>the loaded settings (including defaults).extruder</code>. It lasts for this evaluation only. |
-| [115](../../config/macros/preparation.cfg#L115) | <code>{% if &#x27;xyz&#x27; not in printer.toolhead.homed_axes %}</code> | Start a conditional branch: <code>&#x27;xyz&#x27; not in the set of homed axes</code>. Only a true branch emits its commands. |
-| [116](../../config/macros/preparation.cfg#L116) | <code>{action_raise_error(&quot;Purge preheat requires homed axes.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [117](../../config/macros/preparation.cfg#L117) | <code>{% endif %}</code> | End this conditional block. |
-| [118](../../config/macros/preparation.cfg#L118) | <code>{% if not (settings.min_extrude_temp &lt;= temperature &lt; settings.max_temp) %}</code> | Start a conditional branch: <code>not (settings.min_extrude_temp  is at most  temperature &lt; settings.max_temp)</code>. Only a true branch emits its commands. |
-| [119](../../config/macros/preparation.cfg#L119) | <code>{action_raise_error(&quot;Purge preheat temperature is outside the allowed range.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [120](../../config/macros/preparation.cfg#L120) | <code>{% endif %}</code> | End this conditional block. |
-| [121](../../config/macros/preparation.cfg#L121) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
-| [122](../../config/macros/preparation.cfg#L122) | <code>G1 Z{[printer.gcode_move.gcode_position.z, 5]&#124;max} F1200</code> | command Z=<code>{[printer.gcode_move.gcode_position.z, 5]&#124;max}</code> mm; use feed rate 20 mm/s (1200 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [123](../../config/macros/preparation.cfg#L123) | <code>G1 X0.5 Y0.5 F9000</code> | command X=<code>0.5</code> mm; command Y=<code>0.5</code> mm; use feed rate 150 mm/s (9000 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [124](../../config/macros/preparation.cfg#L124) | <code>M109 S{temperature}</code> | Set the nozzle target using <code>{temperature}</code> °C; zero turns its heater off. Wait for the requested temperature. |
+| [136](../../config/macros/preparation.cfg#L136) | <code>[gcode_macro _HEAT_AT_PURGE_START]</code> | Declare this callable macro. |
+| [137](../../config/macros/preparation.cfg#L137) | <code>description: Move safely to the purge start before waiting for print temperature</code> | Set the help text: <code>Move safely to the purge start before waiting for print temperature</code>. |
+| [138](../../config/macros/preparation.cfg#L138) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [139](../../config/macros/preparation.cfg#L139) | <code>_THERMAL_GUARD_CHECK</code> | Run [_THERMAL_GUARD_CHECK](client.cfg.md#gcode_macro-_thermal_guard_check), which is evaluated separately when reached. Use its default arguments. |
+| [140](../../config/macros/preparation.cfg#L140) | <code>{% set temperature = params.TEMPERATURE&#124;default(0)&#124;float %}</code> | Calculate local <code>temperature</code> from <code>the supplied TEMPERATURE argument (use 0 if absent) as a decimal</code>. It lasts for this evaluation only. |
+| [141](../../config/macros/preparation.cfg#L141) | <code>{% set settings = printer.configfile.settings.extruder %}</code> | Calculate local <code>settings</code> from <code>the loaded settings (including defaults).extruder</code>. It lasts for this evaluation only. |
+| [142](../../config/macros/preparation.cfg#L142) | <code>{% if &#x27;xyz&#x27; not in printer.toolhead.homed_axes %}</code> | Start a conditional branch: <code>&#x27;xyz&#x27; not in the set of homed axes</code>. Only a true branch emits its commands. |
+| [143](../../config/macros/preparation.cfg#L143) | <code>{action_raise_error(&quot;Purge preheat requires homed axes.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [144](../../config/macros/preparation.cfg#L144) | <code>{% endif %}</code> | End this conditional block. |
+| [145](../../config/macros/preparation.cfg#L145) | <code>{% if not (settings.min_extrude_temp &lt;= temperature &lt; settings.max_temp) %}</code> | Start a conditional branch: <code>not (settings.min_extrude_temp  is at most  temperature &lt; settings.max_temp)</code>. Only a true branch emits its commands. |
+| [146](../../config/macros/preparation.cfg#L146) | <code>{action_raise_error(&quot;Purge preheat temperature is outside the allowed range.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [147](../../config/macros/preparation.cfg#L147) | <code>{% endif %}</code> | End this conditional block. |
+| [148](../../config/macros/preparation.cfg#L148) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
+| [149](../../config/macros/preparation.cfg#L149) | <code>G1 Z{[printer.gcode_move.gcode_position.z, 5]&#124;max} F1200</code> | command Z=<code>{[printer.gcode_move.gcode_position.z, 5]&#124;max}</code> mm; use feed rate 20 mm/s (1200 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [150](../../config/macros/preparation.cfg#L150) | <code>G1 X0.5 Y0.5 F9000</code> | command X=<code>0.5</code> mm; command Y=<code>0.5</code> mm; use feed rate 150 mm/s (9000 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [151](../../config/macros/preparation.cfg#L151) | <code>M109 S{temperature}</code> | Set the nozzle target using <code>{temperature}</code> °C; zero turns its heater off. Wait for the requested temperature. |
 
 <a id="gcode_macro-_purge_line"></a>
 
@@ -208,55 +248,55 @@ Reject a latched thermal fault before executing this step. Final pre-print purge
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [126](../../config/macros/preparation.cfg#L126) | <code>[gcode_macro _PURGE_LINE]</code> | Declare this callable macro. |
-| [127](../../config/macros/preparation.cfg#L127) | <code>description: Restore 15mm withdrawal and purge immediately before printing</code> | Set the help text: <code>Restore 15mm withdrawal and purge immediately before printing</code>. |
-| [128](../../config/macros/preparation.cfg#L128) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [129](../../config/macros/preparation.cfg#L129) | <code>_THERMAL_GUARD_CHECK</code> | Run [_THERMAL_GUARD_CHECK](client.cfg.md#gcode_macro-_thermal_guard_check), which is evaluated separately when reached. Use its default arguments. |
-| [130](../../config/macros/preparation.cfg#L130) | <code>{% if &#x27;xyz&#x27; not in printer.toolhead.homed_axes or not printer.extruder.can_extrude %}</code> | Reject the operation if any XYZ axis is unhomed or the nozzle is too cold for extrusion. |
-| [131](../../config/macros/preparation.cfg#L131) | <code>{action_raise_error(&quot;Purge requires homed axes and a hot nozzle.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [132](../../config/macros/preparation.cfg#L132) | <code>{% endif %}</code> | End this conditional block. |
-| [133](../../config/macros/preparation.cfg#L133) | <code>{% set sensor = printer[&#x27;filament_switch_sensor filament_sensor&#x27;] %}</code> | Calculate local <code>sensor</code> from <code>printer[&#x27;filament_switch_sensor filament_sensor&#x27;]</code>. It lasts for this evaluation only. |
-| [134](../../config/macros/preparation.cfg#L134) | <code>{% if printer.pause_resume.is_paused or (sensor.enabled and not sensor.filament_detected) %}</code> | Start a conditional branch: <code>the printer is paused or (sensor.enabled and not sensor.filament_detected)</code>. Only a true branch emits its commands. |
-| [135](../../config/macros/preparation.cfg#L135) | <code>{action_raise_error(&quot;Purge blocked: printer paused or filament missing.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [136](../../config/macros/preparation.cfg#L136) | <code>{% endif %}</code> | End this conditional block. |
-| [137](../../config/macros/preparation.cfg#L137) | <code>SAVE_GCODE_STATE NAME=purge_line_state</code> | Save the current coordinate modes, offsets, E accounting, feed rate and multipliers under NAME. Does not save a printer calibration or move anything. |
-| [138](../../config/macros/preparation.cfg#L138) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
-| [139](../../config/macros/preparation.cfg#L139) | <code>M83</code> | Use relative filament distances for subsequent E moves. |
-| [140](../../config/macros/preparation.cfg#L140) | <code>G1 Z5 F1200</code> | command Z=<code>5</code> mm; use feed rate 20 mm/s (1200 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [141](../../config/macros/preparation.cfg#L141) | <code>G1 X0.5 Y0.5 F9000</code> | command X=<code>0.5</code> mm; command Y=<code>0.5</code> mm; use feed rate 150 mm/s (9000 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [142](../../config/macros/preparation.cfg#L142) | <code>SET_STEPPER_ENABLE STEPPER=extruder ENABLE=1</code> | Enable holding/drive power for the selected motor. |
-| [143](../../config/macros/preparation.cfg#L143) | <code>G1 E15 F500</code> | command filament E=<code>15</code> mm; in relative E mode negative retracts and positive feeds; use feed rate 8.33333 mm/s (500 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [144](../../config/macros/preparation.cfg#L144) | <code>G1 Z0.6 F500</code> | command Z=<code>0.6</code> mm; use feed rate 8.33333 mm/s (500 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [145](../../config/macros/preparation.cfg#L145) | <code># Split 39.9mm over two 100mm strokes for the 0.4mm nozzle limit.</code> | Comment only; Klipper does not execute this line. |
-| [146](../../config/macros/preparation.cfg#L146) | <code>G1 X100.5 E19.95 F900</code> | command X=<code>100.5</code> mm; command filament E=<code>19.95</code> mm; in relative E mode negative retracts and positive feeds; use feed rate 15 mm/s (900 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [147](../../config/macros/preparation.cfg#L147) | <code>G1 Y1 F900</code> | command Y=<code>1</code> mm; use feed rate 15 mm/s (900 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [148](../../config/macros/preparation.cfg#L148) | <code>G1 X0.5 E19.95 F900</code> | command X=<code>0.5</code> mm; command filament E=<code>19.95</code> mm; in relative E mode negative retracts and positive feeds; use feed rate 15 mm/s (900 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [149](../../config/macros/preparation.cfg#L149) | <code>G1 Z5 F1200</code> | command Z=<code>5</code> mm; use feed rate 20 mm/s (1200 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [150](../../config/macros/preparation.cfg#L150) | <code>M400</code> | Wait until queued movement has completed before continuing. |
-| [151](../../config/macros/preparation.cfg#L151) | <code>RESTORE_GCODE_STATE NAME=purge_line_state</code> | Restore the saved coordinate modes, E accounting, offsets and feed settings. Do not move back to the saved XYZ position (MOVE defaults to 0). |
+| [153](../../config/macros/preparation.cfg#L153) | <code>[gcode_macro _PURGE_LINE]</code> | Declare this callable macro. |
+| [154](../../config/macros/preparation.cfg#L154) | <code>description: Restore 15mm withdrawal and purge immediately before printing</code> | Set the help text: <code>Restore 15mm withdrawal and purge immediately before printing</code>. |
+| [155](../../config/macros/preparation.cfg#L155) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [156](../../config/macros/preparation.cfg#L156) | <code>_THERMAL_GUARD_CHECK</code> | Run [_THERMAL_GUARD_CHECK](client.cfg.md#gcode_macro-_thermal_guard_check), which is evaluated separately when reached. Use its default arguments. |
+| [157](../../config/macros/preparation.cfg#L157) | <code>{% if &#x27;xyz&#x27; not in printer.toolhead.homed_axes or not printer.extruder.can_extrude %}</code> | Reject the operation if any XYZ axis is unhomed or the nozzle is too cold for extrusion. |
+| [158](../../config/macros/preparation.cfg#L158) | <code>{action_raise_error(&quot;Purge requires homed axes and a hot nozzle.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [159](../../config/macros/preparation.cfg#L159) | <code>{% endif %}</code> | End this conditional block. |
+| [160](../../config/macros/preparation.cfg#L160) | <code>{% set sensor = printer[&#x27;filament_switch_sensor filament_sensor&#x27;] %}</code> | Calculate local <code>sensor</code> from <code>printer[&#x27;filament_switch_sensor filament_sensor&#x27;]</code>. It lasts for this evaluation only. |
+| [161](../../config/macros/preparation.cfg#L161) | <code>{% if printer.pause_resume.is_paused or (sensor.enabled and not sensor.filament_detected) %}</code> | Start a conditional branch: <code>the printer is paused or (sensor.enabled and not sensor.filament_detected)</code>. Only a true branch emits its commands. |
+| [162](../../config/macros/preparation.cfg#L162) | <code>{action_raise_error(&quot;Purge blocked: printer paused or filament missing.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [163](../../config/macros/preparation.cfg#L163) | <code>{% endif %}</code> | End this conditional block. |
+| [164](../../config/macros/preparation.cfg#L164) | <code>SAVE_GCODE_STATE NAME=purge_line_state</code> | Save the current coordinate modes, offsets, E accounting, feed rate and multipliers under NAME. Does not save a printer calibration or move anything. |
+| [165](../../config/macros/preparation.cfg#L165) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
+| [166](../../config/macros/preparation.cfg#L166) | <code>M83</code> | Use relative filament distances for subsequent E moves. |
+| [167](../../config/macros/preparation.cfg#L167) | <code>G1 Z5 F1200</code> | command Z=<code>5</code> mm; use feed rate 20 mm/s (1200 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [168](../../config/macros/preparation.cfg#L168) | <code>G1 X0.5 Y0.5 F9000</code> | command X=<code>0.5</code> mm; command Y=<code>0.5</code> mm; use feed rate 150 mm/s (9000 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [169](../../config/macros/preparation.cfg#L169) | <code>SET_STEPPER_ENABLE STEPPER=extruder ENABLE=1</code> | Enable holding/drive power for the selected motor. |
+| [170](../../config/macros/preparation.cfg#L170) | <code>G1 E15 F500</code> | command filament E=<code>15</code> mm; in relative E mode negative retracts and positive feeds; use feed rate 8.33333 mm/s (500 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [171](../../config/macros/preparation.cfg#L171) | <code>G1 Z0.6 F500</code> | command Z=<code>0.6</code> mm; use feed rate 8.33333 mm/s (500 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [172](../../config/macros/preparation.cfg#L172) | <code># Split 39.9mm over two 100mm strokes for the 0.4mm nozzle limit.</code> | Comment only; Klipper does not execute this line. |
+| [173](../../config/macros/preparation.cfg#L173) | <code>G1 X100.5 E19.95 F900</code> | command X=<code>100.5</code> mm; command filament E=<code>19.95</code> mm; in relative E mode negative retracts and positive feeds; use feed rate 15 mm/s (900 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [174](../../config/macros/preparation.cfg#L174) | <code>G1 Y1 F900</code> | command Y=<code>1</code> mm; use feed rate 15 mm/s (900 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [175](../../config/macros/preparation.cfg#L175) | <code>G1 X0.5 E19.95 F900</code> | command X=<code>0.5</code> mm; command filament E=<code>19.95</code> mm; in relative E mode negative retracts and positive feeds; use feed rate 15 mm/s (900 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [176](../../config/macros/preparation.cfg#L176) | <code>G1 Z5 F1200</code> | command Z=<code>5</code> mm; use feed rate 20 mm/s (1200 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [177](../../config/macros/preparation.cfg#L177) | <code>M400</code> | Wait until queued movement has completed before continuing. |
+| [178](../../config/macros/preparation.cfg#L178) | <code>RESTORE_GCODE_STATE NAME=purge_line_state</code> | Restore the saved coordinate modes, E accounting, offsets and feed settings. Do not move back to the saved XYZ position (MOVE defaults to 0). |
 
 <a id="gcode_macro-prepare_qgl"></a>
 
 ## gcode_macro PREPARE_QGL
 
-Reject a latched thermal fault before executing this step. Standalone heated leveling shortcut for G34 and the LCD. It heats the bed, homes, levels and re-homes Z. START_PRINT uses native QGL directly because it already owns those preparation steps. All supplied QGL options except BED_TEMP pass through.
+Reject a latched thermal fault before executing this step. Standalone heated leveling shortcut for G34 and the LCD. It heats the bed, homes, levels and re-homes Z. _PRINT_PREP uses native QGL directly because it already owns those preparation steps. All supplied QGL options except BED_TEMP pass through.
 
 **Calls and state references:** [HOME_ALL](homing.cfg.md#gcode_macro-home_all), [_THERMAL_GUARD_CHECK](client.cfg.md#gcode_macro-_thermal_guard_check). Conditional references are not necessarily executed.
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [153](../../config/macros/preparation.cfg#L153) | <code>[gcode_macro PREPARE_QGL]</code> | Declare this callable macro. |
-| [154](../../config/macros/preparation.cfg#L154) | <code>description: Heat bed, home and level; native QGL options pass through</code> | Set the help text: <code>Heat bed, home and level; native QGL options pass through</code>. |
-| [155](../../config/macros/preparation.cfg#L155) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [156](../../config/macros/preparation.cfg#L156) | <code>_THERMAL_GUARD_CHECK</code> | Run [_THERMAL_GUARD_CHECK](client.cfg.md#gcode_macro-_thermal_guard_check), which is evaluated separately when reached. Use its default arguments. |
-| [157](../../config/macros/preparation.cfg#L157) | <code>{% set bed = params.BED_TEMP&#124;default(70)&#124;float %}</code> | Calculate local <code>bed</code> from <code>the supplied BED_TEMP argument (use 70 if absent) as a decimal</code>. It lasts for this evaluation only. |
-| [158](../../config/macros/preparation.cfg#L158) | <code>{% if bed &lt;= 0 or bed &gt;= printer.configfile.settings.heater_bed.max_temp %}</code> | Start a conditional branch: <code>bed  is at most  0 or bed  is at least  the loaded settings (including defaults).heater_bed.max_temp</code>. Only a true branch emits its commands. |
-| [159](../../config/macros/preparation.cfg#L159) | <code>{action_raise_error(&quot;Requested bed temperature is outside the allowed range.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [160](../../config/macros/preparation.cfg#L160) | <code>{% endif %}</code> | End this conditional block. |
-| [161](../../config/macros/preparation.cfg#L161) | <code>M190 S{bed}</code> | Set the bed target using <code>{bed}</code> °C; zero turns its heater off. Wait for the requested temperature. |
-| [162](../../config/macros/preparation.cfg#L162) | <code>HOME_ALL</code> | Run [HOME_ALL](homing.cfg.md#gcode_macro-home_all), which is evaluated separately when reached. Use its default arguments. |
-| [163](../../config/macros/preparation.cfg#L163) | <code>QUAD_GANTRY_LEVEL {% for key, value in params.items() if key != &#x27;BED_TEMP&#x27; %}{key}={value} {% endfor %}</code> | Measure the configured four gantry points and adjust Z motors to level the gantry. This native call does not implicitly heat or run the project's preparation helper. Repeat for each <code>key, value in params.items() if key  differs from  &#x27;BED_TEMP&#x27;</code>. Emit a command selected at runtime from <code>{key}={value}</code>; see the linked state/hook owners below. The resolved command determines the action. End the repeated block. |
-| [164](../../config/macros/preparation.cfg#L164) | <code>G28 Z</code> | Home <code>Z</code> using the native homing path. Here safe_z_home handles Z positioning; this is not a standalone tap command. |
+| [180](../../config/macros/preparation.cfg#L180) | <code>[gcode_macro PREPARE_QGL]</code> | Declare this callable macro. |
+| [181](../../config/macros/preparation.cfg#L181) | <code>description: Heat bed, home and level; native QGL options pass through</code> | Set the help text: <code>Heat bed, home and level; native QGL options pass through</code>. |
+| [182](../../config/macros/preparation.cfg#L182) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [183](../../config/macros/preparation.cfg#L183) | <code>_THERMAL_GUARD_CHECK</code> | Run [_THERMAL_GUARD_CHECK](client.cfg.md#gcode_macro-_thermal_guard_check), which is evaluated separately when reached. Use its default arguments. |
+| [184](../../config/macros/preparation.cfg#L184) | <code>{% set bed = params.BED_TEMP&#124;default(70)&#124;float %}</code> | Calculate local <code>bed</code> from <code>the supplied BED_TEMP argument (use 70 if absent) as a decimal</code>. It lasts for this evaluation only. |
+| [185](../../config/macros/preparation.cfg#L185) | <code>{% if bed &lt;= 0 or bed &gt;= printer.configfile.settings.heater_bed.max_temp %}</code> | Start a conditional branch: <code>bed  is at most  0 or bed  is at least  the loaded settings (including defaults).heater_bed.max_temp</code>. Only a true branch emits its commands. |
+| [186](../../config/macros/preparation.cfg#L186) | <code>{action_raise_error(&quot;Requested bed temperature is outside the allowed range.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [187](../../config/macros/preparation.cfg#L187) | <code>{% endif %}</code> | End this conditional block. |
+| [188](../../config/macros/preparation.cfg#L188) | <code>M190 S{bed}</code> | Set the bed target using <code>{bed}</code> °C; zero turns its heater off. Wait for the requested temperature. |
+| [189](../../config/macros/preparation.cfg#L189) | <code>HOME_ALL</code> | Run [HOME_ALL](homing.cfg.md#gcode_macro-home_all), which is evaluated separately when reached. Use its default arguments. |
+| [190](../../config/macros/preparation.cfg#L190) | <code>QUAD_GANTRY_LEVEL {% for key, value in params.items() if key != &#x27;BED_TEMP&#x27; %}{key}={value} {% endfor %}</code> | Measure the configured four gantry points and adjust Z motors to level the gantry. This native call does not implicitly heat or run the project's preparation helper. Repeat for each <code>key, value in params.items() if key  differs from  &#x27;BED_TEMP&#x27;</code>. Emit a command selected at runtime from <code>{key}={value}</code>; see the linked state/hook owners below. The resolved command determines the action. End the repeated block. |
+| [191](../../config/macros/preparation.cfg#L191) | <code>G28 Z</code> | Home <code>Z</code> using the native homing path. Here safe_z_home handles Z positioning; this is not a standalone tap command. |
 
 <a id="gcode_macro-generate_print_mesh"></a>
 
@@ -268,12 +308,12 @@ Standalone mesh helper: require homing, clear the previous mesh and call native 
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [166](../../config/macros/preparation.cfg#L166) | <code>[gcode_macro GENERATE_PRINT_MESH]</code> | Declare this callable macro. |
-| [167](../../config/macros/preparation.cfg#L167) | <code>description: Scan a homed bed; native mesh options pass through</code> | Set the help text: <code>Scan a homed bed; native mesh options pass through</code>. |
-| [168](../../config/macros/preparation.cfg#L168) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [169](../../config/macros/preparation.cfg#L169) | <code>_REQUIRE_HOMED</code> | Run [_REQUIRE_HOMED](homing.cfg.md#gcode_macro-_require_homed), which is evaluated separately when reached. Use its default arguments. |
-| [170](../../config/macros/preparation.cfg#L170) | <code>BED_MESH_CLEAR</code> | Remove the currently applied bed mesh from movement compensation; do not erase saved profiles. |
-| [171](../../config/macros/preparation.cfg#L171) | <code>BED_MESH_CALIBRATE METHOD={params.METHOD&#124;default(&#x27;scan&#x27;)} {% for key, value in params.items() if key != &#x27;METHOD&#x27; %}{key}={value} {% endfor %}</code> | Measure a new mesh using the shown method/options. METHOD=scan measures while traversing the bed; ADAPTIVE=1 uses available object bounds, while ADAPTIVE=0 requests the configured full area. Repeat for each <code>key, value in params.items() if key  differs from  &#x27;METHOD&#x27;</code>. Emit a command selected at runtime from <code>{key}={value}</code>; see the linked state/hook owners below. The resolved command determines the action. End the repeated block. |
+| [193](../../config/macros/preparation.cfg#L193) | <code>[gcode_macro GENERATE_PRINT_MESH]</code> | Declare this callable macro. |
+| [194](../../config/macros/preparation.cfg#L194) | <code>description: Scan a homed bed; native mesh options pass through</code> | Set the help text: <code>Scan a homed bed; native mesh options pass through</code>. |
+| [195](../../config/macros/preparation.cfg#L195) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [196](../../config/macros/preparation.cfg#L196) | <code>_REQUIRE_HOMED</code> | Run [_REQUIRE_HOMED](homing.cfg.md#gcode_macro-_require_homed), which is evaluated separately when reached. Use its default arguments. |
+| [197](../../config/macros/preparation.cfg#L197) | <code>BED_MESH_CLEAR</code> | Remove the currently applied bed mesh from movement compensation; do not erase saved profiles. |
+| [198](../../config/macros/preparation.cfg#L198) | <code>BED_MESH_CALIBRATE METHOD={params.METHOD&#124;default(&#x27;scan&#x27;)} {% for key, value in params.items() if key != &#x27;METHOD&#x27; %}{key}={value} {% endfor %}</code> | Measure a new mesh using the shown method/options. METHOD=scan measures while traversing the bed; ADAPTIVE=1 uses available object bounds, while ADAPTIVE=0 requests the configured full area. Repeat for each <code>key, value in params.items() if key  differs from  &#x27;METHOD&#x27;</code>. Emit a command selected at runtime from <code>{key}={value}</code>; see the linked state/hook owners below. The resolved command determines the action. End the repeated block. |
 
 <a id="gcode_macro-g34"></a>
 
@@ -285,10 +325,10 @@ Convenience alias for PREPARE_QGL; forwards all original arguments.
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [173](../../config/macros/preparation.cfg#L173) | <code>[gcode_macro G34]</code> | Declare this callable macro. |
-| [174](../../config/macros/preparation.cfg#L174) | <code>description: Prepare QGL with the pilot&#x27;s homing sequence</code> | Set the help text: <code>Prepare QGL with the pilot&#x27;s homing sequence</code>. |
-| [175](../../config/macros/preparation.cfg#L175) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [176](../../config/macros/preparation.cfg#L176) | <code>PREPARE_QGL {rawparams}</code> | Run [PREPARE_QGL](preparation.cfg.md#gcode_macro-prepare_qgl), which is evaluated separately when reached. Forward <code>{rawparams}</code>. |
+| [200](../../config/macros/preparation.cfg#L200) | <code>[gcode_macro G34]</code> | Declare this callable macro. |
+| [201](../../config/macros/preparation.cfg#L201) | <code>description: Prepare QGL with the pilot&#x27;s homing sequence</code> | Set the help text: <code>Prepare QGL with the pilot&#x27;s homing sequence</code>. |
+| [202](../../config/macros/preparation.cfg#L202) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [203](../../config/macros/preparation.cfg#L203) | <code>PREPARE_QGL {rawparams}</code> | Run [PREPARE_QGL](preparation.cfg.md#gcode_macro-prepare_qgl), which is evaluated separately when reached. Forward <code>{rawparams}</code>. |
 
 <a id="gcode_macro-_check_tap_ready"></a>
 
@@ -300,27 +340,27 @@ Reject a latched thermal fault before executing this step. Checks the print comm
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [178](../../config/macros/preparation.cfg#L178) | <code>[gcode_macro _CHECK_TAP_READY]</code> | Declare this callable macro. |
-| [179](../../config/macros/preparation.cfg#L179) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [180](../../config/macros/preparation.cfg#L180) | <code>_THERMAL_GUARD_CHECK</code> | Run [_THERMAL_GUARD_CHECK](client.cfg.md#gcode_macro-_thermal_guard_check), which is evaluated separately when reached. Use its default arguments. |
-| [181](../../config/macros/preparation.cfg#L181) | <code>{% if params.REQUIRE_VALIDATED&#124;default(1)&#124;int and not printer[&#x27;gcode_macro _PILOT_SETTINGS&#x27;].tap_validated %}</code> | Require the operator acceptance flag for normal print startup. Standalone commissioning explicitly skips this flag, while retaining the remaining configuration and motion checks. |
-| [182](../../config/macros/preparation.cfg#L182) | <code>{action_raise_error(&quot;Pilot tap commissioning is pending; START_PRINT is not yet enabled.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [183](../../config/macros/preparation.cfg#L183) | <code>{% endif %}</code> | End this conditional block. |
-| [184](../../config/macros/preparation.cfg#L184) | <code>{% set settings = printer.configfile.settings %}</code> | Calculate local <code>settings</code> from <code>the loaded settings (including defaults)</code>. It lasts for this evaluation only. |
-| [185](../../config/macros/preparation.cfg#L185) | <code>{% if settings[&#x27;probe_eddy_current eddy&#x27;].tap_threshold&#124;default(0)&#124;float &lt;= 0 %}</code> | Start a conditional branch: <code>settings[&#x27;probe_eddy_current eddy&#x27;].tap_threshold (use 0 if absent) as a decimal  is at most  0</code>. Only a true branch emits its commands. |
-| [186](../../config/macros/preparation.cfg#L186) | <code>{action_raise_error(&quot;Native Eddy tap_threshold calibration is required.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [187](../../config/macros/preparation.cfg#L187) | <code>{% endif %}</code> | End this conditional block. |
-| [188](../../config/macros/preparation.cfg#L188) | <code>{% if not settings.force_move.enable_force_move&#124;default(False) %}</code> | Start a conditional branch: <code>not settings.force_move.enable_force_move (use False if absent)</code>. Only a true branch emits its commands. |
-| [189](../../config/macros/preparation.cfg#L189) | <code>{action_raise_error(&quot;Controlled tap reference requires enable_force_move.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [190](../../config/macros/preparation.cfg#L190) | <code>{% endif %}</code> | End this conditional block. |
-| [191](../../config/macros/preparation.cfg#L191) | <code>{% set temperature = printer[&#x27;gcode_macro _PILOT_SETTINGS&#x27;].tap_temperature&#124;float %}</code> | Calculate local <code>temperature</code> from <code>the stored state of _PILOT_SETTINGS.tap_temperature as a decimal</code>. It lasts for this evaluation only. |
-| [192](../../config/macros/preparation.cfg#L192) | <code>{% if not (0 &lt; temperature &lt;= 150) %}</code> | Start a conditional branch: <code>not (0 &lt; temperature  is at most  150)</code>. Only a true branch emits its commands. |
-| [193](../../config/macros/preparation.cfg#L193) | <code>{action_raise_error(&quot;Pilot tap temperature must be greater than zero and at most 150C.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [194](../../config/macros/preparation.cfg#L194) | <code>{% endif %}</code> | End this conditional block. |
-| [195](../../config/macros/preparation.cfg#L195) | <code>{% set reference = settings.bed_mesh.zero_reference_position&#124;default([]) %}</code> | Calculate local <code>reference</code> from <code>settings.bed_mesh.zero_reference_position (use [] if absent)</code>. It lasts for this evaluation only. |
-| [196](../../config/macros/preparation.cfg#L196) | <code>{% if reference&#124;length != 2 or reference[0]&#124;float != 175 or reference[1]&#124;float != 175 %}</code> | Start a conditional branch: <code>reference&#124;length  differs from  2 or reference[0] as a decimal  differs from  175 or reference[1] as a decimal  differs from  175</code>. Only a true branch emits its commands. |
-| [197](../../config/macros/preparation.cfg#L197) | <code>{action_raise_error(&quot;Bed mesh zero reference must match the nozzle tap point 175,175.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [198](../../config/macros/preparation.cfg#L198) | <code>{% endif %}</code> | End this conditional block. |
+| [205](../../config/macros/preparation.cfg#L205) | <code>[gcode_macro _CHECK_TAP_READY]</code> | Declare this callable macro. |
+| [206](../../config/macros/preparation.cfg#L206) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [207](../../config/macros/preparation.cfg#L207) | <code>_THERMAL_GUARD_CHECK</code> | Run [_THERMAL_GUARD_CHECK](client.cfg.md#gcode_macro-_thermal_guard_check), which is evaluated separately when reached. Use its default arguments. |
+| [208](../../config/macros/preparation.cfg#L208) | <code>{% if params.REQUIRE_VALIDATED&#124;default(1)&#124;int and not printer[&#x27;gcode_macro _PILOT_SETTINGS&#x27;].tap_validated %}</code> | Require the operator acceptance flag for normal print startup. Standalone commissioning explicitly skips this flag, while retaining the remaining configuration and motion checks. |
+| [209](../../config/macros/preparation.cfg#L209) | <code>{action_raise_error(&quot;Pilot tap commissioning is pending; START_PRINT is not yet enabled.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [210](../../config/macros/preparation.cfg#L210) | <code>{% endif %}</code> | End this conditional block. |
+| [211](../../config/macros/preparation.cfg#L211) | <code>{% set settings = printer.configfile.settings %}</code> | Calculate local <code>settings</code> from <code>the loaded settings (including defaults)</code>. It lasts for this evaluation only. |
+| [212](../../config/macros/preparation.cfg#L212) | <code>{% if settings[&#x27;probe_eddy_current eddy&#x27;].tap_threshold&#124;default(0)&#124;float &lt;= 0 %}</code> | Start a conditional branch: <code>settings[&#x27;probe_eddy_current eddy&#x27;].tap_threshold (use 0 if absent) as a decimal  is at most  0</code>. Only a true branch emits its commands. |
+| [213](../../config/macros/preparation.cfg#L213) | <code>{action_raise_error(&quot;Native Eddy tap_threshold calibration is required.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [214](../../config/macros/preparation.cfg#L214) | <code>{% endif %}</code> | End this conditional block. |
+| [215](../../config/macros/preparation.cfg#L215) | <code>{% if not settings.force_move.enable_force_move&#124;default(False) %}</code> | Start a conditional branch: <code>not settings.force_move.enable_force_move (use False if absent)</code>. Only a true branch emits its commands. |
+| [216](../../config/macros/preparation.cfg#L216) | <code>{action_raise_error(&quot;Controlled tap reference requires enable_force_move.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [217](../../config/macros/preparation.cfg#L217) | <code>{% endif %}</code> | End this conditional block. |
+| [218](../../config/macros/preparation.cfg#L218) | <code>{% set temperature = printer[&#x27;gcode_macro _PILOT_SETTINGS&#x27;].tap_temperature&#124;float %}</code> | Calculate local <code>temperature</code> from <code>the stored state of _PILOT_SETTINGS.tap_temperature as a decimal</code>. It lasts for this evaluation only. |
+| [219](../../config/macros/preparation.cfg#L219) | <code>{% if not (0 &lt; temperature &lt;= 150) %}</code> | Start a conditional branch: <code>not (0 &lt; temperature  is at most  150)</code>. Only a true branch emits its commands. |
+| [220](../../config/macros/preparation.cfg#L220) | <code>{action_raise_error(&quot;Pilot tap temperature must be greater than zero and at most 150C.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [221](../../config/macros/preparation.cfg#L221) | <code>{% endif %}</code> | End this conditional block. |
+| [222](../../config/macros/preparation.cfg#L222) | <code>{% set reference = settings.bed_mesh.zero_reference_position&#124;default([]) %}</code> | Calculate local <code>reference</code> from <code>settings.bed_mesh.zero_reference_position (use [] if absent)</code>. It lasts for this evaluation only. |
+| [223](../../config/macros/preparation.cfg#L223) | <code>{% if reference&#124;length != 2 or reference[0]&#124;float != 175 or reference[1]&#124;float != 175 %}</code> | Start a conditional branch: <code>reference&#124;length  differs from  2 or reference[0] as a decimal  differs from  175 or reference[1] as a decimal  differs from  175</code>. Only a true branch emits its commands. |
+| [224](../../config/macros/preparation.cfg#L224) | <code>{action_raise_error(&quot;Bed mesh zero reference must match the nozzle tap point 175,175.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [225](../../config/macros/preparation.cfg#L225) | <code>{% endif %}</code> | End this conditional block. |
 
 <a id="gcode_macro-tap_reference"></a>
 
@@ -332,20 +372,20 @@ For a previously cleaned nozzle, require ready configuration, homed XYZ, complet
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [200](../../config/macros/preparation.cfg#L200) | <code>[gcode_macro TAP_REFERENCE]</code> | Declare this callable macro. |
-| [201](../../config/macros/preparation.cfg#L201) | <code>description: Tap a clean nozzle at bed center and apply its measured Z reference</code> | Set the help text: <code>Tap a clean nozzle at bed center and apply its measured Z reference</code>. |
-| [202](../../config/macros/preparation.cfg#L202) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [203](../../config/macros/preparation.cfg#L203) | <code># Standalone commissioning is allowed; START_PRINT checks the acceptance flag.</code> | Comment only; Klipper does not execute this line. |
-| [204](../../config/macros/preparation.cfg#L204) | <code>_CHECK_TAP_READY REQUIRE_VALIDATED=0</code> | Run [_CHECK_TAP_READY](preparation.cfg.md#gcode_macro-_check_tap_ready), which is evaluated separately when reached. Forward <code>REQUIRE_VALIDATED=0</code>. |
-| [205](../../config/macros/preparation.cfg#L205) | <code>_CHECK_TAP_STATE</code> | Run [_CHECK_TAP_STATE](preparation.cfg.md#gcode_macro-_check_tap_state), which is evaluated separately when reached. Use its default arguments. |
-| [206](../../config/macros/preparation.cfg#L206) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
-| [207](../../config/macros/preparation.cfg#L207) | <code>G1 Z{[printer.gcode_move.position.z, 10]&#124;max} F1200</code> | command Z=<code>{[printer.gcode_move.position.z, 10]&#124;max}</code> mm; use feed rate 20 mm/s (1200 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [208](../../config/macros/preparation.cfg#L208) | <code>M106 S255</code> | Run [M106](sovol-macros.cfg.md#gcode_macro-m106), which is evaluated separately when reached. Forward <code>S255</code>. |
-| [209](../../config/macros/preparation.cfg#L209) | <code>M109 S{printer[&#x27;gcode_macro _PILOT_SETTINGS&#x27;].tap_temperature}</code> | Set the nozzle target using <code>{printer[&#x27;gcode_macro _PILOT_SETTINGS&#x27;].tap_temperature}</code> °C; zero turns its heater off. Wait for the requested temperature. |
-| [210](../../config/macros/preparation.cfg#L210) | <code>M107</code> | Run [M107](sovol-macros.cfg.md#gcode_macro-m107), which is evaluated separately when reached. Use its default arguments. |
-| [211](../../config/macros/preparation.cfg#L211) | <code>G1 X175 Y175 F6000</code> | command X=<code>175</code> mm; command Y=<code>175</code> mm; use feed rate 100 mm/s (6000 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [212](../../config/macros/preparation.cfg#L212) | <code>G1 Z10 F1200</code> | command Z=<code>10</code> mm; use feed rate 20 mm/s (1200 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [213](../../config/macros/preparation.cfg#L213) | <code>_PROBE_TAP_REFERENCE</code> | Run [_PROBE_TAP_REFERENCE](preparation.cfg.md#gcode_macro-_probe_tap_reference), which is evaluated separately when reached. Use its default arguments. |
+| [227](../../config/macros/preparation.cfg#L227) | <code>[gcode_macro TAP_REFERENCE]</code> | Declare this callable macro. |
+| [228](../../config/macros/preparation.cfg#L228) | <code>description: Tap a clean nozzle at bed center and apply its measured Z reference</code> | Set the help text: <code>Tap a clean nozzle at bed center and apply its measured Z reference</code>. |
+| [229](../../config/macros/preparation.cfg#L229) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [230](../../config/macros/preparation.cfg#L230) | <code># Standalone commissioning is allowed; START_PRINT checks the acceptance flag.</code> | Comment only; Klipper does not execute this line. |
+| [231](../../config/macros/preparation.cfg#L231) | <code>_CHECK_TAP_READY REQUIRE_VALIDATED=0</code> | Run [_CHECK_TAP_READY](preparation.cfg.md#gcode_macro-_check_tap_ready), which is evaluated separately when reached. Forward <code>REQUIRE_VALIDATED=0</code>. |
+| [232](../../config/macros/preparation.cfg#L232) | <code>_CHECK_TAP_STATE</code> | Run [_CHECK_TAP_STATE](preparation.cfg.md#gcode_macro-_check_tap_state), which is evaluated separately when reached. Use its default arguments. |
+| [233](../../config/macros/preparation.cfg#L233) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
+| [234](../../config/macros/preparation.cfg#L234) | <code>G1 Z{[printer.gcode_move.position.z, 10]&#124;max} F1200</code> | command Z=<code>{[printer.gcode_move.position.z, 10]&#124;max}</code> mm; use feed rate 20 mm/s (1200 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [235](../../config/macros/preparation.cfg#L235) | <code>M106 S255</code> | Run [M106](sovol-macros.cfg.md#gcode_macro-m106), which is evaluated separately when reached. Forward <code>S255</code>. |
+| [236](../../config/macros/preparation.cfg#L236) | <code>M109 S{printer[&#x27;gcode_macro _PILOT_SETTINGS&#x27;].tap_temperature}</code> | Set the nozzle target using <code>{printer[&#x27;gcode_macro _PILOT_SETTINGS&#x27;].tap_temperature}</code> °C; zero turns its heater off. Wait for the requested temperature. |
+| [237](../../config/macros/preparation.cfg#L237) | <code>M107</code> | Run [M107](sovol-macros.cfg.md#gcode_macro-m107), which is evaluated separately when reached. Use its default arguments. |
+| [238](../../config/macros/preparation.cfg#L238) | <code>G1 X175 Y175 F6000</code> | command X=<code>175</code> mm; command Y=<code>175</code> mm; use feed rate 100 mm/s (6000 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [239](../../config/macros/preparation.cfg#L239) | <code>G1 Z10 F1200</code> | command Z=<code>10</code> mm; use feed rate 20 mm/s (1200 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [240](../../config/macros/preparation.cfg#L240) | <code>_PROBE_TAP_REFERENCE</code> | Run [_PROBE_TAP_REFERENCE](preparation.cfg.md#gcode_macro-_probe_tap_reference), which is evaluated separately when reached. Use its default arguments. |
 
 <a id="gcode_macro-_check_tap_state"></a>
 
@@ -357,24 +397,24 @@ Reject tap reference with lost homing, pause, mesh or shifted coordinates.
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [215](../../config/macros/preparation.cfg#L215) | <code>[gcode_macro _CHECK_TAP_STATE]</code> | Declare this callable macro. |
-| [216](../../config/macros/preparation.cfg#L216) | <code>description: Reject tap reference with lost homing, pause, mesh or shifted coordinates</code> | Set the help text: <code>Reject tap reference with lost homing, pause, mesh or shifted coordinates</code>. |
-| [217](../../config/macros/preparation.cfg#L217) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [218](../../config/macros/preparation.cfg#L218) | <code>_THERMAL_GUARD_CHECK</code> | Run [_THERMAL_GUARD_CHECK](client.cfg.md#gcode_macro-_thermal_guard_check), which is evaluated separately when reached. Use its default arguments. |
-| [219](../../config/macros/preparation.cfg#L219) | <code>{% if &#x27;xyz&#x27; not in printer.toolhead.homed_axes or not printer.quad_gantry_level.applied %}</code> | Start a conditional branch: <code>&#x27;xyz&#x27; not in the set of homed axes or not printer.quad_gantry_level.applied</code>. Only a true branch emits its commands. |
-| [220](../../config/macros/preparation.cfg#L220) | <code>{action_raise_error(&quot;Tap reference requires homed XYZ and completed QGL.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [221](../../config/macros/preparation.cfg#L221) | <code>{% endif %}</code> | End this conditional block. |
-| [222](../../config/macros/preparation.cfg#L222) | <code>{% if printer.pause_resume.is_paused %}</code> | Start a conditional branch: <code>the printer is paused</code>. Only a true branch emits its commands. |
-| [223](../../config/macros/preparation.cfg#L223) | <code>{action_raise_error(&quot;Tap reference is not allowed during a pause.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [224](../../config/macros/preparation.cfg#L224) | <code>{% endif %}</code> | End this conditional block. |
-| [225](../../config/macros/preparation.cfg#L225) | <code>{% if printer.bed_mesh.profile_name %}</code> | Start a conditional branch: <code>printer.bed_mesh.profile_name</code>. Only a true branch emits its commands. |
-| [226](../../config/macros/preparation.cfg#L226) | <code>{action_raise_error(&quot;Clear the bed mesh before tap reference.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [227](../../config/macros/preparation.cfg#L227) | <code>{% endif %}</code> | End this conditional block. |
-| [228](../../config/macros/preparation.cfg#L228) | <code>{% for axis in [&#x27;x&#x27;, &#x27;y&#x27;, &#x27;z&#x27;] %}</code> | Repeat for each <code>axis in [&#x27;x&#x27;, &#x27;y&#x27;, &#x27;z&#x27;]</code>. |
-| [229](../../config/macros/preparation.cfg#L229) | <code>{% if (printer.gcode_move.position[axis] - printer.gcode_move.gcode_position[axis])&#124;abs &gt; 0.0001 %}</code> | Start a conditional branch: <code>(printer.gcode_move.position[axis] - the current G-code position[axis]) as a positive magnitude &gt; 0.0001</code>. Only a true branch emits its commands. |
-| [230](../../config/macros/preparation.cfg#L230) | <code>{action_raise_error(&quot;Tap reference requires unshifted XYZ G-code coordinates.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [231](../../config/macros/preparation.cfg#L231) | <code>{% endif %}</code> | End this conditional block. |
-| [232](../../config/macros/preparation.cfg#L232) | <code>{% endfor %}</code> | End the repeated block. |
+| [242](../../config/macros/preparation.cfg#L242) | <code>[gcode_macro _CHECK_TAP_STATE]</code> | Declare this callable macro. |
+| [243](../../config/macros/preparation.cfg#L243) | <code>description: Reject tap reference with lost homing, pause, mesh or shifted coordinates</code> | Set the help text: <code>Reject tap reference with lost homing, pause, mesh or shifted coordinates</code>. |
+| [244](../../config/macros/preparation.cfg#L244) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [245](../../config/macros/preparation.cfg#L245) | <code>_THERMAL_GUARD_CHECK</code> | Run [_THERMAL_GUARD_CHECK](client.cfg.md#gcode_macro-_thermal_guard_check), which is evaluated separately when reached. Use its default arguments. |
+| [246](../../config/macros/preparation.cfg#L246) | <code>{% if &#x27;xyz&#x27; not in printer.toolhead.homed_axes or not printer.quad_gantry_level.applied %}</code> | Start a conditional branch: <code>&#x27;xyz&#x27; not in the set of homed axes or not printer.quad_gantry_level.applied</code>. Only a true branch emits its commands. |
+| [247](../../config/macros/preparation.cfg#L247) | <code>{action_raise_error(&quot;Tap reference requires homed XYZ and completed QGL.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [248](../../config/macros/preparation.cfg#L248) | <code>{% endif %}</code> | End this conditional block. |
+| [249](../../config/macros/preparation.cfg#L249) | <code>{% if printer.pause_resume.is_paused %}</code> | Start a conditional branch: <code>the printer is paused</code>. Only a true branch emits its commands. |
+| [250](../../config/macros/preparation.cfg#L250) | <code>{action_raise_error(&quot;Tap reference is not allowed during a pause.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [251](../../config/macros/preparation.cfg#L251) | <code>{% endif %}</code> | End this conditional block. |
+| [252](../../config/macros/preparation.cfg#L252) | <code>{% if printer.bed_mesh.profile_name %}</code> | Start a conditional branch: <code>printer.bed_mesh.profile_name</code>. Only a true branch emits its commands. |
+| [253](../../config/macros/preparation.cfg#L253) | <code>{action_raise_error(&quot;Clear the bed mesh before tap reference.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [254](../../config/macros/preparation.cfg#L254) | <code>{% endif %}</code> | End this conditional block. |
+| [255](../../config/macros/preparation.cfg#L255) | <code>{% for axis in [&#x27;x&#x27;, &#x27;y&#x27;, &#x27;z&#x27;] %}</code> | Repeat for each <code>axis in [&#x27;x&#x27;, &#x27;y&#x27;, &#x27;z&#x27;]</code>. |
+| [256](../../config/macros/preparation.cfg#L256) | <code>{% if (printer.gcode_move.position[axis] - printer.gcode_move.gcode_position[axis])&#124;abs &gt; 0.0001 %}</code> | Start a conditional branch: <code>(printer.gcode_move.position[axis] - the current G-code position[axis]) as a positive magnitude &gt; 0.0001</code>. Only a true branch emits its commands. |
+| [257](../../config/macros/preparation.cfg#L257) | <code>{action_raise_error(&quot;Tap reference requires unshifted XYZ G-code coordinates.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [258](../../config/macros/preparation.cfg#L258) | <code>{% endif %}</code> | End this conditional block. |
+| [259](../../config/macros/preparation.cfg#L259) | <code>{% endfor %}</code> | End the repeated block. |
 
 <a id="gcode_macro-_probe_tap_reference"></a>
 
@@ -386,23 +426,23 @@ Check cooled tap position, sample contact and apply only a successful result.
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [234](../../config/macros/preparation.cfg#L234) | <code>[gcode_macro _PROBE_TAP_REFERENCE]</code> | Declare this callable macro. |
-| [235](../../config/macros/preparation.cfg#L235) | <code>description: Check cooled tap position, sample contact and apply only a successful result</code> | Set the help text: <code>Check cooled tap position, sample contact and apply only a successful result</code>. |
-| [236](../../config/macros/preparation.cfg#L236) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [237](../../config/macros/preparation.cfg#L237) | <code>{% set position = printer.gcode_move.position %}</code> | Calculate local <code>position</code> from <code>printer.gcode_move.position</code>. It lasts for this evaluation only. |
-| [238](../../config/macros/preparation.cfg#L238) | <code>{% set temperature = printer[&#x27;gcode_macro _PILOT_SETTINGS&#x27;].tap_temperature&#124;float %}</code> | Calculate local <code>temperature</code> from <code>the stored state of _PILOT_SETTINGS.tap_temperature as a decimal</code>. It lasts for this evaluation only. |
-| [239](../../config/macros/preparation.cfg#L239) | <code>{% if (position.x - 175)&#124;abs &gt; 0.01 or (position.y - 175)&#124;abs &gt; 0.01 or (position.z - 10)&#124;abs &gt; 0.01 %}</code> | Start a conditional branch: <code>(position.x - 175) as a positive magnitude &gt; 0.01 or (position.y - 175) as a positive magnitude &gt; 0.01 or (position.z - 10) as a positive magnitude &gt; 0.01</code>. Only a true branch emits its commands. |
-| [240](../../config/macros/preparation.cfg#L240) | <code>{action_raise_error(&quot;Tap must start at nozzle X175 Y175 Z10.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [241](../../config/macros/preparation.cfg#L241) | <code>{% endif %}</code> | End this conditional block. |
-| [242](../../config/macros/preparation.cfg#L242) | <code>{% if not (temperature - 2 &lt;= printer.extruder.temperature &lt;= temperature + 2) %}</code> | Start a conditional branch: <code>not (temperature - 2  is at most  the measured nozzle temperature  is at most  temperature + 2)</code>. Only a true branch emits its commands. |
-| [243](../../config/macros/preparation.cfg#L243) | <code>{action_raise_error(&quot;Nozzle has not reached the tap temperature window.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [244](../../config/macros/preparation.cfg#L244) | <code>{% endif %}</code> | End this conditional block. |
-| [245](../../config/macros/preparation.cfg#L245) | <code>_CHECK_TAP_STATE</code> | Run [_CHECK_TAP_STATE](preparation.cfg.md#gcode_macro-_check_tap_state), which is evaluated separately when reached. Use its default arguments. |
-| [246](../../config/macros/preparation.cfg#L246) | <code># Native sampling rejects disagreement; do not retry a failed contact automatically.</code> | Comment only; Klipper does not execute this line. |
-| [247](../../config/macros/preparation.cfg#L247) | <code>SET_GCODE_VARIABLE MACRO=_APPLY_TAP_REFERENCE VARIABLE=ready VALUE=False</code> | Store <code>False</code> in the named macro's <code>ready</code> variable for later calls. This changes runtime state, not the config file. |
-| [248](../../config/macros/preparation.cfg#L248) | <code>PROBE METHOD=tap SAMPLES=3 SAMPLE_RETRACT_DIST=5 SAMPLES_TOLERANCE=0.025 SAMPLES_TOLERANCE_RETRIES=0</code> | Run a native probe measurement. Here METHOD=tap takes three nozzle-contact samples, retracting 5mm between samples; reject spread over 0.025mm with no automatic tolerance retries. A following macro reads the completed result; this command alone does not establish a new Z reference. |
-| [249](../../config/macros/preparation.cfg#L249) | <code>SET_GCODE_VARIABLE MACRO=_APPLY_TAP_REFERENCE VARIABLE=ready VALUE=True</code> | Store <code>True</code> in the named macro's <code>ready</code> variable for later calls. This changes runtime state, not the config file. |
-| [250](../../config/macros/preparation.cfg#L250) | <code>_APPLY_TAP_REFERENCE</code> | Run [_APPLY_TAP_REFERENCE](preparation.cfg.md#gcode_macro-_apply_tap_reference), which is evaluated separately when reached. Use its default arguments. |
+| [261](../../config/macros/preparation.cfg#L261) | <code>[gcode_macro _PROBE_TAP_REFERENCE]</code> | Declare this callable macro. |
+| [262](../../config/macros/preparation.cfg#L262) | <code>description: Check cooled tap position, sample contact and apply only a successful result</code> | Set the help text: <code>Check cooled tap position, sample contact and apply only a successful result</code>. |
+| [263](../../config/macros/preparation.cfg#L263) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [264](../../config/macros/preparation.cfg#L264) | <code>{% set position = printer.gcode_move.position %}</code> | Calculate local <code>position</code> from <code>printer.gcode_move.position</code>. It lasts for this evaluation only. |
+| [265](../../config/macros/preparation.cfg#L265) | <code>{% set temperature = printer[&#x27;gcode_macro _PILOT_SETTINGS&#x27;].tap_temperature&#124;float %}</code> | Calculate local <code>temperature</code> from <code>the stored state of _PILOT_SETTINGS.tap_temperature as a decimal</code>. It lasts for this evaluation only. |
+| [266](../../config/macros/preparation.cfg#L266) | <code>{% if (position.x - 175)&#124;abs &gt; 0.01 or (position.y - 175)&#124;abs &gt; 0.01 or (position.z - 10)&#124;abs &gt; 0.01 %}</code> | Start a conditional branch: <code>(position.x - 175) as a positive magnitude &gt; 0.01 or (position.y - 175) as a positive magnitude &gt; 0.01 or (position.z - 10) as a positive magnitude &gt; 0.01</code>. Only a true branch emits its commands. |
+| [267](../../config/macros/preparation.cfg#L267) | <code>{action_raise_error(&quot;Tap must start at nozzle X175 Y175 Z10.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [268](../../config/macros/preparation.cfg#L268) | <code>{% endif %}</code> | End this conditional block. |
+| [269](../../config/macros/preparation.cfg#L269) | <code>{% if not (temperature - 2 &lt;= printer.extruder.temperature &lt;= temperature + 2) %}</code> | Start a conditional branch: <code>not (temperature - 2  is at most  the measured nozzle temperature  is at most  temperature + 2)</code>. Only a true branch emits its commands. |
+| [270](../../config/macros/preparation.cfg#L270) | <code>{action_raise_error(&quot;Nozzle has not reached the tap temperature window.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [271](../../config/macros/preparation.cfg#L271) | <code>{% endif %}</code> | End this conditional block. |
+| [272](../../config/macros/preparation.cfg#L272) | <code>_CHECK_TAP_STATE</code> | Run [_CHECK_TAP_STATE](preparation.cfg.md#gcode_macro-_check_tap_state), which is evaluated separately when reached. Use its default arguments. |
+| [273](../../config/macros/preparation.cfg#L273) | <code># Reject disagreement here. Only the print-start plugin may repeat preparation.</code> | Comment only; Klipper does not execute this line. |
+| [274](../../config/macros/preparation.cfg#L274) | <code>SET_GCODE_VARIABLE MACRO=_APPLY_TAP_REFERENCE VARIABLE=ready VALUE=False</code> | Store <code>False</code> in the named macro's <code>ready</code> variable for later calls. This changes runtime state, not the config file. |
+| [275](../../config/macros/preparation.cfg#L275) | <code>PROBE METHOD=tap SAMPLES=3 SAMPLE_RETRACT_DIST=5 SAMPLES_TOLERANCE=0.025 SAMPLES_TOLERANCE_RETRIES=0</code> | Run the native tap with three samples, 5 mm retraction and a 0.025 mm spread limit. There are no in-place sample retries. Only successful results can be applied by the following macro. |
+| [276](../../config/macros/preparation.cfg#L276) | <code>SET_GCODE_VARIABLE MACRO=_APPLY_TAP_REFERENCE VARIABLE=ready VALUE=True</code> | Store <code>True</code> in the named macro's <code>ready</code> variable for later calls. This changes runtime state, not the config file. |
+| [277](../../config/macros/preparation.cfg#L277) | <code>_APPLY_TAP_REFERENCE</code> | Run [_APPLY_TAP_REFERENCE](preparation.cfg.md#gcode_macro-_apply_tap_reference), which is evaluated separately when reached. Use its default arguments. |
 
 <a id="gcode_macro-_apply_tap_reference"></a>
 
@@ -414,16 +454,16 @@ Consume one successful tap before evaluating its Z correction.
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [252](../../config/macros/preparation.cfg#L252) | <code>[gcode_macro _APPLY_TAP_REFERENCE]</code> | Declare this callable macro. |
-| [253](../../config/macros/preparation.cfg#L253) | <code>description: Consume one successful tap before evaluating its Z correction</code> | Set the help text: <code>Consume one successful tap before evaluating its Z correction</code>. |
-| [254](../../config/macros/preparation.cfg#L254) | <code>variable_ready: False</code> | Initialize <code>ready</code> (ready) to <code>False</code> at restart; later calls may change it. |
-| [255](../../config/macros/preparation.cfg#L255) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [256](../../config/macros/preparation.cfg#L256) | <code>{% if not ready %}</code> | Start a conditional branch: <code>not ready</code>. Only a true branch emits its commands. |
-| [257](../../config/macros/preparation.cfg#L257) | <code>{action_raise_error(&quot;No fresh tap result is available; run TAP_REFERENCE.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [258](../../config/macros/preparation.cfg#L258) | <code>{% endif %}</code> | End this conditional block. |
-| [259](../../config/macros/preparation.cfg#L259) | <code># Consume first, so a rejected result cannot be applied by retrying this helper.</code> | Comment only; Klipper does not execute this line. |
-| [260](../../config/macros/preparation.cfg#L260) | <code>SET_GCODE_VARIABLE MACRO=_APPLY_TAP_REFERENCE VARIABLE=ready VALUE=False</code> | Store <code>False</code> in the named macro's <code>ready</code> variable for later calls. This changes runtime state, not the config file. |
-| [261](../../config/macros/preparation.cfg#L261) | <code>_COMMIT_TAP_REFERENCE</code> | Run [_COMMIT_TAP_REFERENCE](preparation.cfg.md#gcode_macro-_commit_tap_reference), which is evaluated separately when reached. Use its default arguments. |
+| [279](../../config/macros/preparation.cfg#L279) | <code>[gcode_macro _APPLY_TAP_REFERENCE]</code> | Declare this callable macro. |
+| [280](../../config/macros/preparation.cfg#L280) | <code>description: Consume one successful tap before evaluating its Z correction</code> | Set the help text: <code>Consume one successful tap before evaluating its Z correction</code>. |
+| [281](../../config/macros/preparation.cfg#L281) | <code>variable_ready: False</code> | Initialize <code>ready</code> (ready) to <code>False</code> at restart; later calls may change it. |
+| [282](../../config/macros/preparation.cfg#L282) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [283](../../config/macros/preparation.cfg#L283) | <code>{% if not ready %}</code> | Start a conditional branch: <code>not ready</code>. Only a true branch emits its commands. |
+| [284](../../config/macros/preparation.cfg#L284) | <code>{action_raise_error(&quot;No fresh tap result is available; run TAP_REFERENCE.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [285](../../config/macros/preparation.cfg#L285) | <code>{% endif %}</code> | End this conditional block. |
+| [286](../../config/macros/preparation.cfg#L286) | <code># Consume first, so a rejected result cannot be applied by retrying this helper.</code> | Comment only; Klipper does not execute this line. |
+| [287](../../config/macros/preparation.cfg#L287) | <code>SET_GCODE_VARIABLE MACRO=_APPLY_TAP_REFERENCE VARIABLE=ready VALUE=False</code> | Store <code>False</code> in the named macro's <code>ready</code> variable for later calls. This changes runtime state, not the config file. |
+| [288](../../config/macros/preparation.cfg#L288) | <code>_COMMIT_TAP_REFERENCE</code> | Run [_COMMIT_TAP_REFERENCE](preparation.cfg.md#gcode_macro-_commit_tap_reference), which is evaluated separately when reached. Use its default arguments. |
 
 <a id="gcode_macro-_commit_tap_reference"></a>
 
@@ -435,24 +475,24 @@ Apply the preceding tap measurement to Z without declaring any axes homed.
 
 | Source line | Code | Plain explanation |
 | --- | --- | --- |
-| [263](../../config/macros/preparation.cfg#L263) | <code>[gcode_macro _COMMIT_TAP_REFERENCE]</code> | Declare this callable macro. |
-| [264](../../config/macros/preparation.cfg#L264) | <code>description: Apply the preceding tap measurement to Z without declaring any axes homed</code> | Set the help text: <code>Apply the preceding tap measurement to Z without declaring any axes homed</code>. |
-| [265](../../config/macros/preparation.cfg#L265) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
-| [266](../../config/macros/preparation.cfg#L266) | <code>{% set result = printer.probe.last_probe_position %}</code> | Read the completed native PROBE result in machine coordinates. The preceding helper runs after tapping; the native result already includes tap_z_offset. |
-| [267](../../config/macros/preparation.cfg#L267) | <code>{% set position = printer.gcode_move.position %}</code> | Calculate local <code>position</code> from <code>printer.gcode_move.position</code>. It lasts for this evaluation only. |
-| [268](../../config/macros/preparation.cfg#L268) | <code>{% set corrected_z = position.z - result.z %}</code> | Subtract the measured bed-reference Z from the current machine Z. For example, current Z5.2 and bed Z0.2 become Z5.0; this relabels the current height without moving the nozzle to the bed. |
-| [269](../../config/macros/preparation.cfg#L269) | <code>{% if not (-1 &lt;= result.z &lt;= 1) %}</code> | Reject a correction outside minus one to plus one millimeter, including non-finite values. This project-selected bound catches surprising results after probing; it cannot prevent a physical contact failure. |
-| [270](../../config/macros/preparation.cfg#L270) | <code>{action_raise_error(&quot;Tap correction exceeds the pilot +/-1mm acceptance bound; inspect calibration and nozzle cleanliness.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [271](../../config/macros/preparation.cfg#L271) | <code>{% endif %}</code> | End this conditional block. |
-| [272](../../config/macros/preparation.cfg#L272) | <code>{% if (result.x - 175)&#124;abs &gt; 0.01 or (result.y - 175)&#124;abs &gt; 0.01 or (position.x - 175)&#124;abs &gt; 0.01 or (position.y - 175)&#124;abs &gt; 0.01 %}</code> | Start a conditional branch: <code>(result.x - 175) as a positive magnitude &gt; 0.01 or (result.y - 175) as a positive magnitude &gt; 0.01 or (position.x - 175) as a positive magnitude &gt; 0.01 or (position.y - 175) as a positive magnitude &gt; 0.01</code>. Only a true branch emits its commands. |
-| [273](../../config/macros/preparation.cfg#L273) | <code>{action_raise_error(&quot;Tap result and current nozzle must be at the reference point.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [274](../../config/macros/preparation.cfg#L274) | <code>{% endif %}</code> | End this conditional block. |
-| [275](../../config/macros/preparation.cfg#L275) | <code>{% if not (0 &lt; corrected_z &lt;= printer.toolhead.axis_maximum.z) %}</code> | Start a conditional branch: <code>not (0 &lt; corrected_z  is at most  the maximum axis positions.z)</code>. Only a true branch emits its commands. |
-| [276](../../config/macros/preparation.cfg#L276) | <code>{action_raise_error(&quot;Tap produced an invalid corrected toolhead height.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
-| [277](../../config/macros/preparation.cfg#L277) | <code>{% endif %}</code> | End this conditional block. |
-| [278](../../config/macros/preparation.cfg#L278) | <code>_CHECK_TAP_STATE</code> | Run [_CHECK_TAP_STATE](preparation.cfg.md#gcode_macro-_check_tap_state), which is evaluated separately when reached. Use its default arguments. |
-| [279](../../config/macros/preparation.cfg#L279) | <code># last_probe_position already includes calibrated tap_z_offset. Do not add it again.</code> | Comment only; Klipper does not execute this line. |
-| [280](../../config/macros/preparation.cfg#L280) | <code>SET_KINEMATIC_POSITION Z={corrected_z} SET_HOMED=</code> | Assign the requested machine position without moving. Initial setup uses SET_HOMED=Z; measured tap reference uses an empty SET_HOMED= to preserve all homing flags and changes only Z. The user authorized these two guarded uses only. |
-| [281](../../config/macros/preparation.cfg#L281) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
-| [282](../../config/macros/preparation.cfg#L282) | <code>G1 Z10 F1200</code> | command Z=<code>10</code> mm; use feed rate 20 mm/s (1200 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
-| [283](../../config/macros/preparation.cfg#L283) | <code>M117 Tap reference applied</code> | Set the printer/LCD status message to the following text; an empty message clears it. |
+| [290](../../config/macros/preparation.cfg#L290) | <code>[gcode_macro _COMMIT_TAP_REFERENCE]</code> | Declare this callable macro. |
+| [291](../../config/macros/preparation.cfg#L291) | <code>description: Apply the preceding tap measurement to Z without declaring any axes homed</code> | Set the help text: <code>Apply the preceding tap measurement to Z without declaring any axes homed</code>. |
+| [292](../../config/macros/preparation.cfg#L292) | <code>gcode:</code> | Begin the command template. The following indented lines belong to it. |
+| [293](../../config/macros/preparation.cfg#L293) | <code>{% set result = printer.probe.last_probe_position %}</code> | Read the completed native PROBE result in machine coordinates. The preceding helper runs after tapping; the native result already includes tap_z_offset. |
+| [294](../../config/macros/preparation.cfg#L294) | <code>{% set position = printer.gcode_move.position %}</code> | Calculate local <code>position</code> from <code>printer.gcode_move.position</code>. It lasts for this evaluation only. |
+| [295](../../config/macros/preparation.cfg#L295) | <code>{% set corrected_z = position.z - result.z %}</code> | Subtract the measured bed-reference Z from the current machine Z. For example, current Z5.2 and bed Z0.2 become Z5.0; this relabels the current height without moving the nozzle to the bed. |
+| [296](../../config/macros/preparation.cfg#L296) | <code>{% if not (-1 &lt;= result.z &lt;= 1) %}</code> | Reject a correction outside minus one to plus one millimeter, including non-finite values. This project-selected bound catches surprising results after probing; it cannot prevent a physical contact failure. |
+| [297](../../config/macros/preparation.cfg#L297) | <code>{action_raise_error(&quot;Tap correction exceeds the pilot +/-1mm acceptance bound; inspect calibration and nozzle cleanliness.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [298](../../config/macros/preparation.cfg#L298) | <code>{% endif %}</code> | End this conditional block. |
+| [299](../../config/macros/preparation.cfg#L299) | <code>{% if (result.x - 175)&#124;abs &gt; 0.01 or (result.y - 175)&#124;abs &gt; 0.01 or (position.x - 175)&#124;abs &gt; 0.01 or (position.y - 175)&#124;abs &gt; 0.01 %}</code> | Start a conditional branch: <code>(result.x - 175) as a positive magnitude &gt; 0.01 or (result.y - 175) as a positive magnitude &gt; 0.01 or (position.x - 175) as a positive magnitude &gt; 0.01 or (position.y - 175) as a positive magnitude &gt; 0.01</code>. Only a true branch emits its commands. |
+| [300](../../config/macros/preparation.cfg#L300) | <code>{action_raise_error(&quot;Tap result and current nozzle must be at the reference point.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [301](../../config/macros/preparation.cfg#L301) | <code>{% endif %}</code> | End this conditional block. |
+| [302](../../config/macros/preparation.cfg#L302) | <code>{% if not (0 &lt; corrected_z &lt;= printer.toolhead.axis_maximum.z) %}</code> | Start a conditional branch: <code>not (0 &lt; corrected_z  is at most  the maximum axis positions.z)</code>. Only a true branch emits its commands. |
+| [303](../../config/macros/preparation.cfg#L303) | <code>{action_raise_error(&quot;Tap produced an invalid corrected toolhead height.&quot;)}</code> | Stop this macro and its callers during template evaluation; report the shown error message. |
+| [304](../../config/macros/preparation.cfg#L304) | <code>{% endif %}</code> | End this conditional block. |
+| [305](../../config/macros/preparation.cfg#L305) | <code>_CHECK_TAP_STATE</code> | Run [_CHECK_TAP_STATE](preparation.cfg.md#gcode_macro-_check_tap_state), which is evaluated separately when reached. Use its default arguments. |
+| [306](../../config/macros/preparation.cfg#L306) | <code># last_probe_position already includes calibrated tap_z_offset. Do not add it again.</code> | Comment only; Klipper does not execute this line. |
+| [307](../../config/macros/preparation.cfg#L307) | <code>SET_KINEMATIC_POSITION Z={corrected_z} SET_HOMED=</code> | Assign the requested machine position without moving. Initial setup uses SET_HOMED=Z; measured tap reference uses an empty SET_HOMED= to preserve all homing flags and changes only Z. The user authorized these two guarded uses only. |
+| [308](../../config/macros/preparation.cfg#L308) | <code>G90</code> | Use absolute XYZ coordinates for following moves. This does not move the printer or independently change M82/M83. |
+| [309](../../config/macros/preparation.cfg#L309) | <code>G1 Z10 F1200</code> | command Z=<code>10</code> mm; use feed rate 20 mm/s (1200 mm/min). XYZ follows G90/G91; E follows G91/M82/M83. Omitted axes and feed rate retain their previous values. |
+| [310](../../config/macros/preparation.cfg#L310) | <code>M117 Tap reference applied</code> | Set the printer/LCD status message to the following text; an empty message clears it. |

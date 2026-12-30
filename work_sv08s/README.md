@@ -22,11 +22,25 @@ Custom orchestration is split into explicit includes under `config/macros/`;
 Mainsail owns pause, resume, and cancellation. The manual filament workflow adds
 end/cancel withdrawal, M600 motor release, and a final purge after preparation.
 
-START_PRINT now includes a guarded native tap reference using a measured Z-only
-kinematic reset. It remains gated pending physical commissioning of this new
-sequence. The standalone TAP_REFERENCE helper permits supervised testing after
-homing, QGL, and nozzle cleaning. Physical pilot acceptance remains required
-before treating behavior-changing configuration as fleet-ready.
+## Print preparation and tap recovery
+
+`START_PRINT` uses a guarded native Eddy tap for its measured Z reference.
+The optional `print_prep_retry` plugin from Formative SV08 Plugins allows
+one recovery from `Probe samples exceed samples_tolerance` during an active
+virtual SD print before extrusion. It requires the matching plugin module
+and its activation file under `custom_plugins/`. With the plugin absent,
+the same slicer command runs the original single attempt.
+
+After a rejected tap the printer checks the retracted position and lifts
+to Z10, repeats preflight, homing, bed temperature wait, leveling, Z homing,
+cleaning and a fresh tap. The retry skips the timed soak. Original bed and
+nozzle targets stay in effect for the job. Only a valid tap permits the
+adaptive mesh, final heat and purge. A second disagreement or another
+error passes to the existing cancellation handler. Standalone `TAP_REFERENCE`
+remains a single supervised operation after homing, QGL and nozzle cleaning.
+
+Validate normal starts, recovery and terminal cancellation under supervision
+on SV08-15 before fleet use. See the plugin README for the pilot checks.
 
 ## Install on a printer
 

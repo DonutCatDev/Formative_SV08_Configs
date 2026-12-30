@@ -60,7 +60,10 @@ class DocumentationTests(unittest.TestCase):
         self.assertNotIn('CENTER',[n for n,_ in b.refs('\n'.join(l for _,l in bootstrap.rows),bootstrap)])
         start = next(s for s in sections if s.name.endswith(' START_PRINT'))
         names = [n for n,_ in b.refs('\n'.join(l for _,l in start.rows),start)]
-        self.assertTrue({'HOME_ALL','CLEAN_NOZZLE','TAP_REFERENCE','_PURGE_LINE'} <= set(names))
+        self.assertTrue({'_PRINT_PREP','TAP_REFERENCE','_PURGE_LINE'} <= set(names))
+        prep = next(s for s in sections if s.name.endswith(' _PRINT_PREP'))
+        refs = [n for n,_ in b.refs('\n'.join(l for _,l in prep.rows),prep)]
+        self.assertTrue({'HOME_ALL','CLEAN_NOZZLE','_HEAT_SOAK','_CHECK_TAP_STATE'} <= set(refs))
         mainsail = next(s for s in b.sections[g.CONFIG/'mainsail.cfg'] if s.name=='gcode_macro RESUME')
         refs = [n for n,_ in b.refs('\n'.join(l for _,l in mainsail.rows),mainsail)]
         self.assertIn('_SV_RESUME_CHECK',refs)

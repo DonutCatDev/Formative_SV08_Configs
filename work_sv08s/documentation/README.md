@@ -101,6 +101,7 @@ These pages explain the saved candidate, including inactive files. They do not c
 - [_LCD_STATUS_PREHEATING](options/lcd/macros.cfg.md#gcode_macro-_lcd_status_preheating)
 - [_LCD_STATUS_PRINTING](options/lcd/macros.cfg.md#gcode_macro-_lcd_status_printing)
 - [_PILOT_SETTINGS](macros/preparation.cfg.md#gcode_macro-_pilot_settings)
+- [_PRINT_PREP](macros/preparation.cfg.md#gcode_macro-_print_prep)
 - [_PROBE_TAP_REFERENCE](macros/preparation.cfg.md#gcode_macro-_probe_tap_reference)
 - [_PURGE_LINE](macros/preparation.cfg.md#gcode_macro-_purge_line)
 - [_QUERY_BME280](options/thermistor/pico.cfg.md#gcode_macro-_query_bme280)
