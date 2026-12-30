@@ -26,16 +26,16 @@ end/cancel withdrawal, M600 motor release, and a final purge after preparation.
 
 `START_PRINT` uses a guarded native Eddy tap for its measured Z reference.
 The optional `print_prep_retry` plugin from Formative SV08 Plugins allows
-one recovery from `Probe samples exceed samples_tolerance` during an active
+up to two retries for `Probe samples exceed samples_tolerance` during an active
 virtual SD print before extrusion. It requires the matching plugin module
 and its activation file under `custom_plugins/`. With the plugin absent,
 the same slicer command runs the original single attempt.
 
 After a rejected tap the printer checks the retracted position and lifts
 to Z10, repeats preflight, homing, bed temperature wait, leveling, Z homing,
-cleaning and a fresh tap. The retry skips the timed soak. Original bed and
+cleaning and a fresh tap. Both retries skip the timed soak. Original bed and
 nozzle targets stay in effect for the job. Only a valid tap permits the
-adaptive mesh, final heat and purge. A second disagreement or another
+adaptive mesh, final heat and purge. A third disagreement or another
 error passes to the existing cancellation handler. Standalone `TAP_REFERENCE`
 remains a single supervised operation after homing, QGL and nozzle cleaning.
 

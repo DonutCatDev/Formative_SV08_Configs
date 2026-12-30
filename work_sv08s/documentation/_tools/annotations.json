@@ -6,7 +6,7 @@
     "AUTO_CALIBRATE": "Record a calibration-history start, home through the canonical sensorless sequence, measure accelerometer noise, calibrate both input-shaper axes under the fixed auto_calibrate run name and synchronously generate scripts/outputs/input_shaper_x.png and input_shaper_y.png. Record completion only after graph generation succeeds and label the result unsaved. SHAPER_CALIBRATE applies the recommendations for the session; this macro does not issue SAVE_CONFIG, and a start without completion indicates interruption or failure.",
     "_PILOT_SETTINGS": "Stores shared preparation settings. The tap-validation flag currently defaults true in the candidate configuration, but that configured assertion is not itself evidence that physical commissioning passed. The remaining values are restart defaults, and this macro itself issues no commands.",
     "EDDY_INITIAL_SETUP": "Bootstrap helper for an uncalibrated Eddy probe only. It refuses loaded or pending calibration, repeated use, printing/paused states, unhomed XY, or missing manual-position confirmation. It assigns a temporary Z coordinate and starts native calibration; it does not measure that temporary height or save automatically.",
-    "START_PRINT": "Check Thermal Guard and pass the requested temperatures and HEATSOAK minutes to _PRINT_PREP. The soak defaults to the configured duration and zero skips it. During a print the optional print_prep_retry plugin can repeat preparation once without soaking if native tap samples disagree. Without the plugin or outside a print, TAP_REFERENCE runs once. Only a successful tap permits adaptive scanning, final heating at the purge start, a single purge and the blue printing display.",
+    "START_PRINT": "Check Thermal Guard and pass the requested temperatures and HEATSOAK minutes to _PRINT_PREP. The soak defaults to the configured duration and zero skips it. During a print the optional print_prep_retry plugin can repeat preparation up to twice without soaking if native tap samples disagree. Without the plugin or outside a print, TAP_REFERENCE runs once. Only a successful tap permits adaptive scanning, final heating at the purge start, a single purge and the blue printing display.",
     "_HEAT_SOAK": "Requires a positive duration in minutes, announces the start and completion on the LCD and console, and blocks for the corresponding integer number of milliseconds. It does not set or monitor heater targets; _PRINT_PREP calls it only after M190 reaches the requested bed temperature.",
     "_HEAT_AT_PURGE_START": "Reject a latched thermal fault before executing this step. After mesh generation, requires homed axes and a valid extrusion temperature, raises to at least Z5 using freshly evaluated position state, moves to nozzle X0.5 Y0.5, then waits for final nozzle temperature. This keeps heating drool at the purge-line start rather than the mesh endpoint.",
     "_PURGE_LINE": "Reject a latched thermal fault before executing this step. Final pre-print purge: prime 15mm at front-left Z5, then deposit 39.9mm across two 100mm strokes at Z0.6. Return to Z5 and restore incoming G-code modes without returning to the original location. Requires homing, a hot nozzle, no pause and filament present when its sensor is enabled. Physical clearance/volume validation remains pending.",
@@ -78,7 +78,7 @@
     "TIMELAPSE_RENDER": "Ask Moonraker to render the video, mark rendering pending, pause through the original command and schedule a completion check.",
     "_WAIT_TIMELAPSE_RENDER": "While rendering is pending, animate the display and check again after half a second. When the remote client clears the flag, clear the display and invoke the original resume command.",
     "TEST_STREAM_DELAY": "If the recorded toolhead Z is above 5mm, move across X, wait the configured park delay and request a frame. Otherwise abort. Used to inspect camera latency; it is not a physical clearance validation.",
-    "_PRINT_PREP": "Validate filament, pause state, temperature limits, tap commissioning and Thermal Guard before preparation. On retry also require trusted homing, QGL, clear mesh, unshifted coordinates and a retracted nozzle over the tap point. Lift to Z10 before XY travel. Enable runout handling, set the orange LCD, reset offsets and overrides, preheat to 125 C, home, wait for the requested bed temperature, soak only on the first pass, level, re-home Z and clean. The caller owns tapping and all extrusion."
+    "_PRINT_PREP": "Validate filament, pause state, temperature limits, tap commissioning and Thermal Guard before preparation. On each retry, display the retry number and limit and require trusted homing, QGL, clear mesh, unshifted coordinates and a retracted nozzle over the tap point. Lift to Z10 before XY travel. Enable runout handling, set the orange LCD, reset offsets and overrides, preheat to 125 C, home, wait for the requested bed temperature, soak only on the first pass, level, re-home Z and clean. The caller owns tapping and all extrusion."
   },
   "commands": {
     "SET_GCODE_OFFSET": "Set a virtual coordinate offset for the specified axes. MOVE=0 or omitted changes the reference without moving; MOVE=1 also applies the offset change as motion. Z=0 clears the user Z offset, not the Eddy calibration.",
@@ -129,7 +129,7 @@
     "M27": "Report virtual SD printing status.",
     "NETWORK_STATUS_REFRESH": "Ask the project's network_status extension to refresh network information. The extension implementation is external to these config files; this command alone does not prove its network behavior.",
     "PROBE_EDDY_CURRENT_TAP_CALIBRATE": "Run the native Eddy tap-threshold calibration tool with TAP=guess, refine, or verify. Requires a manually prepared clean/cool nozzle near bed center, 3-10mm above the bed. Guess estimates an initial threshold, refine tunes it, and verify checks repeatability. Save accepted calibration separately with SAVE_CONFIG; results are machine-specific.",
-    "_SV_PRINT_TAP": "The print_prep_retry plugin runs TAP_REFERENCE. Only the exact native sample spread error during an active SD print before extrusion can trigger one more _PRINT_PREP with HEATSOAK=0 and a fresh TAP_REFERENCE. All further errors propagate to the print error handler."
+    "_SV_PRINT_TAP": "The print_prep_retry plugin runs TAP_REFERENCE. Only the exact native sample spread error during an active SD print before extrusion can trigger up to two retries. Each repeats _PRINT_PREP with HEATSOAK=0 and a fresh TAP_REFERENCE. A third disagreement or any other failure propagates to the print error handler."
   },
   "variables": {
     "tap_validated": "operator commissioning flag; not a measured validation result",
@@ -244,7 +244,7 @@
     "{% set saved = printer.thermal_guard.fault.target %}": "Retain the old target as metadata for a later supervised recovery. Neither this assignment nor entering pause requests heat.",
     "SET_GCODE_VARIABLE MACRO=_CLIENT_VARIABLE VARIABLE=unretract VALUE=0.0": "Suppress the Mainsail prime because this pause made no retract.",
     "{% if 'print_prep_retry' in printer and printer.print_stats.state == 'printing' %}": "Use the plugin only during a print. An absent plugin leaves the ordinary single tap in place.",
-    "{% if soak and not retry %}": "Wait for the selected duration only during the initial pass. Both passes still wait for bed temperature."
+    "{% if soak and not retry %}": "Wait for the selected duration only during the initial pass. All attempts still wait for bed temperature."
   },
   "reviews": {
     "options/lcd/sovol-menu-moonraker.cfg::gcode_macro _EDDY_FREQUENCY_LCD": "ce14d812ff308698699a42bcc78197cf7efcde3ed0ff7a1d2a2677c53a7eb8de",
@@ -284,7 +284,7 @@
     "macros/preparation.cfg::gcode_macro _PILOT_SETTINGS": "4b4ae147981454d064dfc2fb99c4e69d4f8fbe8d63247e78a66703f22133765f",
     "macros/preparation.cfg::gcode_macro EDDY_INITIAL_SETUP": "ceeed2a0d281a8e9c4e29c0d94883b8fa945a57937bf2482f84f38250f77fccb",
     "macros/preparation.cfg::gcode_macro START_PRINT": "eced148dab5e478910bcd0bbb840d6fbf57b62a739f7237137c80993ed02240d",
-    "macros/preparation.cfg::gcode_macro _PRINT_PREP": "53546f702ba8617f5e2af60aaed6728dddcd4704bfac8790e2052bada47ca4eb",
+    "macros/preparation.cfg::gcode_macro _PRINT_PREP": "c7b305d50d24e156cec67fee130a3dc9884e154117f50d8b5ad5deb353d6a04f",
     "macros/preparation.cfg::gcode_macro _HEAT_SOAK": "7b80fbc58da63eab051e388de364cff2eadd8e024140c68469228bce0fec7519",
     "macros/preparation.cfg::gcode_macro _HEAT_AT_PURGE_START": "7c0f112febf33bf1a29e1e2232d06fa90f07984a4b41f088b917137342afc16d",
     "macros/preparation.cfg::gcode_macro _PURGE_LINE": "89f2f51bb54fca859cce10602e76c0a4e0cc10104727752f781f2030fb482eb2",
